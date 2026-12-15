@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제미나이 에이전트 비교표 (네이버 복사용)</title>
+<style>
+  body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; max-width: 780px; margin: 32px auto; padding: 0 16px; color: #111; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  button { background: #03C75A; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  button:active { opacity: 0.85; }
+  .msg { font-size: 14px; color: #03C75A; font-weight: 700; }
+  .tip { font-size: 13px; color: #666; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #d0d7de; padding: 10px 12px; text-align: left; vertical-align: middle; line-height: 1.5; }
+  th { background: #1e3a8a; color: #ffffff; font-weight: 700; text-align: center; }
+  td:first-child { background: #f3f6ff; font-weight: 700; width: 18%; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <button onclick="copyTable()">📋 네이버 복사용 표 복사하기</button>
+    <span id="msg" class="msg"></span>
+  </div>
+  <div class="tip">버튼을 누른 뒤 네이버 블로그 글쓰기 화면에 그대로 붙여넣기(Ctrl+V / 길게 눌러 붙여넣기) 해 보세요!</div>
+  <div id="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="background:#1e3a8a;color:#ffffff;border:1px solid #d0d7de;padding:10px;">비교 항목</th>
+          <th style="background:#1e3a8a;color:#ffffff;border:1px solid #d0d7de;padding:10px;">기존 제미나이 (채팅/태스크)</th>
+          <th style="background:#1e3a8a;color:#ffffff;border:1px solid #d0d7de;padding:10px;">새 제미나이 에이전트 (2026.12.15~)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="background:#f3f6ff;font-weight:bold;border:1px solid #d0d7de;padding:10px;">작업 방식</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">질문마다 새 대화·모드 전환 필요</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">왼쪽 ‘에이전트’ 탭 한 대화창에서 연속 처리</td>
+        </tr>
+        <tr>
+          <td style="background:#f3f6ff;font-weight:bold;border:1px solid #d0d7de;padding:10px;">선제적 알림</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">사용자가 먼저 물어야 답함</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">아침 브리핑·겹치는 일정·급한 메일 먼저 알림</td>
+        </tr>
+        <tr>
+          <td style="background:#f3f6ff;font-weight:bold;border:1px solid #d0d7de;padding:10px;">동시 실행</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">단발성 요청 위주</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">백그라운드 최대 15건 동시 실행(기존 태스크 포함)</td>
+        </tr>
+        <tr>
+          <td style="background:#f3f6ff;font-weight:bold;border:1px solid #d0d7de;padding:10px;">작업 확인</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">결과만 텍스트로 확인</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">‘활동’ 메뉴에서 실시간 확인 및 직접 화면 제어</td>
+        </tr>
+        <tr>
+          <td style="background:#f3f6ff;font-weight:bold;border:1px solid #d0d7de;padding:10px;">이용 요금</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">기본 무료</td>
+          <td style="border:1px solid #d0d7de;padding:10px;">무료 순차 제공(상위 Google AI 요금제는 한도·알림 확대)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+<script>
+async function copyTable() {
+  const el = document.getElementById("wrap");
+  try {
+    const htmlBlob = new Blob([el.innerHTML], { type: "text/html" });
+    const textBlob = new Blob([el.innerText], { type: "text/plain" });
+    await navigator.clipboard.write([new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob })]);
+    document.getElementById("msg").textContent = "✓ 표가 복사되었어요! 네이버에 붙여넣으세요.";
+  } catch (e) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    document.execCommand("copy");
+    sel.removeAllRanges();
+    document.getElementById("msg").textContent = "✓ 표가 복사되었어요! 네이버에 붙여넣으세요.";
+  }
+}
+</script>
+</body>
+</html>
