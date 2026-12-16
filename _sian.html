@@ -1,0 +1,180 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 비서실 시안 미리보기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1e222a; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; display: flex; justify-content: center; padding: 16px; min-height: 100vh; }
+  .phone { width: 390px; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); background: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* 시안 A */
+  .a-wrap { background: #FAF6F0; color: #2D2620; padding: 20px 16px 26px; }
+  .a-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .a-title { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+  .a-badge { background: #E7F5EC; color: #1E7A44; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+  .a-sec { font-size: 12px; font-weight: 700; color: #7A6B5D; margin: 14px 0 8px; display: flex; justify-content: space-between; }
+  .a-desks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .a-desk { background: #FFF; border: 1.5px solid #EDE3D5; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .a-desk.wide { grid-column: span 2; background: #F0FAF4; border-color: #B8E2C8; }
+  .a-av { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .a-dn { font-size: 13px; font-weight: 800; }
+  .a-dr { font-size: 11px; color: #7A6B5D; margin-top: 2px; }
+  .a-db { margin-left: auto; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: #1E7A44; color: #fff; }
+  .a-board { background: #FFF; border: 1.5px solid #EDE3D5; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .a-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; background: #FCF9F5; border-radius: 10px; border-left: 4px solid #E59866; }
+  .a-row.blue { border-left-color: #3498DB; }
+  .a-rt { font-size: 13px; font-weight: 700; }
+  .a-rs { font-size: 11px; color: #7A6B5D; margin-top: 2px; }
+  .a-st { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: #FFF0E0; color: #C05600; flex-shrink: 0; }
+  .a-st.go { background: #E3F2FD; color: #1565C0; }
+  .a-study { background: #FFFDF9; border: 1.5px dashed #D7C6B2; border-radius: 14px; padding: 12px; }
+  .a-stxt { font-size: 12px; color: #5B4E43; line-height: 1.55; }
+  .a-cta { margin-top: 10px; background: #2D2620; color: #FFF; text-align: center; padding: 11px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+
+  /* 시안 B */
+  .b-wrap { background: #F4F6FA; color: #111827; padding-bottom: 24px; }
+  .b-header { background: linear-gradient(135deg, #00178E 0%, #0A28B8 100%); color: #fff; padding: 20px 16px 18px; border-radius: 0 0 22px 22px; }
+  .b-htop { display: flex; justify-content: space-between; align-items: center; }
+  .b-htitle { font-size: 18px; font-weight: 800; }
+  .b-hlink { font-size: 11px; background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 999px; }
+  .b-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .b-stat { background: rgba(255,255,255,0.14); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .b-snum { font-size: 18px; font-weight: 800; color: #FF944D; }
+  .b-slbl { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+  .b-tabs { display: flex; gap: 6px; padding: 14px 16px 8px; }
+  .b-tab { flex: 1; text-align: center; padding: 10px 0; border-radius: 12px; font-size: 13px; font-weight: 700; background: #E5E9F2; color: #4B5563; }
+  .b-tab.on { background: #F35309; color: #fff; box-shadow: 0 4px 10px rgba(243,83,9,0.25); }
+  .b-content { padding: 8px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .b-filter { display: flex; gap: 5px; }
+  .b-chip { font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: #fff; border: 1px solid #D1D5DB; color: #374151; }
+  .b-chip.on { background: #00178E; color: #fff; border-color: #00178E; }
+  .b-card { background: #fff; border-radius: 14px; padding: 13px 14px; border: 1px solid #E5E7EB; }
+  .b-ctop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .b-ctag { font-size: 11px; font-weight: 800; color: #F35309; background: #FFF2EB; padding: 3px 8px; border-radius: 6px; }
+  .b-cbaton { font-size: 11px; color: #6B7280; font-weight: 600; }
+  .b-ctitle { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+  .b-cdesc { font-size: 12px; color: #6B7280; }
+  .b-bottom { margin: 10px 16px 0; background: #00178E; color: #fff; border-radius: 14px; padding: 13px; text-align: center; font-size: 14px; font-weight: 800; }
+
+  /* 시안 C */
+  .c-wrap { background: #FFFFFF; color: #18181B; padding: 20px 16px 26px; }
+  .c-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .c-ht { font-size: 19px; font-weight: 800; }
+  .c-hsub { font-size: 12px; color: #71717A; margin-top: 2px; }
+  .c-airow { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 16px; }
+  .c-ai { flex: 1; background: #F4F4F5; border-radius: 14px; padding: 10px 4px; text-align: center; }
+  .c-aico { font-size: 20px; margin-bottom: 4px; }
+  .c-anm { font-size: 11px; font-weight: 700; }
+  .c-pbox { background: linear-gradient(135deg, #EEFBF3 0%, #E6F4FE 100%); border-radius: 16px; padding: 14px; margin-bottom: 14px; border: 1px solid #D1FAE5; }
+  .c-pbtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .c-pblbl { font-size: 12px; font-weight: 800; color: #065F46; }
+  .c-pbcopy { font-size: 11px; font-weight: 700; background: #10B981; color: #fff; padding: 4px 10px; border-radius: 8px; }
+  .c-pbtxt { font-size: 12px; color: #1F2937; line-height: 1.45; }
+  .c-scard { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .c-sch { font-size: 13px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .c-scitem { background: #fff; padding: 9px 11px; border-radius: 10px; font-size: 12px; margin-bottom: 6px; border: 1px solid #E2E8F0; }
+  .c-nsec { border-top: 1px solid #F4F4F5; padding-top: 12px; }
+  .c-nsh { font-size: 13px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .c-nrow { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #FAFAFA; border-radius: 12px; margin-bottom: 6px; }
+  .c-nt { font-size: 13px; font-weight: 700; }
+  .c-nb { font-size: 11px; font-weight: 700; color: #6366F1; background: #EEF2FF; padding: 4px 8px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div id="a" class="panel active a-wrap">
+    <div class="a-top">
+      <div class="a-title">🏡 김수영 강사 AI 비서실</div>
+      <div class="a-badge">● 노션 연동됨</div>
+    </div>
+    <div class="a-sec"><span>우리 5인 비서 책상</span><span>눌러서 바로 열기 · 프롬프트</span></div>
+    <div class="a-desks">
+      <div class="a-desk wide">
+        <div class="a-av" style="background:#D5F5E3">🍏</div>
+        <div><div class="a-dn">피클 (삐삐)</div><div class="a-dr">실행·파일변환·일정·전화 총괄</div></div>
+        <div class="a-db">바로 시키기</div>
+      </div>
+      <div class="a-desk"><div class="a-av" style="background:#FCE4EC">✨</div><div><div class="a-dn">뮤즈</div><div class="a-dr">인스타·카피</div></div></div>
+      <div class="a-desk"><div class="a-av" style="background:#E8F8F5">💬</div><div><div class="a-dn">ChatGPT</div><div class="a-dr">기획·표·아이디어</div></div></div>
+      <div class="a-desk"><div class="a-av" style="background:#EBF5FB">💎</div><div><div class="a-dn">Gemini</div><div class="a-dr">자료조사·문서</div></div></div>
+      <div class="a-desk"><div class="a-av" style="background:#FEF5E7">🧠</div><div><div class="a-dn">Claude</div><div class="a-dr">긴 글·코딩</div></div></div>
+    </div>
+    <div class="a-sec"><span>📋 노션 실시간 작업 보드</span><span>총 4건</span></div>
+    <div class="a-board">
+      <div class="a-row"><div><div class="a-rt">노트북LM 강의 준비 활용법 블로그</div><div class="a-rs">Gemini 초안 → 피클 작업 요청</div></div><div class="a-st">피클 대기</div></div>
+      <div class="a-row blue"><div><div class="a-rt">제미나이 에이전트 인스타 릴스</div><div class="a-rs">뮤즈 카피 → 수영 님 확인</div></div><div class="a-st go">진행 중</div></div>
+    </div>
+    <div class="a-sec"><span>📚 오늘의 AI 공부 노트</span><span>빠른 메모</span></div>
+    <div class="a-study">
+      <div class="a-stxt">• 제미나이 에이전트는 구글 문서 연동이 핵심<br>• 12/16 네이버 버드 무료 출시 체크하기</div>
+      <div class="a-cta">피클에게 공부 내용 정리 넘기기</div>
+    </div>
+  </div>
+
+  <div id="b" class="panel b-wrap">
+    <div class="b-header">
+      <div class="b-htop"><div class="b-htitle">⚡ AI 비서실 컨트롤 타워</div><div class="b-hlink">노션 열기 ↗</div></div>
+      <div class="b-stats">
+        <div class="b-stat"><div class="b-snum">1건</div><div class="b-slbl">피클 요청</div></div>
+        <div class="b-stat"><div class="b-snum">2건</div><div class="b-slbl">초안 대기</div></div>
+        <div class="b-stat"><div class="b-snum">1건</div><div class="b-slbl">오늘 공부</div></div>
+      </div>
+    </div>
+    <div class="b-tabs">
+      <div class="b-tab on">📋 작업 보드</div>
+      <div class="b-tab">🚀 일 시키기</div>
+      <div class="b-tab">📚 공부 노트</div>
+    </div>
+    <div class="b-content">
+      <div class="b-filter"><div class="b-chip on">전체 4</div><div class="b-chip">피클</div><div class="b-chip">뮤즈</div><div class="b-chip">ChatGPT</div><div class="b-chip">Gemini</div></div>
+      <div class="b-card"><div class="b-ctop"><span class="b-ctag">피클 작업 요청</span><span class="b-cbaton">Gemini → 피클</span></div><div class="b-ctitle">노트북LM 강의 준비 활용법 블로그</div><div class="b-cdesc">자료 조사 초안 완료 · 정보형 블로그 스킬로 원고 변환 대기</div></div>
+      <div class="b-card"><div class="b-ctop"><span class="b-ctag" style="color:#00178E;background:#EEF2FF">AI 공부·정리</span><span class="b-cbaton">ChatGPT → 수영 님</span></div><div class="b-ctitle">AI 에이전트 5종 비교 및 프롬프트</div><div class="b-cdesc">피클 · 뮤즈 · 제미나이 · 버드 · 클로드 듀엣 핵심 비교</div></div>
+      <div class="b-card"><div class="b-ctop"><span class="b-ctag" style="color:#059669;background:#ECFDF5">진행 중</span><span class="b-cbaton">뮤즈 → 수영 님</span></div><div class="b-ctitle">제미나이 에이전트 인스타 릴스 캡션</div><div class="b-cdesc">9:16 릴스 4컷 홍보 문구 초안</div></div>
+    </div>
+    <div class="b-bottom">🍏 피클에게 바통 넘기고 바로 실행하기</div>
+  </div>
+
+  <div id="c" class="panel c-wrap">
+    <div class="c-head">
+      <div><div class="c-ht">✨ AI 스튜디오 & 비서실</div><div class="c-hsub">일 시키기 · 한입 공부 · 노션 현황</div></div>
+      <div style="font-size:11px;font-weight:700;color:#6366F1;background:#EEF2FF;padding:6px 10px;border-radius:10px">노션 ↗</div>
+    </div>
+    <div class="c-airow">
+      <div class="c-ai" style="background:#ECFDF5"><div class="c-aico">🍏</div><div class="c-anm">피클</div></div>
+      <div class="c-ai"><div class="c-aico">✨</div><div class="c-anm">뮤즈</div></div>
+      <div class="c-ai"><div class="c-aico">💬</div><div class="c-anm">GPT</div></div>
+      <div class="c-ai"><div class="c-aico">💎</div><div class="c-anm">제미나이</div></div>
+      <div class="c-ai"><div class="c-aico">🧠</div><div class="c-anm">클로드</div></div>
+    </div>
+    <div class="c-pbox">
+      <div class="c-pbtop"><span class="c-pblbl">⚡ 원클릭 프롬프트 복사 (블로그/강의용)</span><span class="c-pbcopy">복사하기</span></div>
+      <div class="c-pbtxt">"오늘 수업 주제에 맞춰 50대 수강생이 바로 따라할 수 있는 실생활 예시 3가지만 표로 뽑아줘"</div>
+    </div>
+    <div class="c-scard">
+      <div class="c-sch"><span>📚 오늘의 AI 공부 & 비교</span><span style="color:#6366F1;font-size:11px">+ 메모 적기</span></div>
+      <div class="c-scitem">✅ <b>12/16 신기능</b>: 네이버 '버드' 무료 출시 / 제미나이 에이전트</div>
+      <div class="c-scitem">💡 <b>협업 팁</b>: GPT·제미나이 초안 → 노션 → 피클 발행/변환</div>
+    </div>
+    <div class="c-nsec">
+      <div class="c-nsh"><span>📋 노션 작업 현황</span><span style="font-size:11px;color:#71717A">실시간 동기화</span></div>
+      <div class="c-nrow"><span class="c-nt">노트북LM 강의 준비 활용법</span><span class="c-nb">피클 대기</span></div>
+      <div class="c-nrow"><span class="c-nt">제미나이 에이전트 릴스 캡션</span><span class="c-nb" style="color:#059669;background:#ECFDF5">뮤즈 진행</span></div>
+    </div>
+  </div>
+</div>
+<script>
+  function show() {
+    var h = (location.hash || '#a').replace('#','');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    var t = document.getElementById(h) || document.getElementById('a');
+    t.classList.add('active');
+  }
+  window.addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>
