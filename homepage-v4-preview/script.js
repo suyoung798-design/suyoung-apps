@@ -105,4 +105,67 @@
       }
     });
   }, true);
+
+  // iOS Safari에서도 카드·버튼의 :active 눌림 반응이 동작하도록 빈 터치 리스너 하나 등록
+  document.addEventListener('touchstart', function () {}, { passive: true });
+
+  // 스크롤 등장 (v4.5) — JS + IntersectionObserver가 있고, 모션 줄이기를 원하지 않을 때만
+  // 잠시 숨김 상태(.reveal)를 썼다가 등장 후 클래스를 걷어 내 호버·탭 반응과 충돌하지 않게 함
+  function setupReveal() {
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    var selector = '.section-head, .about-identity, .award-card, .certs, .strengths, .program-card, .book, .field-card, .lecture-list, .qual-card, .qual-foot, .contact-box';
+    var targets = Array.prototype.slice.call(document.querySelectorAll(selector));
+    if (!targets.length) return;
+    var stagger = { '.program-card': 70, '.book': 55, '.field-card': 80, '.qual-card': 110 };
+
+    targets.forEach(function (el) {
+      Object.keys(stagger).forEach(function (sel) {
+        if (el.matches(sel)) {
+          var idx = Array.prototype.indexOf.call(el.parentElement.children, el);
+          var delay = Math.min(idx * stagger[sel], 300);
+          if (delay > 0) el.style.setProperty('--reveal-delay', delay + 'ms');
+        }
+      });
+      el.classList.add('reveal');
+    });
+    document.documentElement.classList.add('reveal-ready');
+
+    function finish(el) {
+      el.classList.remove('reveal', 'is-visible');
+      el.style.removeProperty('--reveal-delay');
+    }
+
+    var io;
+    try {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          io.unobserve(el);
+          el.classList.add('is-visible');
+          var done = false;
+          var onEnd = function (e) {
+            if (e.target !== el || e.propertyName !== 'opacity' || done) return;
+            done = true;
+            el.removeEventListener('transitionend', onEnd);
+            finish(el);
+          };
+          el.addEventListener('transitionend', onEnd);
+          setTimeout(function () {
+            if (done) return;
+            done = true;
+            el.removeEventListener('transitionend', onEnd);
+            finish(el);
+          }, 1400);
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    } catch (err) {
+      // 관측을 만들지 못하면 숨김 상태를 바로 풀어 내용이 그대로 보이게 함
+      targets.forEach(finish);
+      document.documentElement.classList.remove('reveal-ready');
+      return;
+    }
+    targets.forEach(function (el) { io.observe(el); });
+  }
+  setupReveal();
 })();

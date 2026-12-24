@@ -110,7 +110,7 @@ button { font: inherit; }
 .btn svg { flex: none; transition: transform .18s ease; }
 .btn:hover svg { transform: translateX(3px); }
 .btn-primary { background: var(--navy); color: #fff; }
-.btn-primary:hover { background: #1B3A5E; }
+.btn-primary:hover { background-color: #1B3A5E; }
 .btn-outline { background: #fff; color: var(--navy); border-color: #B4C1D3; }
 .btn-outline:hover { border-color: var(--navy); background: #F6F9FC; }
 .btn-sm { height: 42px; padding: 0 18px; font-size: 14.5px; border-radius: 5px; }
@@ -1622,4 +1622,106 @@ button { font: inherit; }
   .lecture-title { font-size: 15.5px; }
   .lecture-desc { font-size: 13px; line-height: 1.58; }
   .lecture-more { justify-self: start; margin-top: 2px; height: 32px; padding: 0 13px; font-size: 12.5px; }
+}
+
+/* =========================================================
+   v4.5 — 마이크로 인터랙션 (스프링 호버·탭 · CTA shimmer · 스크롤 등장)
+   ========================================================= */
+:root { --spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* 주요 버튼 — 호버하면 살짝 떠오르고, 누르면 쫀득하게 눌렸다 튕김 */
+.btn {
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .25s ease, transform .42s var(--spring);
+  will-change: transform;
+}
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px) scale(1.02); }
+  .btn-primary:hover { box-shadow: 0 10px 24px rgba(15, 34, 58, 0.22); }
+  .btn-outline:hover { box-shadow: 0 8px 18px rgba(15, 34, 58, 0.08); }
+}
+.btn:active { transform: translateY(0) scale(0.96); transition: transform .09s ease, background-color .12s ease, border-color .12s ease; }
+
+/* 대표 CTA 은은한 빛 스윕(shimmer) — 5초 주기로 아주 얇게 한 번 지나감(배경 레이어라 넘침 없음) */
+.btn-primary {
+  background-color: var(--navy);
+  background-image: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.24) 50%, rgba(255, 255, 255, 0) 100%);
+  background-repeat: no-repeat;
+  background-size: 42% 100%;
+  background-position: -160% 0;
+  animation: ctaShimmerBg 5.2s ease-in-out 1.2s infinite;
+}
+@keyframes ctaShimmerBg {
+  0%, 58% { background-position: -160% 0; }
+  84%, 100% { background-position: 260% 0; }
+}
+
+/* 강의 프로그램 카드 · 자격증 과정 카드 — 스프링 리프트 */
+.program-card,
+.qual-card {
+  transition: transform .42s var(--spring), box-shadow .28s ease, border-color .28s ease;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .program-card:hover,
+  .qual-card:hover { transform: translateY(-4px) scale(1.025); box-shadow: 0 22px 44px rgba(15, 34, 58, 0.13); }
+}
+.program-card:active,
+.qual-card:active { transform: scale(0.98); transition: transform .1s ease; }
+
+/* 책 표지 — 호버 시 살짝 떠오르며 확대, 누르면 쏙 */
+.book-cover img { transition: transform .42s var(--spring), box-shadow .28s ease; will-change: transform; }
+@media (hover: hover) {
+  .book:hover .book-cover img { transform: translateY(-4px) scale(1.025); box-shadow: 0 22px 40px rgba(15, 34, 58, 0.24), 0 4px 9px rgba(15, 34, 58, 0.14); }
+}
+.book:active .book-cover img { transform: scale(0.98); transition: transform .1s ease; }
+
+/* 수강생 후기 카드 */
+.review-card {
+  transition: transform .42s var(--spring), box-shadow .28s ease, border-color .28s ease;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .review-card:hover { transform: translateY(-4px) scale(1.025); border-color: #C9D5E4; box-shadow: 0 20px 38px rgba(15, 34, 58, 0.12); }
+}
+.review-card:active { transform: scale(0.98); transition: transform .1s ease; }
+
+/* 최근 강의 행 — 호버 시 살짝 떠오르며 확대 */
+.lecture-more { transition: transform .32s var(--spring), border-color .16s ease, background .16s ease; }
+.lecture-row-link {
+  position: relative;
+  transition: transform .42s var(--spring), background .16s ease, box-shadow .28s ease;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .lecture-row-link:hover { transform: translateY(-4px) scale(1.018); box-shadow: 0 16px 32px rgba(15, 34, 58, 0.12); z-index: 2; }
+  .lecture-row-link:hover .lecture-more { transform: scale(1.04); }
+}
+.lecture-row-link:active { transform: scale(0.985); transition: transform .1s ease; }
+
+/* 보유 자격증 칩 — 살짝 들리며 보더 컬러 강조 */
+.cert { transition: transform .36s var(--spring), border-color .2s ease, box-shadow .24s ease, background-color .2s ease; }
+@media (hover: hover) {
+  .cert:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 8px 18px rgba(15, 34, 58, 0.08); background: #FFFDF8; }
+}
+.cert:active { transform: scale(0.97); transition: transform .09s ease; }
+
+/* 문의 카드(버튼형) — 호버 리프트 + 누르면 눌림 */
+.contact-card {
+  transition: background-color .18s ease, border-color .18s ease, transform .42s var(--spring), box-shadow .28s ease;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .contact-card:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 34px rgba(3, 12, 26, 0.35); }
+}
+.contact-card:active { transform: scale(0.97); transition: transform .1s ease; }
+
+/* 스크롤 등장 — JS가 html.reveal-ready를 붙인 동안에만 숨김 상태를 씀(JS가 없으면 그대로 보임) */
+html.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .6s ease var(--reveal-delay, 0s), transform .62s var(--spring) var(--reveal-delay, 0s);
+}
+html.reveal-ready .reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready .reveal { opacity: 1 !important; transform: none !important; }
 }
