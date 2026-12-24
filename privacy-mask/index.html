@@ -60,8 +60,9 @@
 
   <section class="card">
     <h2>1. 이미지 블러하기</h2>
-    <p class="hint">이미지를 불러오면 원본 그대로 나와요. 가리고 싶은 부분을 손가락이나 마우스로 드래그하면 그 부분만 흐려져요. 여러 곳을 차례로 드래그할 수 있어요.</p>
+    <p class="hint">이미지를 불러오면 원본 그대로 나와요. '개인정보 자동 블러'를 누르면 전화번호·주민번호·이메일 등을 찾아 자동으로 흐려줘요. 남은 곳은 손가락이나 마우스로 드래그해서 직접 흐릴 수 있어요.</p>
     <button class="wide" id="blurLoadBtn">원래 이미지 불러오기</button>
+    <button class="wide sub" id="blurAutoBtn">개인정보 자동 블러</button>
     <input type="file" id="blurFile" accept="image/*" hidden>
     <canvas id="blurCanvas"></canvas>
     <div class="row">
@@ -572,6 +573,102 @@ document.getElementById('blurUndoBtn').onclick = function () {
 document.getElementById('blurClearBtn').onclick = function () {
   blurRegions = []; drawBlur();
   setBlurStatus(blurImg ? '블러를 모두 지웠어요.' : '먼저 이미지를 불러와주세요.');
+};
+
+/* 개인정보 자동 블러 (OCR) */
+var blurAutoRunning = false;
+function loadTesseract() {
+  return new Promise(function (resolve, reject) {
+    if (window.Tesseract) { resolve(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = function () { resolve(); };
+    s.onerror = function () { reject(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+var AUTO_PATTERNS = [
+  /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+  /\d{6}\s*[-–]\s*[1-8]\d{6}/g,
+  /01[016789]\s*[-. ]\s*\d{3,4}\s*[-. ]\s*\d{4}/g,
+  /0\d{1,2}\s*[-. ]\s*\d{3,4}\s*[-. ]\s*\d{4}/g,
+  /\d{4}\s*[- ]\s*\d{4}\s*[- ]\s*\d{4}\s*[- ]\s*\d{4}/g,
+  /\d{2,6}\s*[- ]\s*\d{2,6}\s*[- ]\s*\d{2,7}/g,
+  /\b\d{10,16}\b/g
+];
+function autoRegionsFromOcr(data) {
+  var found = [];
+  var lines = (data && data.lines && data.lines.length) ? data.lines : [{ words: (data && data.words) || [] }];
+  lines.forEach(function (line) {
+    var words = (line.words || []).filter(function (w) { return w.text && w.bbox; });
+    if (!words.length) return;
+    var text = '', spans = [];
+    words.forEach(function (w) {
+      if (text) text += ' ';
+      spans.push({ start: text.length, end: text.length + w.text.length, bbox: w.bbox });
+      text += w.text;
+    });
+    /* OCR이 숫자 0을 O로 읽는 경우 보정해 검사 */
+    var norm = text.replace(/O/g, '0');
+    var taken = [];
+    AUTO_PATTERNS.forEach(function (re) {
+      re.lastIndex = 0;
+      var m;
+      while ((m = re.exec(norm)) !== null) {
+        var s = m.index, e = m.index + m[0].length;
+        var digits = m[0].replace(/\D/g, '').length;
+        if (digits && digits < 7 && m[0].indexOf('@') < 0) continue;
+        if (taken.some(function (r) { return s < r[1] && e > r[0]; })) continue;
+        var boxes = spans.filter(function (sp) { return sp.start < e && sp.end > s; }).map(function (sp) { return sp.bbox; });
+        if (!boxes.length) continue;
+        taken.push([s, e]);
+        var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x0; }));
+        var y0 = Math.min.apply(null, boxes.map(function (b) { return b.y0; }));
+        var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x1; }));
+        var y1 = Math.max.apply(null, boxes.map(function (b) { return b.y1; }));
+        var padX = Math.max(6, (y1 - y0) * 0.35), padY = Math.max(4, (y1 - y0) * 0.25);
+        found.push({
+          x: Math.max(0, x0 - padX), y: Math.max(0, y0 - padY),
+          w: Math.min(blurCanvas.width, x1 + padX) - Math.max(0, x0 - padX),
+          h: Math.min(blurCanvas.height, y1 + padY) - Math.max(0, y0 - padY)
+        });
+      }
+    });
+  });
+  return found.filter(function (r) { return r.w > 4 && r.h > 4; });
+}
+document.getElementById('blurAutoBtn').onclick = function () {
+  if (!blurImg) { setBlurStatus('먼저 이미지를 불러와주세요.'); return; }
+  if (blurAutoRunning) return;
+  blurAutoRunning = true;
+  var btn = this; btn.disabled = true;
+  setBlurStatus('글자를 읽는 중이에요… 처음에는 시간이 걸릴 수 있어요.');
+  var clean = document.createElement('canvas');
+  clean.width = blurCanvas.width; clean.height = blurCanvas.height;
+  clean.getContext('2d').drawImage(blurImg, 0, 0, clean.width, clean.height);
+  clean.toBlob(function (blob) {
+    if (!blob) { blurAutoRunning = false; btn.disabled = false; setBlurStatus('자동 블러에 실패했어요. 직접 드래그해서 가려주세요.'); return; }
+    loadTesseract().then(function () {
+      return Tesseract.recognize(blob, 'kor+eng', {
+        logger: function (m) {
+          if (m.status === 'recognizing text') setBlurStatus('글자를 읽는 중이에요… ' + Math.round(m.progress * 100) + '%');
+        }
+      });
+    }).then(function (res) {
+      var regions = autoRegionsFromOcr(res.data);
+      blurAutoRunning = false; btn.disabled = false;
+      if (!regions.length) {
+        setBlurStatus('개인정보를 찾지 못했어요. 가릴 부분을 직접 드래그해주세요.');
+        return;
+      }
+      regions.forEach(function (r) { blurRegions.push(r); });
+      drawBlur();
+      setBlurStatus('개인정보 ' + regions.length + '곳을 자동으로 흐렸어요. 남은 곳이 있으면 직접 드래그해서 가려주세요.');
+    }).catch(function () {
+      blurAutoRunning = false; btn.disabled = false;
+      setBlurStatus('자동 블러에 실패했어요. 인터넷 연결을 확인하거나 직접 드래그해서 가려주세요.');
+    });
+  }, 'image/png');
 };
 document.getElementById('blurSaveBtn').onclick = function () {
   if (!blurImg) { setBlurStatus('먼저 이미지를 불러와주세요.'); return; }
