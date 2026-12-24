@@ -1468,6 +1468,125 @@ button { font: inherit; }
   .cert::before { width: 5px; height: 5px; }
 }
 
+/* =========================================================
+   v4.1 — 민간자격 과정 섹션
+   ========================================================= */
+.qual-head-side { max-width: 430px; padding-bottom: 4px; }
+.qual-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 6px 13px 6px 11px;
+  border: 1px solid #D9BF88;
+  border-radius: 999px;
+  background: #FBF6EA;
+  color: #775719;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.qual-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(199, 161, 90, 0.2);
+}
+.qual-head-side .section-sub { max-width: none; padding-bottom: 0; }
+.qual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+.qual-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  padding: 32px 32px 28px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.qual-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+}
+.qual-card:hover {
+  transform: translateY(-3px);
+  border-color: #B7C5D7;
+  box-shadow: 0 16px 34px rgba(15, 34, 58, 0.08);
+}
+.qual-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.qual-num { color: var(--gold-ink); letter-spacing: 0.06em; }
+.qual-meta { color: var(--muted); font-weight: 600; font-size: 12.5px; text-align: right; }
+.qual-card h3 {
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+.qual-desc {
+  flex-grow: 1;
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: #364456;
+}
+.qual-info {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.qual-info div { display: flex; align-items: baseline; gap: 12px; font-size: 14px; line-height: 1.6; }
+.qual-info dt { flex: none; min-width: 64px; color: var(--navy); font-weight: 700; }
+.qual-info dd { color: var(--muted); }
+.qual-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: 28px;
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+.qual-note { font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+.qual-foot .btn { flex: none; height: 46px; padding: 0 22px; font-size: 15px; }
+
+@media (max-width: 960px) {
+  .qual-head-side { max-width: 640px; padding-bottom: 0; }
+  .qual-card { padding: 26px 24px 24px; }
+}
+
+@media (max-width: 640px) {
+  .qual-grid { grid-template-columns: 1fr; gap: 16px; }
+  .qual-card { padding: 22px 20px 20px; }
+  .qual-card h3 { font-size: 21px; }
+  .qual-desc { font-size: 15px; }
+  .qual-info div { gap: 10px; font-size: 13.5px; }
+  .qual-foot { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px 18px; }
+  .qual-foot .btn { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
