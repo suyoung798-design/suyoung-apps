@@ -55,27 +55,54 @@
     });
   });
 
-  // Marquees: 현장 사진 · 수강생 후기 — 자동 무한 흐름을 터치·포커스 중에는 멈춤
-  // (마우스 오버 일시정지는 CSS :hover / :focus-within에서 처리)
-  function setupMarquee(root) {
-    var viewport = root.querySelector('.marquee-viewport');
-    if (!viewport) return;
-    var paused = false;
-    function pause() {
-      if (paused) return;
-      paused = true;
-      viewport.classList.add('is-paused');
-    }
-    function resume() {
-      if (!paused) return;
-      paused = false;
-      viewport.classList.remove('is-paused');
-    }
-    viewport.addEventListener('touchstart', pause, { passive: true });
-    viewport.addEventListener('touchend', resume, { passive: true });
-    viewport.addEventListener('touchcancel', resume, { passive: true });
-    viewport.addEventListener('focusin', pause);
-    viewport.addEventListener('focusout', resume);
+  // Marquees: 현장 사진 · 수강생 후기 — 자동 무한 흐름을 손으로 멈추고 다시 이어 가기
+  // PC: 마우스 오버(:hover) · 키보드 포커스(:focus-visible) 동안 CSS로 일시정지
+  // 터치: 한 번 탭하면 .is-paused로 멈추고, 다시 탭하거나 바깥을 탭하면 다시 흐름
+  // (탭으로 생기는 포커스는 :focus-visible에 걸리지 않아 두 번째 탭에서 바로 재생된다)
+  var marqueeViewports = Array.prototype.slice.call(document.querySelectorAll('[data-marquee] .marquee-viewport'));
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DRAG_THRESHOLD = 12;
+
+  function setMarqueePaused(viewport, paused) {
+    viewport.classList.toggle('is-paused', paused);
   }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-marquee]'), setupMarquee);
+
+  function setupMarquee(viewport) {
+    var start = null;
+    var dragged = false;
+
+    viewport.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      start = { x: e.clientX, y: e.clientY };
+      dragged = false;
+    }, { passive: true });
+
+    viewport.addEventListener('pointermove', function (e) {
+      if (!start) return;
+      if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > DRAG_THRESHOLD) dragged = true;
+    }, { passive: true });
+
+    viewport.addEventListener('pointercancel', function () { start = null; }, { passive: true });
+
+    viewport.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'mouse' || !start) return;
+      var wasDrag = dragged;
+      start = null;
+      // 스크롤 중 스쳤거나 좌우로 끈 경우에는 멈춤을 바꾸지 않는다
+      if (wasDrag || reduceMotion) return;
+      setMarqueePaused(viewport, !viewport.classList.contains('is-paused'));
+    });
+  }
+
+  marqueeViewports.forEach(setupMarquee);
+
+  // 멈춰 있는 마퀴 바깥을 탭하면 다시 천천히 흐르게 함
+  document.addEventListener('pointerup', function (e) {
+    if (e.pointerType === 'mouse') return;
+    marqueeViewports.forEach(function (viewport) {
+      if (viewport.classList.contains('is-paused') && !viewport.contains(e.target)) {
+        setMarqueePaused(viewport, false);
+      }
+    });
+  }, true);
 })();

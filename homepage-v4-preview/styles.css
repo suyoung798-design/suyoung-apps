@@ -564,25 +564,6 @@ button { font: inherit; }
 }
 
 /* ---------- Books ---------- */
-.books-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin-top: -26px;
-  margin-bottom: 34px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.books-legend span { display: inline-flex; align-items: center; gap: 8px; }
-.books-legend span::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--gold);
-  flex: none;
-}
 .books-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -615,19 +596,6 @@ button { font: inherit; }
   gap: 8px;
   margin-top: 14px;
 }
-.badge {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 4px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  flex: none;
-}
-.badge-solo { background: var(--navy); color: #fff; }
-.badge-co { background: #FBF6EA; color: #775719; border: 1px solid #D9BF88; }
 .book-pub { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .book-title {
   margin: 9px 0 5px;
@@ -975,7 +943,6 @@ button { font: inherit; }
   .stats-channels { gap: 5px 14px; padding: 12px 0 13px; font-size: 13px; }
   .programs-grid { grid-template-columns: 1fr; }
   .books-grid { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; }
-  .books-legend { margin-top: -18px; margin-bottom: 24px; }
   .book-title { font-size: 14.5px; }
   .faq-item summary { font-size: 16px; padding: 18px 2px; gap: 10px; }
   .faq-a { padding: 0 2px 20px 28px; font-size: 15px; }
@@ -1236,6 +1203,7 @@ button { font: inherit; }
   position: relative;
   overflow: hidden;
   padding: 6px 0 12px;
+  -webkit-tap-highlight-color: transparent;
   -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
 }
@@ -1244,11 +1212,11 @@ button { font: inherit; }
   display: flex;
   align-items: stretch;
   width: max-content;
-  animation: marqueeScroll var(--marquee-duration, 56s) linear infinite;
+  animation: marqueeScroll var(--marquee-duration, 95s) linear infinite;
   will-change: transform;
 }
-.photo-marquee { --marquee-duration: 56s; }
-.review-marquee { --marquee-duration: 72s; }
+.photo-marquee { --marquee-duration: 95s; }
+.review-marquee { --marquee-duration: 115s; }
 .review-marquee .marquee-scroller { animation-direction: reverse; }
 .marquee-track {
   display: flex;
@@ -1272,10 +1240,16 @@ button { font: inherit; }
   to { transform: translateX(-50%); }
 }
 
-/* 일시정지: 마우스 오버 · 키보드 포커스 · 터치 중(is-paused) */
-.marquee-viewport:hover .marquee-scroller,
-.marquee-viewport:focus-within .marquee-scroller,
+/* 일시정지: 마우스 오버(호버 가능한 기기) · 키보드 포커스(:focus-visible) · 터치 탭 토글(is-paused)
+   — 탭으로 생기는 포커스는 :focus-visible에 걸리지 않으므로 두 번째 탭에서 바로 다시 흐름 */
+@media (hover: hover) {
+  .marquee-viewport:hover .marquee-scroller { animation-play-state: paused; }
+}
+.marquee-viewport:focus-visible .marquee-scroller,
 .marquee-viewport.is-paused .marquee-scroller { animation-play-state: paused; }
+@media (hover: none) {
+  .marquee-viewport { cursor: pointer; }
+}
 
 /* Reviews — 익명 인용 카드 */
 .review-card {
