@@ -129,6 +129,7 @@ function teacherLoginView(err) {
   };
 }
 function loadTeacher() {
+  app.innerHTML = '<h1>프롬프트 송신기</h1><div class="msg">불러오는 중이에요…</div>';
   run('getTeacherState', teacherKey).then(function (s) {
     sessionStorage.setItem('teacherKey', teacherKey);
     state = s; teacherListView();
