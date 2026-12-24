@@ -10,34 +10,56 @@
 <meta property="og:image" content="https://drive.google.com/thumbnail?id=1QFnaWuKvMmmI9olLlfyNnVcFWR4TPkOx&sz=w1200">
 <style>
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, 'Malgun Gothic', sans-serif; margin: 0; background: #f6f3ec; color: #1d2a3a; }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 20px; margin: 4px 0 14px; }
-  .row { display: flex; gap: 8px; margin-bottom: 8px; }
-  input, textarea, select { flex: 1; min-width: 0; border: 1px solid #d8d2c4; border-radius: 10px; padding: 12px; font-size: 16px; background: #fff; }
-  textarea { width: 100%; min-height: 140px; }
-  button { border: 0; border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700; background: #0e7c86; color: #fff; cursor: pointer; white-space: nowrap; }
-  button.sub { background: #fff; color: #1d2a3a; border: 1px solid #d8d2c4; }
-  button.wide { width: 100%; padding: 14px; margin-top: 8px; }
-  .cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-  .cats button { background: #fff; color: #1d2a3a; border: 1px solid #d8d2c4; padding: 8px 12px; font-size: 14px; }
-  .cats button.on { background: #14304d; color: #fff; }
-  .item { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #e4ddcd; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif; margin: 0; background: #fff8ec; color: #14213d; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 32px; }
+  .hero { position: relative; overflow: hidden; text-align: center; background: #14213d; border-radius: 30px; padding: 30px 20px 36px; box-shadow: 0 14px 32px rgba(20,33,61,.18); }
+  .hero::after { content: ''; position: absolute; width: 240px; height: 240px; border-radius: 50%; background: rgba(255, 255, 255, .14); top: -120px; right: -70px; }
+  .hero-badge { position: relative; z-index: 1; display: inline-block; background: rgba(255, 255, 255, .22); color: #fff; font-size: 15px; font-weight: 600; padding: 8px 20px; border-radius: 999px; }
+  .hero-title { position: relative; z-index: 1; color: #fff; font-size: clamp(30px, 8vw, 40px); font-weight: 800; letter-spacing: -1px; margin: 16px 0 0; line-height: 1.2; }
+  .card { background: #fff; border-radius: 28px; padding: 24px 22px; margin-top: 18px; box-shadow: 0 10px 30px rgba(20, 33, 61, .08); }
+  h1 { font-size: 23px; font-weight: 800; letter-spacing: -.5px; margin: 2px 0 16px; }
+  p { font-size: 17px; line-height: 1.55; }
+  .row { display: flex; gap: 10px; margin-bottom: 10px; }
+  input, textarea, select { flex: 1; min-width: 0; width: 100%; border: 2px solid #d8e6e3; border-radius: 18px; padding: 16px; font-size: 18px; background: #fff; color: #14213d; outline: none; }
+  input:focus, textarea:focus, select:focus { border-color: #0f766e; }
+  input::placeholder, textarea::placeholder { color: #8a97ad; font-weight: 600; }
+  textarea { min-height: 150px; line-height: 1.55; }
+  button { border: 0; border-radius: 18px; padding: 16px 24px; font-size: 18px; font-weight: 800; background: linear-gradient(120deg, #0f766e, #4f46e5); color: #fff; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 18px rgba(15,118,110,.2); }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .55; }
+  button.sub { background: #14213d; color: #fff; box-shadow: 0 8px 18px rgba(17, 24, 39, .22); }
+  button.wide { width: 100%; padding: 18px; margin-top: 10px; font-size: 19px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .cats button { background: #e6f4f1; color: #0f766e; border: 2px solid #d8e6e3; box-shadow: none; padding: 10px 16px; font-size: 15px; border-radius: 999px; }
+  .cats button.on { background: linear-gradient(120deg, #0f766e, #7c3aed); color: #fff; border-color: transparent; }
+  .item { display: flex; gap: 12px; align-items: center; background: #fff; border: 2px solid #e8e0cf; border-radius: 20px; padding: 16px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(20, 33, 61, .05); }
   .item .txt { flex: 1; min-width: 0; }
-  .item b { display: block; font-size: 16px; margin-bottom: 3px; }
-  .item span { font-size: 13px; color: #6b7684; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .thumb { width: 56px; height: 56px; border-radius: 10px; flex: none; object-fit: cover; background: linear-gradient(135deg, #f6d8a8, #bfe3dd); }
-  .badge { font-size: 11px; background: #e6f2f1; color: #0e7c86; border-radius: 20px; padding: 2px 8px; font-weight: 700; }
-  .msg { background: #fff7e6; border: 1px solid #f0dfae; border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 15px; white-space: pre-wrap; }
-  .status { font-size: 14px; color: #0e7c86; min-height: 20px; margin: 6px 0; font-weight: 700; }
-  .err { color: #c0392b; }
-  .bigimg { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; }
-  .body { background: #fff; border: 1px solid #e4ddcd; border-radius: 12px; padding: 14px; white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
-  label { font-size: 13px; font-weight: 700; display: block; margin: 12px 0 4px; }
+  .item b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .item span { font-size: 14px; color: #6b7684; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb { width: 64px; height: 64px; border-radius: 16px; flex: none; object-fit: cover; background: linear-gradient(135deg, #0f766e, #9333ea); }
+  .badge { font-size: 12px; background: #e6f4f1; color: #0f766e; border-radius: 20px; padding: 3px 9px; font-weight: 800; }
+  .msg { background: #e6f4f1; border: 2px solid #d8e6e3; border-radius: 18px; padding: 16px; margin-bottom: 12px; font-size: 17px; font-weight: 700; color: #0f766e; line-height: 1.55; white-space: pre-wrap; }
+  .status { font-size: 16px; color: #0f766e; min-height: 22px; margin: 8px 0; font-weight: 800; line-height: 1.5; }
+  .err { color: #dc2626; }
+  .bigimg { width: 100%; max-height: 320px; object-fit: cover; border-radius: 20px; margin-bottom: 12px; }
+  .body { background: #fffdf7; border: 2px solid #e8e0cf; border-radius: 20px; padding: 18px; white-space: pre-wrap; font-size: 17px; line-height: 1.65; }
+  label { font-size: 15px; font-weight: 800; display: block; margin: 16px 0 6px; }
+  @media (max-width: 480px) {
+    .wrap { padding: 12px 12px 28px; }
+    .hero { border-radius: 26px; padding: 26px 14px 32px; }
+    .card { border-radius: 24px; padding: 20px 16px; margin-top: 14px; }
+    .row { gap: 8px; }
+    input, textarea, select { padding: 15px 14px; font-size: 18px; border-radius: 16px; }
+    button { padding: 15px 18px; font-size: 17px; border-radius: 16px; }
+    button.wide { padding: 17px; font-size: 18px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="wrap">
+<header class="hero"><span class="hero-badge">Prompt Sender</span><div class="hero-title">프롬프트 송신기</div></header>
+<div class="card" id="app"></div>
+</div>
 <script>
 var MODE = 'teacher';
 var app = document.getElementById('app');
