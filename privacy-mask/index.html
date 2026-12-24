@@ -281,8 +281,15 @@ function drawCanvas() {
 function savePng() {
   if (!ready()) return;
   drawCanvas().toBlob(function (blob) {
-    download(blob, 'masked-document.png');
-    setStatus('PNG 이미지를 저장했어요.');
+    var file = new File([blob], 'masked-document.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).then(function () {
+        setStatus('공유 화면에서 갤러리에 저장하세요.');
+      }).catch(function () { download(blob, 'masked-document.png'); });
+    } else {
+      download(blob, 'masked-document.png');
+      setStatus('PNG 이미지를 저장했어요.');
+    }
   }, 'image/png');
 }
 
