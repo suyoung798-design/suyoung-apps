@@ -1550,7 +1550,7 @@ button { font: inherit; }
 .lecture-row + .lecture-row { border-top: 1px solid var(--line); }
 .lecture-row-link {
   display: grid;
-  grid-template-columns: 124px 116px minmax(0, 1fr) auto;
+  grid-template-columns: 92px 116px minmax(0, 1fr) auto;
   grid-template-areas: "date badge body more";
   align-items: center;
   column-gap: 18px;
@@ -1628,18 +1628,11 @@ button { font: inherit; }
 .lecture-arrow { font-size: 13px; line-height: 1; color: var(--gold-ink); }
 .lecture-row-link:hover .lecture-title { color: #1B3A5E; }
 .lecture-row-link:hover .lecture-more { border-color: var(--gold); background: #FBF6EA; }
-.lecture-note {
-  margin-top: 12px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: #7C8FA7;
-}
-
 @media (max-width: 960px) {
   .lecture-log-head { display: block; margin-bottom: 14px; }
   .lecture-log-sub { margin-top: 8px; max-width: none; text-align: left; }
   .lecture-row-link {
-    grid-template-columns: 122px 100px minmax(0, 1fr) auto;
+    grid-template-columns: 86px 100px minmax(0, 1fr) auto;
     column-gap: 12px;
     padding: 16px 16px 15px;
   }
@@ -1666,5 +1659,4 @@ button { font: inherit; }
   .lecture-title { font-size: 15.5px; }
   .lecture-desc { font-size: 13px; line-height: 1.58; }
   .lecture-more { justify-self: start; margin-top: 2px; height: 32px; padding: 0 13px; font-size: 12.5px; }
-  .lecture-note { margin-top: 10px; font-size: 12px; }
 }
