@@ -308,17 +308,6 @@ button { font: inherit; }
   border-radius: 180px 180px 16px 16px / 120px 120px 16px 16px;
   background: linear-gradient(180deg, #F7F8FA 0%, #FBFCFD 58%, #FFFFFF 100%);
 }
-.hero-backdrop::after {
-  content: "";
-  position: absolute;
-  left: -26px;
-  bottom: -14px;
-  width: 82px;
-  height: 82px;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  opacity: 0.55;
-}
 .hero-portrait-wrap {
   position: relative;
   z-index: 1;
