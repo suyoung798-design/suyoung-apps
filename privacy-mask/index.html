@@ -54,7 +54,7 @@
   <header class="hero">
     <span class="hero-badge">Privacy Mask</span>
     <div class="hero-title">개인정보 가리기</div>
-    <p class="hero-sub">문서를 붙여넣으면 개인정보를 찾아 가려줘요.<br>문서는 서버로 보내지 않고 이 기기 안에서만 처리돼요.</p>
+    <p class="hero-sub">문서를 붙여넣으면 개인정보를 찾아 가려줘요.<br>문서는 서버로 보내지 않고 이 기기 안에서만 처리돼요. PDF·이미지는 글자를 읽어 넣어줘요.</p>
   </header>
 
   <section class="card">
@@ -62,9 +62,16 @@
     <textarea id="src" placeholder="여기에 문서 내용을 붙여넣으세요"></textarea>
     <div class="row">
       <button class="ghost" id="loadBtn">텍스트 파일 불러오기</button>
+      <button class="ghost" id="pdfLoadBtn">PDF 불러오기</button>
+    </div>
+    <div class="row">
+      <button class="ghost" id="imgLoadBtn">이미지 불러오기 (글자 읽기)</button>
       <button class="ghost" id="selBtn">선택한 말 가리기</button>
     </div>
+    <div class="status" id="loadStatus"></div>
     <input type="file" id="file" accept=".txt,.md,.csv,.log,text/plain" hidden>
+    <input type="file" id="pdfFile" accept=".pdf,application/pdf" hidden>
+    <input type="file" id="imgFile" accept="image/*" hidden>
     <p class="hint">위 칸에서 가리고 싶은 말을 선택한 뒤 '선택한 말 가리기'를 누르면 그 말도 함께 가려져요.</p>
   </section>
 
@@ -394,6 +401,91 @@ document.getElementById('txtBtn').onclick = function () {
   if (!ready()) return;
   download(new Blob(['\ufeff' + plainResult()], { type: 'text/plain;charset=utf-8' }), 'masked-document.txt');
   setStatus('텍스트 파일을 저장했어요.');
+};
+
+function setLoadStatus(msg) { document.getElementById('loadStatus').textContent = msg; }
+var scriptCache = {};
+function loadScript(src) {
+  if (scriptCache[src]) return scriptCache[src];
+  scriptCache[src] = new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = src; s.onload = resolve;
+    s.onerror = function () { delete scriptCache[src]; reject(new Error('load')); };
+    document.head.appendChild(s);
+  });
+  return scriptCache[src];
+}
+function putText(text, label) {
+  if (!text || !text.trim()) {
+    setLoadStatus(label + '에서 글자를 찾지 못했어요. 다른 파일로 해보세요.');
+    return;
+  }
+  document.getElementById('src').value = text;
+  setLoadStatus(label + ' 글자를 불러왔어요. 아래 개인정보 가리기를 눌러주세요.');
+}
+function extractPdf(file) {
+  setLoadStatus('PDF를 읽는 중이에요…');
+  loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js')
+    .then(function () {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      return file.arrayBuffer();
+    })
+    .then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; })
+    .then(function (pdf) {
+      var pages = [];
+      var chain = Promise.resolve();
+      for (var i = 1; i <= pdf.numPages; i++) {
+        (function (n) {
+          chain = chain.then(function () {
+            setLoadStatus('PDF 읽는 중이에요… ' + n + '/' + pdf.numPages + '쪽');
+            return pdf.getPage(n).then(function (page) { return page.getTextContent(); })
+              .then(function (tc) {
+                var line = '', out = [];
+                tc.items.forEach(function (it) {
+                  line += it.str;
+                  if (it.hasEOL) { out.push(line); line = ''; }
+                  else line += ' ';
+                });
+                if (line.trim()) out.push(line);
+                pages[n - 1] = out.join('\n');
+              });
+          });
+        })(i);
+      }
+      return chain.then(function () { return pages.join('\n\n'); });
+    })
+    .then(function (text) { putText(text, 'PDF'); })
+    .catch(function () {
+      setLoadStatus('PDF를 읽지 못했어요. 암호가 걸렸거나 글자가 없는 PDF일 수 있어요.');
+    });
+}
+function ocrImage(file) {
+  setLoadStatus('이미지에서 글자를 읽는 중이에요… 처음에는 조금 걸려요.');
+  loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js')
+    .then(function () {
+      return window.Tesseract.recognize(file, 'kor+eng', {
+        logger: function (m) {
+          if (m.status === 'recognizing text') {
+            setLoadStatus('이미지에서 글자를 읽는 중이에요… ' + Math.round(m.progress * 100) + '%');
+          }
+        }
+      });
+    })
+    .then(function (res) { putText(res.data.text, '이미지'); })
+    .catch(function () {
+      setLoadStatus('이미지 글자를 읽지 못했어요. 더 선명한 사진으로 해보세요.');
+    });
+}
+document.getElementById('pdfLoadBtn').onclick = function () { document.getElementById('pdfFile').click(); };
+document.getElementById('imgLoadBtn').onclick = function () { document.getElementById('imgFile').click(); };
+document.getElementById('pdfFile').onchange = function () {
+  if (this.files[0]) extractPdf(this.files[0]);
+  this.value = '';
+};
+document.getElementById('imgFile').onchange = function () {
+  if (this.files[0]) ocrImage(this.files[0]);
+  this.value = '';
 };
 document.getElementById('pngBtn').onclick = savePng;
 document.getElementById('pdfBtn').onclick = savePdf;
