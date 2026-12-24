@@ -41,6 +41,7 @@
   .status { font-size: 17px; font-weight: 800; color: #0f766e; min-height: 24px; margin: 10px 0 0; line-height: 1.5; }
   .hint { font-size: 15px; color: #6b7684; line-height: 1.55; }
   .count { display: inline-block; background: #14213d; color: #fff; border-radius: 999px; padding: 6px 16px; font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+  #blurCanvas { display: none; width: 100%; height: auto; border: 2px solid #e8e0cf; border-radius: 20px; margin-top: 12px; touch-action: none; cursor: crosshair; background: #fff; }
   @media (max-width: 480px) {
     .wrap { padding: 12px 12px 32px; }
     .hero { border-radius: 26px; padding: 26px 14px 30px; }
@@ -110,6 +111,20 @@
     <div class="status" id="status"></div>
     <div id="result">여기에 가려진 문서가 나와요.</div>
     <p class="hint">가려진 곳을 누르면 그 부분만 다시 보여요. 다시 누르면 또 가려져요.</p>
+  </section>
+
+  <section class="card">
+    <h2>4. 이미지 위에 블러</h2>
+    <p class="hint">이미지를 불러오면 원본 그대로 나와요. 가리고 싶은 부분을 손가락이나 마우스로 드래그하면 그 부분만 흐려져요. 여러 곳을 차례로 드래그할 수 있어요.</p>
+    <button class="wide" id="blurLoadBtn">이미지 불러오기</button>
+    <input type="file" id="blurFile" accept="image/*" hidden>
+    <canvas id="blurCanvas"></canvas>
+    <div class="row">
+      <button class="ghost" id="blurUndoBtn">마지막 영역 취소</button>
+      <button class="ghost" id="blurClearBtn">전체 지우기</button>
+    </div>
+    <button class="wide" id="blurSaveBtn">블러 이미지 PNG 저장</button>
+    <div class="status" id="blurStatus"></div>
   </section>
 </div>
 
@@ -489,6 +504,114 @@ document.getElementById('imgFile').onchange = function () {
 };
 document.getElementById('pngBtn').onclick = savePng;
 document.getElementById('pdfBtn').onclick = savePdf;
+
+/* 이미지 위에 블러 */
+var blurImg = null, blurRegions = [], blurDrag = null;
+var blurCanvas = document.getElementById('blurCanvas');
+function setBlurStatus(msg) { document.getElementById('blurStatus').textContent = msg; }
+function drawBlur(preview) {
+  if (!blurImg) return;
+  var ctx = blurCanvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(blurImg, 0, 0, blurCanvas.width, blurCanvas.height);
+  blurRegions.forEach(function (r) {
+    var tw = Math.max(2, Math.round(r.w / 14)), th = Math.max(2, Math.round(r.h / 14));
+    var tmp = document.createElement('canvas');
+    tmp.width = tw; tmp.height = th;
+    tmp.getContext('2d').drawImage(blurImg, r.x, r.y, r.w, r.h, 0, 0, tw, th);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(tmp, 0, 0, tw, th, r.x, r.y, r.w, r.h);
+    ctx.imageSmoothingEnabled = true;
+  });
+  if (preview) {
+    ctx.strokeStyle = '#0f766e'; ctx.lineWidth = Math.max(2, blurCanvas.width / 300);
+    ctx.setLineDash([10, 6]);
+    ctx.strokeRect(preview.x, preview.y, preview.w, preview.h);
+    ctx.setLineDash([]);
+  }
+}
+function blurPos(e) {
+  var rect = blurCanvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * blurCanvas.width / rect.width,
+    y: (e.clientY - rect.top) * blurCanvas.height / rect.height
+  };
+}
+function normRect(a, b) {
+  return {
+    x: Math.max(0, Math.min(a.x, b.x)), y: Math.max(0, Math.min(a.y, b.y)),
+    w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y)
+  };
+}
+blurCanvas.addEventListener('pointerdown', function (e) {
+  if (!blurImg) return;
+  e.preventDefault();
+  blurCanvas.setPointerCapture(e.pointerId);
+  blurDrag = blurPos(e);
+});
+blurCanvas.addEventListener('pointermove', function (e) {
+  if (!blurDrag) return;
+  e.preventDefault();
+  drawBlur(normRect(blurDrag, blurPos(e)));
+});
+function endBlurDrag(e) {
+  if (!blurDrag) return;
+  var r = normRect(blurDrag, blurPos(e));
+  blurDrag = null;
+  if (r.w > 8 && r.h > 8) {
+    r.w = Math.min(r.w, blurCanvas.width - r.x);
+    r.h = Math.min(r.h, blurCanvas.height - r.y);
+    blurRegions.push(r);
+    setBlurStatus(blurRegions.length + '곳을 흐렸어요. 더 가릴 곳이 있으면 또 드래그하세요.');
+  }
+  drawBlur();
+}
+blurCanvas.addEventListener('pointerup', endBlurDrag);
+blurCanvas.addEventListener('pointercancel', function () { blurDrag = null; drawBlur(); });
+document.getElementById('blurLoadBtn').onclick = function () { document.getElementById('blurFile').click(); };
+document.getElementById('blurFile').onchange = function () {
+  var f = this.files[0]; this.value = '';
+  if (!f) return;
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function () {
+    blurImg = img; blurRegions = [];
+    var scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    blurCanvas.width = Math.round(img.naturalWidth * scale);
+    blurCanvas.height = Math.round(img.naturalHeight * scale);
+    blurCanvas.style.display = 'block';
+    drawBlur();
+    setBlurStatus('가리고 싶은 부분을 드래그하세요.');
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function () { setBlurStatus('이미지를 불러오지 못했어요. 다른 이미지로 해보세요.'); URL.revokeObjectURL(url); };
+  img.src = url;
+};
+document.getElementById('blurUndoBtn').onclick = function () {
+  if (!blurRegions.length) { setBlurStatus('취소할 영역이 없어요.'); return; }
+  blurRegions.pop(); drawBlur();
+  setBlurStatus(blurRegions.length + '곳을 흐렸어요.');
+};
+document.getElementById('blurClearBtn').onclick = function () {
+  blurRegions = []; drawBlur();
+  setBlurStatus(blurImg ? '블러를 모두 지웠어요.' : '먼저 이미지를 불러와주세요.');
+};
+document.getElementById('blurSaveBtn').onclick = function () {
+  if (!blurImg) { setBlurStatus('먼저 이미지를 불러와주세요.'); return; }
+  drawBlur();
+  blurCanvas.toBlob(function (blob) {
+    if (!blob) { setBlurStatus('저장하지 못했어요. 다시 눌러주세요.'); return; }
+    var file = new File([blob], 'blurred-image.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).then(function () {
+        setBlurStatus('공유 화면에서 갤러리에 저장하세요.');
+      }).catch(function () { download(blob, 'blurred-image.png'); });
+    } else {
+      download(blob, 'blurred-image.png');
+      setBlurStatus('블러 이미지를 저장했어요.');
+    }
+  }, 'image/png');
+};
 </script>
 </body>
 </html>
