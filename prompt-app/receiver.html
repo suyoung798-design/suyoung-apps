@@ -24,7 +24,7 @@
   input:focus, textarea:focus, select:focus { border-color: #0f766e; }
   input::placeholder, textarea::placeholder { color: #8a97ad; font-weight: 600; }
   textarea { min-height: 150px; line-height: 1.55; }
-  button { border: 0; border-radius: 18px; padding: 16px 24px; font-size: 18px; font-weight: 800; background: linear-gradient(120deg, #0f766e, #4f46e5); color: #fff; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 18px rgba(15,118,110,.2); }
+  button { border: 0; border-radius: 18px; padding: 16px 24px; font-size: 18px; font-weight: 800; background:#0f766e; color: #fff; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 18px rgba(15,118,110,.2); }
   button:active { transform: scale(.98); }
   button:disabled { opacity: .55; }
   button.sub { background: #14213d; color: #fff; box-shadow: 0 8px 18px rgba(17, 24, 39, .22); }
@@ -141,7 +141,7 @@ function studentView(err) {
 }
 function studentListView() {
   var html = '<h1>받은 프롬프트</h1>';
-  if (received.sentence) html += '<div class="msg">' + esc(received.sentence) + '</div><button class="wide" id="copySentence">문장 복사하기</button>';
+  if (received.sentence) html += '<div class="msg">' + esc(received.sentence) + '</div><button class="wide" id="copySentence" style="margin-bottom:22px">문장 복사하기</button>';
   if (!received.prompts.length) html += '<p>아직 받은 프롬프트가 없어요.</p>';
   html += received.prompts.map(function (p) {
     return '<div class="item" data-id="' + p.id + '"><div class="txt"><b>' + esc(p.title) + '</b><span>' +
