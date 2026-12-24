@@ -1,0 +1,23 @@
+{
+  "name": "프롬프트 송신기",
+  "short_name": "프롬프트 송신기",
+  "start_url": "sender.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#14213d",
+  "icons": [
+    {
+      "src": "https://drive.google.com/thumbnail?id=1UlVNXpT8FaEsXLWQ4XDYRHX9HnS_f-Tl&sz=w192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://drive.google.com/thumbnail?id=1kkUquFjWVYpzp9jTGtSNEwlRtK27bdWI&sz=w512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -54,6 +54,12 @@
     button.wide { padding: 17px; font-size: 18px; }
   }
 </style>
+<link rel="manifest" href="manifest-sender.json">
+<meta name="theme-color" content="#14213d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="프롬프트 송신기">
+<link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1UlVNXpT8FaEsXLWQ4XDYRHX9HnS_f-Tl&sz=w192">
 </head>
 <body>
 <div class="wrap">
@@ -289,6 +295,25 @@ function saveView(p) {
 }
 
 teacherKey=''; loadTeacher();
+</script>
+
+<div id="installBox" style="display:none;background:#e6f4f1;border-radius:20px;padding:16px;margin-top:18px;text-align:center">
+<p style="margin:0 0 10px;font-weight:800">홈 화면에 앱으로 설치할 수 있어요</p>
+<button id="installBtn" style="background:#0f766e;color:#fff;border:0;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:800">홈 화면에 추가</button>
+<p style="margin:10px 0 0;font-size:14px;color:#526">버튼이 안 보이면 브라우저 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 누르세요.</p>
+</div>
+<script>
+(function(){
+  var deferred=null;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!standalone)document.getElementById('installBox').style.display='block';});
+  if(!standalone && /iPhone|iPad/.test(navigator.userAgent)){document.getElementById('installBox').style.display='block';}
+  document.getElementById('installBtn').onclick=function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;document.getElementById('installBox').style.display='none';});}
+    else{alert("브라우저 메뉴에서 '홈 화면에 추가'를 눌러주세요. 아이폰은 공유 버튼 → '홈 화면에 추가'입니다.");}
+  };
+})();
 </script>
 </body>
 </html>
