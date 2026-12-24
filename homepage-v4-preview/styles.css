@@ -1510,3 +1510,161 @@ button { font: inherit; }
   .marquee-clone { display: none; }
   .marquee-item { scroll-snap-align: start; }
 }
+
+/* =========================================================
+   v4.2 — 최근 강의 기록 (네이버 블로그 현장 후기 10건)
+   ========================================================= */
+.lecture-log { margin-top: 58px; }
+.lecture-log-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 18px;
+}
+.lecture-log-title {
+  flex: none;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+.lecture-log-sub {
+  max-width: 540px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  text-align: right;
+}
+.lecture-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--navy);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.lecture-row + .lecture-row { border-top: 1px solid var(--line); }
+.lecture-row-link {
+  display: grid;
+  grid-template-columns: 124px 116px minmax(0, 1fr) auto;
+  grid-template-areas: "date badge body more";
+  align-items: center;
+  column-gap: 18px;
+  padding: 17px 22px 16px;
+  color: inherit;
+  text-decoration: none;
+  transition: background .16s ease;
+}
+.lecture-row-link:hover { background: #F7FAFD; }
+.lecture-row-link:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; border-radius: 0; }
+.lecture-date {
+  grid-area: date;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--navy);
+  white-space: nowrap;
+}
+.lecture-badge {
+  grid-area: badge;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  border: 1px solid #D3DFEC;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.lecture-body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.lecture-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  word-break: keep-all;
+  transition: color .16s ease;
+}
+.lecture-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.lecture-more {
+  grid-area: more;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: border-color .16s ease, background .16s ease;
+}
+.lecture-arrow { font-size: 13px; line-height: 1; color: var(--gold-ink); }
+.lecture-row-link:hover .lecture-title { color: #1B3A5E; }
+.lecture-row-link:hover .lecture-more { border-color: var(--gold); background: #FBF6EA; }
+.lecture-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #7C8FA7;
+}
+
+@media (max-width: 960px) {
+  .lecture-log-head { display: block; margin-bottom: 14px; }
+  .lecture-log-sub { margin-top: 8px; max-width: none; text-align: left; }
+  .lecture-row-link {
+    grid-template-columns: 122px 100px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 16px 16px 15px;
+  }
+  .lecture-title { font-size: 15.5px; }
+  .lecture-desc { font-size: 13.5px; }
+  .lecture-more { padding: 0 12px; }
+}
+
+@media (max-width: 640px) {
+  .lecture-log { margin-top: 42px; }
+  .lecture-log-title { font-size: 21px; }
+  .lecture-log-sub { font-size: 13.5px; }
+  .lecture-row-link {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "date badge"
+      "body body"
+      "more more";
+    row-gap: 9px;
+    column-gap: 10px;
+    padding: 15px 15px 14px;
+  }
+  .lecture-badge { align-self: center; }
+  .lecture-title { font-size: 15.5px; }
+  .lecture-desc { font-size: 13px; line-height: 1.58; }
+  .lecture-more { justify-self: start; margin-top: 2px; height: 32px; padding: 0 13px; font-size: 12.5px; }
+  .lecture-note { margin-top: 10px; font-size: 12px; }
+}
