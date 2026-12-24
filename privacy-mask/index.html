@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보 가리기</title>
+<meta property="og:title" content="개인정보 가리기">
+<meta property="og:description" content="문서 속 전화번호·주민번호·이메일 등을 찾아 가려줍니다. 기기 안에서만 처리됩니다.">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif; margin: 0; background: #fff8ec; color: #14213d; min-height: 100vh; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 18px 16px 40px; }
+  .hero { text-align: center; background: #14213d; border-radius: 30px; padding: 30px 20px 34px; box-shadow: 0 14px 32px rgba(20,33,61,.18); }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,.18); color: #fff; font-size: 15px; font-weight: 600; padding: 8px 20px; border-radius: 999px; }
+  .hero-title { color: #fff; font-size: clamp(30px, 8vw, 40px); font-weight: 800; letter-spacing: -1px; margin: 16px 0 8px; line-height: 1.2; }
+  .hero-sub { color: #cfe3df; font-size: 16px; line-height: 1.5; margin: 0; }
+  .card { background: #fff; border-radius: 28px; padding: 24px 22px; margin-top: 18px; box-shadow: 0 10px 30px rgba(20,33,61,.08); }
+  h2 { font-size: 21px; font-weight: 800; margin: 4px 0 14px; }
+  textarea, input[type=text] { width: 100%; border: 2px solid #d8e6e3; border-radius: 18px; padding: 16px; font-size: 18px; line-height: 1.55; background: #fff; color: #14213d; outline: none; font-family: inherit; }
+  textarea:focus, input[type=text]:focus { border-color: #0f766e; }
+  #src { min-height: 190px; }
+  button { border: 0; border-radius: 18px; padding: 16px 22px; font-size: 18px; font-weight: 800; background: #0f766e; color: #fff; cursor: pointer; box-shadow: 0 8px 18px rgba(15,118,110,.2); font-family: inherit; }
+  button:active { transform: scale(.98); }
+  button.sub { background: #14213d; }
+  button.ghost { background: #e6f4f1; color: #0f766e; box-shadow: none; border: 2px solid #d8e6e3; }
+  button.wide { width: 100%; padding: 18px; margin-top: 10px; font-size: 19px; }
+  .row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .row button { flex: 1; min-width: 140px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 4px; }
+  .opts label { display: inline-flex; align-items: center; gap: 8px; background: #e6f4f1; border: 2px solid #d8e6e3; border-radius: 999px; padding: 12px 18px; font-size: 17px; font-weight: 700; cursor: pointer; }
+  .opts input { width: 22px; height: 22px; accent-color: #0f766e; }
+  .styles { display: flex; flex-wrap: wrap; gap: 10px; }
+  .styles button { background: #e6f4f1; color: #0f766e; border: 2px solid #d8e6e3; box-shadow: none; padding: 13px 18px; font-size: 17px; border-radius: 999px; }
+  .styles button.on { background: #0f766e; color: #fff; border-color: transparent; }
+  #result { background: #fffdf7; border: 2px solid #e8e0cf; border-radius: 20px; padding: 20px; font-size: 18px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; min-height: 120px; }
+  .masked { cursor: pointer; border-radius: 6px; padding: 0 2px; }
+  .masked.bar { background: #111; color: #111; }
+  .masked.label { background: #e6f4f1; color: #0f766e; font-weight: 800; }
+  .masked.partial, .masked.circle { background: #f3ead8; color: #14213d; }
+  .masked.revealed { background: #fff; color: #b91c1c; outline: 2px dashed #b91c1c; font-weight: 700; }
+  .status { font-size: 17px; font-weight: 800; color: #0f766e; min-height: 24px; margin: 10px 0 0; line-height: 1.5; }
+  .hint { font-size: 15px; color: #6b7684; line-height: 1.55; }
+  .count { display: inline-block; background: #14213d; color: #fff; border-radius: 999px; padding: 6px 16px; font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+  @media (max-width: 480px) {
+    .wrap { padding: 12px 12px 32px; }
+    .hero { border-radius: 26px; padding: 26px 14px 30px; }
+    .card { border-radius: 24px; padding: 20px 16px; margin-top: 14px; }
+    button { padding: 15px 16px; font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="hero-badge">Privacy Mask</span>
+    <div class="hero-title">개인정보 가리기</div>
+    <p class="hero-sub">문서를 붙여넣으면 개인정보를 찾아 가려줘요.<br>문서는 서버로 보내지 않고 이 기기 안에서만 처리돼요.</p>
+  </header>
+
+  <section class="card">
+    <h2>1. 문서 넣기</h2>
+    <textarea id="src" placeholder="여기에 문서 내용을 붙여넣으세요"></textarea>
+    <div class="row">
+      <button class="ghost" id="loadBtn">텍스트 파일 불러오기</button>
+      <button class="ghost" id="selBtn">선택한 말 가리기</button>
+    </div>
+    <input type="file" id="file" accept=".txt,.md,.csv,.log,text/plain" hidden>
+    <p class="hint">위 칸에서 가리고 싶은 말을 선택한 뒤 '선택한 말 가리기'를 누르면 그 말도 함께 가려져요.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. 기밀 단어 지정하기 (선택)</h2>
+    <input type="text" id="secret" placeholder="이름, 회사명 등 — 쉼표로 나눠 입력">
+    <p class="hint">예: 김수영, 테스트상사, 프로젝트명</p>
+    <h2 style="margin-top:22px">함께 가릴 것</h2>
+    <div class="opts">
+      <label><input type="checkbox" id="optAddr"> 주소</label>
+      <label><input type="checkbox" id="optDate"> 날짜</label>
+      <label><input type="checkbox" id="optMoney"> 금액</label>
+    </div>
+    <p class="hint">전화번호·주민등록번호·이메일·카드번호·계좌번호·사업자등록번호·운전면허번호·여권번호·IP 주소는 자동으로 찾아 가려요.</p>
+    <h2 style="margin-top:22px">가리는 방식</h2>
+    <div class="styles" id="styles">
+      <button data-style="bar" class="on">검은 막대</button>
+      <button data-style="label">종류 표시</button>
+      <button data-style="partial">일부만 가리기</button>
+      <button data-style="circle">동그라미</button>
+    </div>
+    <button class="wide" id="runBtn">개인정보 가리기</button>
+  </section>
+
+  <section class="card">
+    <h2>3. 가린 결과</h2>
+    <div><span class="count" id="count">아직 가리지 않았어요</span></div>
+    <div id="result">여기에 가려진 문서가 나와요.</div>
+    <p class="hint">가려진 곳을 누르면 그 부분만 다시 보여요. 다시 누르면 또 가려져요.</p>
+    <div class="row">
+      <button id="copyBtn">복사하기</button>
+      <button class="sub" id="txtBtn">텍스트 파일 저장</button>
+    </div>
+    <div class="row">
+      <button id="pngBtn">PNG 이미지 저장</button>
+      <button class="sub" id="pdfBtn">PDF 파일 저장</button>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+var styleMode = 'bar';
+var segments = [];
+var selectedWords = [];
+
+var DETECTORS = [
+  { type: '이메일', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g },
+  { type: '주민등록번호', re: /\b\d{6}-[1-8]\d{6}\b/g },
+  { type: '운전면허번호', re: /\b\d{2}-\d{2}-\d{6}-\d{2}\b/g },
+  { type: '카드번호', re: /\b\d{4}[- ]\d{4}[- ]\d{4}[- ]\d{4}\b/g },
+  { type: '사업자등록번호', re: /\b\d{3}-\d{2}-\d{5}\b/g },
+  { type: '전화번호', re: /\b01[016789]-?\d{3,4}-?\d{4}\b/g },
+  { type: '전화번호', re: /\b0(?:2|[3-6][1-5]|70|80)-?\d{3,4}-?\d{4}\b/g },
+  { type: '여권번호', re: /\b[A-Z]\d{8}\b|\b[A-Z]{2}\d{7}\b/g },
+  { type: 'IP 주소', re: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g },
+  { type: '계좌번호', re: /\b\d{2,6}-\d{2,6}-\d{2,7}(?:-\d{1,7})?\b/g }
+];
+var OPTIONAL = {
+  addr: { type: '주소', re: /(?:서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전라북도|전북특별자치도|전라남도|경상북도|경상남도|제주특별자치도|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)[^\n,]{0,40}?(?:로|길|동|읍|면|리|가)\s?\d+(?:-\d+)?(?:\s?\d+동)?(?:\s?\d+호)?/g },
+  date: { type: '날짜', re: /\b\d{4}\s?[-./년]\s?\d{1,2}\s?[-./월]\s?\d{1,2}\s?일?\b/g },
+  money: { type: '금액', re: /₩\s?[\d,]+|[\d,]+\s?(?:억\s?)?(?:만\s?)?원|[\d,]+\s?만원/g }
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+function digits(s) { return s.replace(/\D/g, '').length; }
+
+function findMatches(text) {
+  var dets = DETECTORS.slice();
+  if (document.getElementById('optAddr').checked) dets.push(OPTIONAL.addr);
+  if (document.getElementById('optDate').checked) dets.push(OPTIONAL.date);
+  if (document.getElementById('optMoney').checked) dets.push(OPTIONAL.money);
+  var found = [];
+  dets.forEach(function (d, pri) {
+    var re = new RegExp(d.re.source, 'g'), m;
+    while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      if (d.type === '계좌번호' && digits(m[0]) < 10) continue;
+      if (d.type === 'IP 주소' && m[0].split('.').some(function (n) { return +n > 255; })) continue;
+      found.push({ start: m.index, end: m.index + m[0].length, type: d.type, pri: pri });
+    }
+  });
+  var words = document.getElementById('secret').value.split(/[,\n]/)
+    .map(function (w) { return w.trim(); }).filter(Boolean).concat(selectedWords);
+  words.forEach(function (w) {
+    var i = 0;
+    while ((i = text.indexOf(w, i)) !== -1) {
+      found.push({ start: i, end: i + w.length, type: '기밀', pri: -1 });
+      i += w.length;
+    }
+  });
+  found.sort(function (a, b) { return a.start - b.start || a.pri - b.pri || b.end - a.end; });
+  var kept = [], lastEnd = -1;
+  found.forEach(function (f) {
+    if (f.start >= lastEnd) { kept.push(f); lastEnd = f.end; }
+  });
+  return kept;
+}
+
+function maskText(seg) {
+  var t = seg.text;
+  if (styleMode === 'label') return '[' + seg.type + ']';
+  if (styleMode === 'circle') return '○'.repeat(Math.max(3, Math.min(t.length, 12)));
+  if (styleMode === 'partial') {
+    if (t.length <= 4) return t[0] + '*'.repeat(t.length - 1);
+    return t.slice(0, 2) + '*'.repeat(t.length - 4) + t.slice(-2);
+  }
+  return '█'.repeat(Math.max(4, Math.min(t.length, 16)));
+}
+
+function run() {
+  var text = document.getElementById('src').value;
+  if (!text.trim()) { setStatus('먼저 문서를 넣어주세요.'); return; }
+  var matches = findMatches(text);
+  segments = [];
+  var pos = 0;
+  matches.forEach(function (m) {
+    if (m.start > pos) segments.push({ text: text.slice(pos, m.start), type: null });
+    segments.push({ text: text.slice(m.start, m.end), type: m.type, revealed: false });
+    pos = m.end;
+  });
+  if (pos < text.length) segments.push({ text: text.slice(pos), type: null });
+  render();
+  setStatus('');
+}
+
+function render() {
+  var masked = segments.filter(function (s) { return s.type; });
+  var shown = masked.filter(function (s) { return s.revealed; }).length;
+  document.getElementById('count').textContent = masked.length
+    ? masked.length + '곳 중 ' + (masked.length - shown) + '곳을 가립니다'
+    : '가릴 개인정보를 찾지 못했어요';
+  document.getElementById('result').innerHTML = segments.map(function (s, i) {
+    if (!s.type) return esc(s.text);
+    if (s.revealed) return '<span class="masked revealed" data-i="' + i + '" title="' + esc(s.type) + '">' + esc(s.text) + '</span>';
+    return '<span class="masked ' + styleMode + '" data-i="' + i + '" title="' + esc(s.type) + '">' + esc(maskText(s)) + '</span>';
+  }).join('') || '여기에 가려진 문서가 나와요.';
+  Array.prototype.forEach.call(document.querySelectorAll('.masked'), function (el) {
+    el.onclick = function () {
+      var s = segments[+el.dataset.i];
+      s.revealed = !s.revealed;
+      render();
+    };
+  });
+}
+
+function plainResult() {
+  return segments.map(function (s) {
+    if (!s.type || s.revealed) return s.text;
+    return maskText(s);
+  }).join('');
+}
+function setStatus(msg) { document.getElementById('status').textContent = msg; }
+function ready() {
+  if (!segments.length) { setStatus('먼저 개인정보 가리기를 눌러주세요.'); return false; }
+  return true;
+}
+function download(blob, name) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function drawCanvas() {
+  var W = 1240, pad = 80, font = '34px "Malgun Gothic", sans-serif', lh = 54;
+  var meas = document.createElement('canvas').getContext('2d');
+  meas.font = font;
+  var lines = [], line = [], x = pad;
+  function pushLine() { lines.push(line); line = []; x = pad; }
+  segments.forEach(function (s) {
+    var display = (!s.type || s.revealed) ? s.text : maskText(s);
+    var isBar = !!(s.type && !s.revealed && styleMode === 'bar');
+    display.split('\n').forEach(function (part, pi) {
+      if (pi > 0) pushLine();
+      var tokens = part.match(/[^ ]+ ?| +/g) || [];
+      tokens.forEach(function (tok) {
+        if (x + meas.measureText(tok).width > W - pad && line.length) pushLine();
+        while (meas.measureText(tok).width > W - pad - x && tok.length > 1) {
+          var cut = tok.length;
+          while (cut > 1 && meas.measureText(tok.slice(0, cut)).width > W - pad - x) cut--;
+          line.push({ t: tok.slice(0, cut), bar: isBar, x: x });
+          tok = tok.slice(cut); pushLine();
+        }
+        line.push({ t: tok, bar: isBar, x: x });
+        x += meas.measureText(tok).width;
+      });
+    });
+  });
+  if (line.length) pushLine();
+  var H = pad * 2 + lines.length * lh;
+  var canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  ctx.font = font; ctx.textBaseline = 'top';
+  lines.forEach(function (ln, li) {
+    var y = pad + li * lh;
+    ln.forEach(function (item) {
+      var w = meas.measureText(item.t).width;
+      if (item.bar) { ctx.fillStyle = '#111111'; ctx.fillRect(item.x, y + 4, w, 38); }
+      else { ctx.fillStyle = '#14213d'; ctx.fillText(item.t, item.x, y); }
+    });
+  });
+  return canvas;
+}
+
+function savePng() {
+  if (!ready()) return;
+  drawCanvas().toBlob(function (blob) {
+    download(blob, '개인정보_가린문서.png');
+    setStatus('PNG 이미지를 저장했어요.');
+  }, 'image/png');
+}
+
+function savePdf() {
+  if (!ready()) return;
+  var src = drawCanvas();
+  var pageW = 1240, pageH = 1754;
+  var pages = [];
+  for (var y = 0; y < src.height; y += pageH) {
+    var c = document.createElement('canvas');
+    c.width = pageW; c.height = Math.min(pageH, src.height - y);
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(src, 0, y, pageW, c.height, 0, 0, pageW, c.height);
+    pages.push(c);
+  }
+  var pageIds = [], imgIds = [], contentIds = [], offsets = {};
+  var next = 3;
+  pages.forEach(function (_, i) { pageIds[i] = next++; imgIds[i] = next++; contentIds[i] = next++; });
+  var chunks = [], pos = 0;
+  function bytes(str) { return new TextEncoder().encode(str); }
+  function push(data) { chunks.push(data); pos += data.length; }
+  function obj(id, bodyChunks) {
+    offsets[id] = pos;
+    push(bytes(id + ' 0 obj\n'));
+    bodyChunks.forEach(push);
+    push(bytes('\nendobj\n'));
+  }
+  push(bytes('%PDF-1.4\n'));
+  obj(1, [bytes('<< /Type /Catalog /Pages 2 0 R >>')]);
+  obj(2, [bytes('<< /Type /Pages /Kids [' + pageIds.map(function (id) { return id + ' 0 R'; }).join(' ') + '] /Count ' + pages.length + ' >>')]);
+  var done = 0;
+  pages.forEach(function (c, i) {
+    c.toBlob(function (blob) {
+      blob.arrayBuffer().then(function (buf) {
+        var img = new Uint8Array(buf);
+        var hPt = 842 * c.height / pageH;
+        obj(pageIds[i], [bytes('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im' + i + ' ' + imgIds[i] + ' 0 R >> >> /Contents ' + contentIds[i] + ' 0 R >>')]);
+        obj(imgIds[i], [
+          bytes('<< /Type /XObject /Subtype /Image /Width ' + c.width + ' /Height ' + c.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>\nstream\n'),
+          img,
+          bytes('\nendstream')
+        ]);
+        var content = 'q 595 0 0 ' + hPt.toFixed(1) + ' 0 ' + (842 - hPt).toFixed(1) + ' cm /Im' + i + ' Do Q';
+        obj(contentIds[i], [bytes('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream')]);
+        done++;
+        if (done === pages.length) {
+          var xrefPos = pos;
+          var xref = 'xref\n0 ' + next + '\n0000000000 65535 f \n';
+          for (var id = 1; id < next; id++) xref += String(offsets[id]).padStart(10, '0') + ' 00000 n \n';
+          xref += 'trailer\n<< /Size ' + next + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+          push(bytes(xref));
+          download(new Blob(chunks, { type: 'application/pdf' }), '개인정보_가린문서.pdf');
+          setStatus('PDF 파일을 저장했어요.');
+        }
+      });
+    }, 'image/jpeg', 0.92);
+  });
+}
+
+document.getElementById('runBtn').onclick = run;
+document.getElementById('styles').addEventListener('click', function (e) {
+  if (e.target.tagName !== 'BUTTON') return;
+  styleMode = e.target.dataset.style;
+  Array.prototype.forEach.call(this.querySelectorAll('button'), function (b) {
+    b.classList.toggle('on', b.dataset.style === styleMode);
+  });
+  if (segments.length) render();
+});
+document.getElementById('loadBtn').onclick = function () { document.getElementById('file').click(); };
+document.getElementById('file').onchange = function () {
+  var f = this.files[0];
+  if (!f) return;
+  f.text().then(function (t) {
+    document.getElementById('src').value = t;
+    setStatus('파일을 불러왔어요. 개인정보 가리기를 눌러주세요.');
+  });
+};
+document.getElementById('selBtn').onclick = function () {
+  var ta = document.getElementById('src');
+  var sel = ta.value.slice(ta.selectionStart, ta.selectionEnd).trim();
+  if (!sel) { setStatus('먼저 문서 칸에서 가릴 말을 선택해주세요.'); return; }
+  if (selectedWords.indexOf(sel) === -1) selectedWords.push(sel);
+  run();
+  setStatus('선택한 말을 가렸어요: ' + sel);
+};
+document.getElementById('copyBtn').onclick = function () {
+  if (!ready()) return;
+  var text = plainResult(), btn = this;
+  function done() { btn.textContent = '복사됐어요'; setTimeout(function () { btn.textContent = '복사하기'; }, 1500); }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove(); done();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+};
+document.getElementById('txtBtn').onclick = function () {
+  if (!ready()) return;
+  download(new Blob(['\ufeff' + plainResult()], { type: 'text/plain;charset=utf-8' }), '개인정보_가린문서.txt');
+  setStatus('텍스트 파일을 저장했어요.');
+};
+document.getElementById('pngBtn').onclick = savePng;
+document.getElementById('pdfBtn').onclick = savePdf;
+</script>
+</body>
+</html>
