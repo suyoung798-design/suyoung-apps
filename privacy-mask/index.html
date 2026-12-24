@@ -281,7 +281,7 @@ function drawCanvas() {
 function savePng() {
   if (!ready()) return;
   drawCanvas().toBlob(function (blob) {
-    download(blob, '개인정보_가린문서.png');
+    download(blob, 'masked-document.png');
     setStatus('PNG 이미지를 저장했어요.');
   }, 'image/png');
 }
@@ -335,7 +335,7 @@ function savePdf() {
           for (var id = 1; id < next; id++) xref += String(offsets[id]).padStart(10, '0') + ' 00000 n \n';
           xref += 'trailer\n<< /Size ' + next + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
           push(bytes(xref));
-          download(new Blob(chunks, { type: 'application/pdf' }), '개인정보_가린문서.pdf');
+          download(new Blob(chunks, { type: 'application/pdf' }), 'masked-document.pdf');
           setStatus('PDF 파일을 저장했어요.');
         }
       });
@@ -385,7 +385,7 @@ document.getElementById('copyBtn').onclick = function () {
 };
 document.getElementById('txtBtn').onclick = function () {
   if (!ready()) return;
-  download(new Blob(['\ufeff' + plainResult()], { type: 'text/plain;charset=utf-8' }), '개인정보_가린문서.txt');
+  download(new Blob(['\ufeff' + plainResult()], { type: 'text/plain;charset=utf-8' }), 'masked-document.txt');
   setStatus('텍스트 파일을 저장했어요.');
 };
 document.getElementById('pngBtn').onclick = savePng;
