@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, 'Malgun Gothic', sans-serif; margin: 0; background: #f6f3ec; color: #1d2a3a; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 14px; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  input, textarea, select { flex: 1; min-width: 0; border: 1px solid #d8d2c4; border-radius: 10px; padding: 12px; font-size: 16px; background: #fff; }
+  textarea { width: 100%; min-height: 140px; }
+  button { border: 0; border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700; background: #0e7c86; color: #fff; cursor: pointer; white-space: nowrap; }
+  button.sub { background: #fff; color: #1d2a3a; border: 1px solid #d8d2c4; }
+  button.wide { width: 100%; padding: 14px; margin-top: 8px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .cats button { background: #fff; color: #1d2a3a; border: 1px solid #d8d2c4; padding: 8px 12px; font-size: 14px; }
+  .cats button.on { background: #14304d; color: #fff; }
+  .item { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #e4ddcd; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
+  .item .txt { flex: 1; min-width: 0; }
+  .item b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .item span { font-size: 13px; color: #6b7684; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb { width: 56px; height: 56px; border-radius: 10px; flex: none; object-fit: cover; background: linear-gradient(135deg, #f6d8a8, #bfe3dd); }
+  .badge { font-size: 11px; background: #e6f2f1; color: #0e7c86; border-radius: 20px; padding: 2px 8px; font-weight: 700; }
+  .msg { background: #fff7e6; border: 1px solid #f0dfae; border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 15px; white-space: pre-wrap; }
+  .status { font-size: 14px; color: #0e7c86; min-height: 20px; margin: 6px 0; font-weight: 700; }
+  .err { color: #c0392b; }
+  .bigimg { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; }
+  .body { background: #fff; border: 1px solid #e4ddcd; border-radius: 12px; padding: 14px; white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
+  label { font-size: 13px; font-weight: 700; display: block; margin: 12px 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var MODE = 'student';
+var app = document.getElementById('app');
+var received = null;
+var studentPw = '';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function run(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn].apply(null, args);
+  });
+}
+function copyText(text, btn) {
+  function done() { if (btn) { var t = btn.textContent; btn.textContent = '복사됐어요'; setTimeout(function(){ btn.textContent = t; }, 1500); } }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); done();
+  }
+}
+
+function studentView(err) {
+  app.innerHTML = '<h1>프롬프트 받기</h1><p>선생님이 알려준 강의 암호를 입력하세요.</p>' +
+    '<div class="row"><input id="pw" placeholder="강의 암호"><button id="check">확인</button></div>' +
+    '<div class="status err" id="status">' + esc(err || '') + '</div><div id="receiveArea"></div>';
+  document.getElementById('check').onclick = function () {
+    studentPw = document.getElementById('pw').value.trim();
+    run('verifyPassword', studentPw).then(function (r) {
+      if (!r.ok) {
+        document.getElementById('status').textContent = r.message;
+        document.getElementById('receiveArea').innerHTML = '';
+        return;
+      }
+      document.getElementById('status').textContent = '허락됐어요. 받기를 눌러주세요.';
+      document.getElementById('receiveArea').innerHTML = '<button class="wide" id="receive">받기</button>';
+      document.getElementById('receive').onclick = function () {
+        run('receiveContent', studentPw).then(function (res) {
+          if (!res.ok) { studentView(res.message); return; }
+          received = res; studentListView();
+        });
+      };
+    });
+  };
+}
+function studentListView() {
+  var html = '<h1>받은 프롬프트</h1>';
+  if (received.sentence) html += '<div class="msg">' + esc(received.sentence) + '</div>';
+  if (!received.prompts.length) html += '<p>아직 받은 프롬프트가 없어요.</p>';
+  html += received.prompts.map(function (p) {
+    return '<div class="item" data-id="' + p.id + '"><div class="txt"><b>' + esc(p.title) + '</b><span>' +
+      esc(p.category) + ' · ' + esc(p.body) + '</span></div>' +
+      (p.imageUrl ? '<img class="thumb" src="' + esc(p.imageUrl) + '">' : '<div class="thumb"></div>') + '</div>';
+  }).join('');
+  html += '<button class="wide sub" id="again">다시 받기</button>';
+  app.innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll('.item'), function (el) {
+    el.onclick = function () {
+      studentDetailView(received.prompts.filter(function (x) { return x.id == el.dataset.id; })[0]);
+    };
+  });
+  document.getElementById('again').onclick = function () {
+    run('receiveContent', studentPw).then(function (res) {
+      if (!res.ok) { studentView(res.message); return; }
+      received = res; studentListView();
+    });
+  };
+}
+function studentDetailView(p) {
+  app.innerHTML = '<h1>' + esc(p.title) + '</h1>' +
+    (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
+    '<div class="body">' + esc(p.body) + '</div>' +
+    '<div class="row" style="margin-top:10px"><button class="sub" id="back">뒤로</button>' +
+    '<button id="copy" style="flex:1">복사하기</button></div>';
+  document.getElementById('back').onclick = studentListView;
+  document.getElementById('copy').onclick = function () { copyText(p.body, this); };
+}
+
+studentView();
+</script>
+</body>
+</html>

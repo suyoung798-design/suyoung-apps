@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, 'Malgun Gothic', sans-serif; margin: 0; background: #f6f3ec; color: #1d2a3a; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 14px; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  input, textarea, select { flex: 1; min-width: 0; border: 1px solid #d8d2c4; border-radius: 10px; padding: 12px; font-size: 16px; background: #fff; }
+  textarea { width: 100%; min-height: 140px; }
+  button { border: 0; border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700; background: #0e7c86; color: #fff; cursor: pointer; white-space: nowrap; }
+  button.sub { background: #fff; color: #1d2a3a; border: 1px solid #d8d2c4; }
+  button.wide { width: 100%; padding: 14px; margin-top: 8px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .cats button { background: #fff; color: #1d2a3a; border: 1px solid #d8d2c4; padding: 8px 12px; font-size: 14px; }
+  .cats button.on { background: #14304d; color: #fff; }
+  .item { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #e4ddcd; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
+  .item .txt { flex: 1; min-width: 0; }
+  .item b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .item span { font-size: 13px; color: #6b7684; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb { width: 56px; height: 56px; border-radius: 10px; flex: none; object-fit: cover; background: linear-gradient(135deg, #f6d8a8, #bfe3dd); }
+  .badge { font-size: 11px; background: #e6f2f1; color: #0e7c86; border-radius: 20px; padding: 2px 8px; font-weight: 700; }
+  .msg { background: #fff7e6; border: 1px solid #f0dfae; border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 15px; white-space: pre-wrap; }
+  .status { font-size: 14px; color: #0e7c86; min-height: 20px; margin: 6px 0; font-weight: 700; }
+  .err { color: #c0392b; }
+  .bigimg { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; }
+  .body { background: #fff; border: 1px solid #e4ddcd; border-radius: 12px; padding: 14px; white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
+  label { font-size: 13px; font-weight: 700; display: block; margin: 12px 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var MODE = 'teacher';
+var app = document.getElementById('app');
+var teacherKey = sessionStorage.getItem('teacherKey') || '';
+var state = { prompts: [], categories: [], session: { active: false, sentIds: [] } };
+var filterCat = '전체';
+var received = null;
+var studentPw = '';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function run(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn].apply(null, args);
+  });
+}
+function copyText(text, btn) {
+  function done() { if (btn) { var t = btn.textContent; btn.textContent = '복사됐어요'; setTimeout(function(){ btn.textContent = t; }, 1500); } }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); done();
+  }
+}
+
+function teacherLoginView(err) {
+  app.innerHTML = '<h1>프롬프트 송신기</h1><p>강사 키를 입력하세요.</p>' +
+    '<div class="row"><input id="key" type="password" placeholder="강사 키"><button id="go">열기</button></div>' +
+    '<div class="status err">' + esc(err || '') + '</div>';
+  document.getElementById('go').onclick = function () {
+    teacherKey = document.getElementById('key').value.trim();
+    loadTeacher();
+  };
+}
+function loadTeacher() {
+  run('getTeacherState', teacherKey).then(function (s) {
+    sessionStorage.setItem('teacherKey', teacherKey);
+    state = s; teacherListView();
+  }).catch(function (e) { teacherLoginView(e.message); });
+}
+function teacherListView(status) {
+  var cats = ['전체'].concat(state.categories);
+  app.innerHTML = '<h1>프롬프트 송신기</h1>' +
+    '<div class="row"><input id="search" placeholder="키워드 검색"><button id="searchBtn">검색</button></div>' +
+    '<div class="row"><input id="pw" placeholder="강의 암호 (숫자/단어)" value="' + esc(state.session.password || '') + '"><button id="pwBtn">보내기</button></div>' +
+    '<div class="row"><input id="sentence" readonly placeholder="보내고 싶은 문장 (눌러서 쓰기)" value="' + esc(state.session.sentence || '') + '"></div>' +
+    '<div class="status">' + esc(status || '') + '</div>' +
+    '<div class="cats">' + cats.map(function (c) {
+      return '<button data-cat="' + esc(c) + '" class="' + (filterCat === c ? 'on' : '') + '">' + esc(c) + '</button>';
+    }).join('') + '</div><div id="list"></div>' +
+    '<button class="wide" id="saveBtn">프롬프트 저장</button>' +
+    '<button class="wide sub" id="resetBtn">수업 종료 · 초기화</button>';
+
+  function renderList() {
+    var q = document.getElementById('search').value.trim().toLowerCase();
+    var list = state.prompts.filter(function (p) {
+      if (filterCat !== '전체' && p.category !== filterCat) return false;
+      if (!q) return true;
+      return (p.title + ' ' + p.body + ' ' + (p.keywords || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    document.getElementById('list').innerHTML = list.length ? list.map(function (p) {
+      var sent = state.session.sentIds.indexOf(p.id) >= 0;
+      return '<div class="item" data-id="' + p.id + '"><div class="txt"><b>' + esc(p.title) +
+        (sent ? ' <span class="badge">보냄</span>' : '') + '</b><span>' + esc(p.category) + ' · ' + esc(p.body) + '</span></div>' +
+        (p.imageUrl ? '<img class="thumb" src="' + esc(p.imageUrl) + '">' : '<div class="thumb"></div>') + '</div>';
+    }).join('') : '<p>프롬프트가 없어요. 아래 저장 버튼으로 추가하세요.</p>';
+    Array.prototype.forEach.call(document.querySelectorAll('.item'), function (el) {
+      el.onclick = function () {
+        teacherDetailView(state.prompts.filter(function (x) { return x.id == el.dataset.id; })[0]);
+      };
+    });
+  }
+  renderList();
+  document.getElementById('searchBtn').onclick = renderList;
+  document.getElementById('search').oninput = renderList;
+  Array.prototype.forEach.call(document.querySelectorAll('.cats button'), function (b) {
+    b.onclick = function () { filterCat = b.dataset.cat; teacherListView(); };
+  });
+  document.getElementById('pwBtn').onclick = function () {
+    var pw = document.getElementById('pw').value.trim();
+    run('setPassword', teacherKey, pw).then(function () {
+      state.session = { active: true, password: pw, sentence: null, sentIds: [] };
+      teacherListView('강의 암호를 정했어요. 수강생에게 암호를 알려주세요.');
+    }).catch(function (e) { teacherListView(e.message); });
+  };
+  document.getElementById('sentence').onclick = sentenceView;
+  document.getElementById('saveBtn').onclick = function () { saveView(null); };
+  document.getElementById('resetBtn').onclick = function () {
+    if (!confirm('수업을 끝내고 초기화할까요? 수강생이 더 이상 받을 수 없어요.')) return;
+    run('resetClass', teacherKey).then(function () {
+      state.session = { active: false, password: null, sentence: null, sentIds: [] };
+      teacherListView('초기화했어요. 수업이 끝났어요.');
+    });
+  };
+}
+function sentenceView() {
+  app.innerHTML = '<h1>보낼 문장 쓰기</h1>' +
+    '<textarea id="text" placeholder="수강생에게 보낼 문장을 쓰세요">' + esc(state.session.sentence || '') + '</textarea>' +
+    '<div class="status" id="status"></div>' +
+    '<div class="row"><button class="sub" id="back">뒤로</button><button id="send" style="flex:1">보내기</button></div>';
+  document.getElementById('back').onclick = function () { teacherListView(); };
+  document.getElementById('send').onclick = function () {
+    var text = document.getElementById('text').value.trim();
+    run('sendSentence', teacherKey, text).then(function () {
+      state.session.sentence = text; teacherListView('문장을 보냈어요.');
+    }).catch(function (e) {
+      document.getElementById('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+    });
+  };
+}
+function teacherDetailView(p) {
+  var sent = state.session.sentIds.indexOf(p.id) >= 0;
+  app.innerHTML = '<h1>' + esc(p.title) + '</h1>' +
+    (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
+    '<div class="body">' + esc(p.body) + '</div><div class="status" id="status"></div>' +
+    '<div class="row"><button class="sub" id="back">뒤로</button>' +
+    '<button id="copy" style="flex:1">복사하기</button>' +
+    '<button id="send" style="flex:1">' + (sent ? '보내기 취소' : '보내기') + '</button></div>' +
+    '<div class="row"><button class="sub" id="edit" style="flex:1">수정</button>' +
+    '<button class="sub" id="del" style="flex:1">삭제</button></div>';
+  document.getElementById('back').onclick = function () { teacherListView(); };
+  document.getElementById('copy').onclick = function () { copyText(p.body, this); };
+  document.getElementById('send').onclick = function () {
+    run(sent ? 'unsendPrompt' : 'sendPrompt', teacherKey, p.id).then(function () {
+      if (sent) state.session.sentIds = state.session.sentIds.filter(function (x) { return x !== p.id; });
+      else state.session.sentIds.push(p.id);
+      teacherDetailView(p);
+      document.getElementById('status').textContent = sent ? '보내기를 취소했어요.' : '수강생에게 보냈어요.';
+    }).catch(function (e) {
+      document.getElementById('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+    });
+  };
+  document.getElementById('edit').onclick = function () { saveView(p); };
+  document.getElementById('del').onclick = function () {
+    if (!confirm('이 프롬프트를 지울까요?')) return;
+    run('deletePrompt', teacherKey, p.id).then(function () {
+      state.prompts = state.prompts.filter(function (x) { return x.id !== p.id; });
+      teacherListView('지웠어요.');
+    });
+  };
+}
+function saveView(p) {
+  var isNew = !p;
+  p = p || { title: '', body: '', keywords: '', category: state.categories[0], imageUrl: null };
+  app.innerHTML = '<h1>' + (isNew ? '프롬프트 저장' : '프롬프트 수정') + '</h1>' +
+    '<label>제목</label><input id="title" value="' + esc(p.title) + '">' +
+    '<label>프롬프트 내용</label><textarea id="body">' + esc(p.body) + '</textarea>' +
+    '<label>키워드 (띄어쓰기로 구분)</label><input id="keywords" value="' + esc(p.keywords || '') + '">' +
+    '<label>분류</label><select id="category">' + state.categories.map(function (c) {
+      return '<option' + (p.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('') + '</select>' +
+    '<label>대표 사진 (선택)</label><input id="photo" type="file" accept="image/*">' +
+    (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
+    '<div class="status" id="status"></div>' +
+    '<div class="row"><button class="sub" id="back">뒤로</button><button id="save" style="flex:1">저장하기</button></div>';
+  document.getElementById('back').onclick = function () { teacherListView(); };
+  document.getElementById('save').onclick = function () {
+    var btn = this; btn.disabled = true; btn.textContent = '저장 중…';
+    var data = {
+      id: p.id || null,
+      title: document.getElementById('title').value.trim(),
+      body: document.getElementById('body').value.trim(),
+      keywords: document.getElementById('keywords').value.trim(),
+      category: document.getElementById('category').value,
+      imageUrl: p.imageUrl || null, imageDataUrl: null
+    };
+    if (!data.title || !data.body) {
+      document.getElementById('status').innerHTML = '<span class="err">제목과 내용을 입력해 주세요.</span>';
+      btn.disabled = false; btn.textContent = '저장하기'; return;
+    }
+    function doSave() {
+      run('savePrompt', teacherKey, data).then(function (saved) {
+        var i = state.prompts.findIndex(function (x) { return x.id === saved.id; });
+        if (i >= 0) state.prompts[i] = saved; else state.prompts.unshift(saved);
+        teacherListView('저장했어요.');
+      }).catch(function (e) {
+        document.getElementById('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+        btn.disabled = false; btn.textContent = '저장하기';
+      });
+    }
+    var file = document.getElementById('photo').files[0];
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function () { data.imageDataUrl = reader.result; doSave(); };
+      reader.readAsDataURL(file);
+    } else doSave();
+  };
+}
+
+if (teacherKey) loadTeacher(); else teacherLoginView();
+</script>
+</body>
+</html>
