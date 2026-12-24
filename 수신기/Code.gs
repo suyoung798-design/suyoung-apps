@@ -15,7 +15,10 @@ var IMAGE_FOLDER_NAME = '프롬프트송수신_사진';
 function doGet(e) {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('프롬프트 받기')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .addMetaTag('og:title', '프롬프트 수신기')
+    .addMetaTag('og:image', 'https://drive.google.com/thumbnail?id=1QFnaWuKvMmmI9olLlfyNnVcFWR4TPkOx&sz=w1200')
+    .setFaviconUrl('https://drive.google.com/thumbnail?id=1gC_0P3qK3vniZmaCokiIU-mEnhSu3qLw&sz=w512');
 }
 
 /* ---------------- 자료 읽기/쓰기 (드라이브 JSON) ---------------- */
