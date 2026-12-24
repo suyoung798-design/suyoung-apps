@@ -55,29 +55,41 @@
   <header class="hero">
     <span class="hero-badge">Privacy Mask</span>
     <div class="hero-title">개인정보 가리기</div>
-    <p class="hero-sub">문서를 붙여넣으면 개인정보를 찾아 가려줘요.<br>문서는 서버로 보내지 않고 이 기기 안에서만 처리돼요. PDF·이미지는 글자를 읽어 넣어줘요.</p>
+    <p class="hero-sub">문서를 붙여넣으면 개인정보를 찾아 가려줘요.<br>문서는 서버로 보내지 않고 이 기기 안에서만 처리돼요. 이미지는 원본 그대로 블러할 수 있어요.</p>
   </header>
 
   <section class="card">
-    <h2>1. 문서 넣기</h2>
+    <h2>1. 이미지 블러하기</h2>
+    <p class="hint">이미지를 불러오면 원본 그대로 나와요. 가리고 싶은 부분을 손가락이나 마우스로 드래그하면 그 부분만 흐려져요. 여러 곳을 차례로 드래그할 수 있어요.</p>
+    <button class="wide" id="blurLoadBtn">원래 이미지 불러오기</button>
+    <input type="file" id="blurFile" accept="image/*" hidden>
+    <canvas id="blurCanvas"></canvas>
+    <div class="row">
+      <button class="ghost" id="blurUndoBtn">마지막 영역 취소</button>
+      <button class="ghost" id="blurClearBtn">전체 지우기</button>
+    </div>
+    <button class="wide" id="blurSaveBtn">블러 이미지 PNG 저장</button>
+    <div class="status" id="blurStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 문서 넣기</h2>
     <textarea id="src" placeholder="여기에 문서 내용을 붙여넣으세요"></textarea>
     <div class="row">
       <button class="ghost" id="loadBtn">텍스트 파일 불러오기</button>
       <button class="ghost" id="pdfLoadBtn">PDF 불러오기</button>
     </div>
     <div class="row">
-      <button class="ghost" id="imgLoadBtn">이미지에서 글자만 읽기</button>
       <button class="ghost" id="selBtn">선택한 말 가리기</button>
     </div>
     <div class="status" id="loadStatus"></div>
     <input type="file" id="file" accept=".txt,.md,.csv,.log,text/plain" hidden>
     <input type="file" id="pdfFile" accept=".pdf,application/pdf" hidden>
-    <input type="file" id="imgFile" accept="image/*" hidden>
     <p class="hint">위 칸에서 가리고 싶은 말을 선택한 뒤 '선택한 말 가리기'를 누르면 그 말도 함께 가려져요.</p>
   </section>
 
   <section class="card">
-    <h2>2. 기밀 단어 지정하기 (선택)</h2>
+    <h2>3. 기밀 단어 지정하기 (선택)</h2>
     <input type="text" id="secret" placeholder="이름, 회사명 등 — 쉼표로 나눠 입력">
     <p class="hint">예: 김수영, 테스트상사, 프로젝트명</p>
     <h2 style="margin-top:22px">함께 가릴 것</h2>
@@ -98,7 +110,7 @@
   </section>
 
   <section class="card">
-    <h2>3. 가린 결과</h2>
+    <h2>4. 가린 결과</h2>
     <div><span class="count" id="count">아직 가리지 않았어요</span></div>
     <div class="row">
       <button id="copyBtn">복사하기</button>
@@ -113,19 +125,6 @@
     <p class="hint">가려진 곳을 누르면 그 부분만 다시 보여요. 다시 누르면 또 가려져요.</p>
   </section>
 
-  <section class="card">
-    <h2>4. 이미지 위에 블러</h2>
-    <p class="hint">이미지를 불러오면 원본 그대로 나와요. 가리고 싶은 부분을 손가락이나 마우스로 드래그하면 그 부분만 흐려져요. 여러 곳을 차례로 드래그할 수 있어요.</p>
-    <button class="wide" id="blurLoadBtn">원래 이미지 불러와서 블러하기</button>
-    <input type="file" id="blurFile" accept="image/*" hidden>
-    <canvas id="blurCanvas"></canvas>
-    <div class="row">
-      <button class="ghost" id="blurUndoBtn">마지막 영역 취소</button>
-      <button class="ghost" id="blurClearBtn">전체 지우기</button>
-    </div>
-    <button class="wide" id="blurSaveBtn">블러 이미지 PNG 저장</button>
-    <div class="status" id="blurStatus"></div>
-  </section>
 </div>
 
 <script>
@@ -475,31 +474,9 @@ function extractPdf(file) {
       setLoadStatus('PDF를 읽지 못했어요. 암호가 걸렸거나 글자가 없는 PDF일 수 있어요.');
     });
 }
-function ocrImage(file) {
-  setLoadStatus('이미지에서 글자를 읽는 중이에요… 처음에는 조금 걸려요.');
-  loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js')
-    .then(function () {
-      return window.Tesseract.recognize(file, 'kor+eng', {
-        logger: function (m) {
-          if (m.status === 'recognizing text') {
-            setLoadStatus('이미지에서 글자를 읽는 중이에요… ' + Math.round(m.progress * 100) + '%');
-          }
-        }
-      });
-    })
-    .then(function (res) { putText(res.data.text, '이미지'); })
-    .catch(function () {
-      setLoadStatus('이미지 글자를 읽지 못했어요. 더 선명한 사진으로 해보세요.');
-    });
-}
 document.getElementById('pdfLoadBtn').onclick = function () { document.getElementById('pdfFile').click(); };
-document.getElementById('imgLoadBtn').onclick = function () { document.getElementById('imgFile').click(); };
 document.getElementById('pdfFile').onchange = function () {
   if (this.files[0]) extractPdf(this.files[0]);
-  this.value = '';
-};
-document.getElementById('imgFile').onchange = function () {
-  if (this.files[0]) ocrImage(this.files[0]);
   this.value = '';
 };
 document.getElementById('pngBtn').onclick = savePng;
