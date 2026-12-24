@@ -119,7 +119,7 @@ function studentView(err) {
 }
 function studentListView() {
   var html = '<h1>받은 프롬프트</h1>';
-  if (received.sentence) html += '<div class="msg">' + esc(received.sentence) + '</div>';
+  if (received.sentence) html += '<div class="msg">' + esc(received.sentence) + '</div><button class="wide" id="copySentence">문장 복사하기</button>';
   if (!received.prompts.length) html += '<p>아직 받은 프롬프트가 없어요.</p>';
   html += received.prompts.map(function (p) {
     return '<div class="item" data-id="' + p.id + '"><div class="txt"><b>' + esc(p.title) + '</b><span>' +
@@ -133,6 +133,7 @@ function studentListView() {
       studentDetailView(received.prompts.filter(function (x) { return x.id == el.dataset.id; })[0]);
     };
   });
+  var cs=document.getElementById('copySentence'); if(cs) cs.onclick=function(){copyText(received.sentence,this);};
   document.getElementById('again').onclick = function () {
     run('receiveContent', studentPw).then(function (res) {
       if (!res.ok) { studentView(res.message); return; }
