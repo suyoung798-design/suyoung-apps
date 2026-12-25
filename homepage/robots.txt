@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://suyoung798-design.github.io/suyoung-apps/homepage/sitemap.xml
