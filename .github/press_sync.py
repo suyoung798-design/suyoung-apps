@@ -39,15 +39,14 @@ def update(page, items):
     return before+START+'\n'+body+'\n'+END+after
 
 if __name__ == '__main__':
-    import sys
-    for url in (URL, URL+'?page=1',URL.replace('www.',''), URL+'/'):
-        try:
-            raw = subprocess.check_output(['curl','-fsSL','--compressed','--max-time','35','-w','%{stderr}HTTP %{http_code} %{content_type} %{size_download} %{url_effective}\\n','-H','Accept-Language: ko-KR,ko;q=0.9','-A','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',url]).decode('utf8')
-            items = articles(raw)
-            break
-        except (ValueError,subprocess.CalledProcessError) as error:
-            print(error,file=sys.stderr)
-    else: raise RuntimeError('No valid reporter listing')
+    import shutil
+    chrome = shutil.which('google-chrome') or shutil.which('chromium')
+    if chrome:
+        raw = subprocess.check_output([chrome,'--headless','--disable-gpu','--virtual-time-budget=15000','--dump-dom',URL], timeout=70).decode('utf8')
+    else:
+        with urlopen(Request(URL,headers={'User-Agent':'KimSuyoungHomepage/1.0'}),timeout=30) as response:
+            raw = response.read().decode('utf8')
+    items = articles(raw)
     path = Path('homepage/index.html')
     page = path.read_text(encoding='utf8')
     new = update(page,items)
