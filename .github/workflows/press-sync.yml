@@ -1,7 +1,7 @@
-name: Daily press updates
+name: Weekly press updates
 on:
   schedule:
-    - cron: '17 21 * * *' # Daily 06:17 KST
+    - cron: '0 14 * * 0' # Sunday 23:00 KST
   workflow_dispatch:
   push:
     branches: [main]
