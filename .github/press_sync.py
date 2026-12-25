@@ -1,5 +1,5 @@
 """Sync public bylines only. Preserve archived cards when the listing paginates."""
-import re, html, datetime
+import subprocess, re, html, datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -7,8 +7,8 @@ URL = 'https://www.aiedutoday.kr/ko-kr/reporters/40'
 START, END = '<!-- press:start -->', '<!-- press:end -->'
 
 def articles(raw):
-    if not re.search(r'<h1[^>]*>\s*김수영\s*</h1>',raw) or '작성 기사' not in raw:
-        raise ValueError('Unexpected reporter')
+    if not ('suyoung798@gmail.com' in raw and '김수영' in raw):
+        raise ValueError('Unexpected reporter: '+str(len(raw))+str(re.findall('<title>(.*?)</title>',raw)[:1])[:130])
     result = {}
     for block in re.findall(r'<article\b[^>]*class="article-card"[^>]*>(.*?)</article>',raw,re.S):
         m = re.search(r'<h3[^>]*>\s*<a[^>]*href="(?:https://www.aiedutoday.kr)?/ko-kr/articles/(\d+)"[^>]*>(.*?)</a>',block,re.S)
@@ -39,8 +39,8 @@ def update(page, items):
     return before+START+'\n'+body+'\n'+END+after
 
 if __name__ == '__main__':
-    with urlopen(Request(URL,headers={'User-Agent':'KimSuyoungHomepage/1.0'}),timeout=30) as response:
-        items = articles(response.read().decode('utf8'))
+    raw = subprocess.check_output(['curl','-fsSL','--compressed','--retry','2','--max-time','35','-H','Accept-Language: ko-KR,ko;q=0.9','-A','Mozilla/5.0 (compatible; KimSuyoungHomepage/1.0)',URL]).decode('utf8')
+    items = articles(raw)
     path = Path('homepage/index.html')
     page = path.read_text(encoding='utf8')
     new = update(page,items)
