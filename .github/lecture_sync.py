@@ -28,7 +28,16 @@ def clean(text):
 def render(item,num,date):
     title=clean(item.findtext('title'))
     if not title: raise ValueError('Empty title')
-    desc=clean(item.findtext('description'))
+    raw=re.sub(r'(?i)<(?:br\s*/?|/p|/div)>','\n',item.findtext('description') or '')
+    # Brackets survive Naver RSS feeds that flatten paragraph breaks.
+    pattern=r'(?:\[\s*(?:교육|강의|수강)\s*대상\s*[:：]\s*([^\]\n<>]{1,65})\s*\]|(?:^|\n)\s*(?:교육|강의|수강)\s*대상\s*[:：]\s*([^\n<>\[\]]{1,65})(?=\n|$))'
+    raw=re.sub(r'<[^>]+>','',raw)
+    match=re.search(pattern,raw)
+    target=clean(match[1] or match[2]) if match else ''
+    if re.search(r'[@#]|https?://|\d{3}[- ]?\d{3,4}[- ]?\d{4}|…|\.\.\.|입니다|날짜|교육 시간',target):
+        target=''
+    audience=f'<span class="lecture-audience">교육 대상 · {html.escape(target)}</span>' if target else ''
+    desc=clean(raw[:match.start()]+' '+raw[match.end():] if match else raw)
     sentences=re.split(r'(?<=[.!?])\s+',desc)
     best=next((v for v in sentences if len(v)>15 and '안녕하세요' not in v and re.search('진행했|진행하였|실습했|후기입니다|만들었|만들어 보|대상으로',v)), '')
     if len(best)>108: best=best[:105].rsplit(' ',1)[0]+'…'
@@ -44,7 +53,7 @@ def render(item,num,date):
     return f"""<li class="lecture-row">
 <a class="lecture-row-link" href="https://blog.naver.com/crazyksy/{num}" target="_blank" rel="noopener noreferrer">
 <span class="lecture-date">{label}</span><span class="lecture-badge">{badge}</span>
-<span class="lecture-body"><strong class="lecture-title">{html.escape(title)}</strong>{summary}</span>
+<span class="lecture-body"><strong class="lecture-title">{html.escape(title)}</strong>{audience}{summary}</span>
 <span class="lecture-more">후기 보기 <span class="lecture-arrow" aria-hidden="true">↗</span></span></a></li>"""
 
 def update(src,items):
