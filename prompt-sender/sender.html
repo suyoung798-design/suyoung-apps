@@ -147,16 +147,15 @@ function loadTeacher() {
 }
 function teacherListView(status) {
   var cats = ['전체'].concat(state.categories);
-  app.innerHTML = '<h1>프롬프트 송신기</h1>' +
+  app.innerHTML = '' +
     '<div class="row"><input id="search" placeholder="키워드 검색"><button id="searchBtn">검색</button></div>' +
     '<div class="row"><input id="pw" placeholder="강의 암호 (숫자/단어)" value="' + esc(state.session.password || '') + '"><button id="pwBtn">보내기</button></div>' +
     '<div class="row"><input id="sentence" readonly placeholder="보내고 싶은 문장 (눌러서 쓰기)" value="' + esc(state.session.sentence || '') + '"></div>' +
-    '<div class="status">' + esc(status || '') + '</div>' +
+    '<div class="row"><button id="saveBtn" style="flex:1">프롬프트 저장</button><button class="sub" id="resetBtn" style="flex:1">수업 종료 · 초기화</button></div>' + '<div class="status">' + esc(status || '') + '</div>' +
     '<div class="cats">' + cats.map(function (c) {
       return '<button data-cat="' + esc(c) + '" class="' + (filterCat === c ? 'on' : '') + '">' + esc(c) + '</button>';
     }).join('') + '</div><div id="list"></div>' +
-    '<button class="wide" id="saveBtn">프롬프트 저장</button>' +
-    '<button class="wide sub" id="resetBtn">수업 종료 · 초기화</button>';
+    '';
 
   function renderList() {
     var q = document.getElementById('search').value.trim().toLowerCase();
