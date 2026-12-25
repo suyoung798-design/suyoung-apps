@@ -1,17 +1,31 @@
 {
   "name": "프롬프트 수신기",
   "short_name": "프롬프트 수신기",
+  "description": "수강생이 강의 암호로 프롬프트를 받는 앱",
+  "id": "./receiver.html",
   "start_url": "receiver.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fff8ec",
-  "theme_color": "#14213d",
+  "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "receiver-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "receiver-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "receiver-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
