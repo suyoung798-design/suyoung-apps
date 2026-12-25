@@ -26,7 +26,18 @@
 
   <link rel="stylesheet" href="styles.css?v=12">
   <noscript><style>.lecture-more-panel.is-collapsed { grid-template-rows: 1fr; }</style></noscript>
-<link rel="icon" href="https://drive.google.com/thumbnail?id=1f_6it8-0a3hrmS1loZuTdpSwiZQ4uV66&sz=w512"><link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1f_6it8-0a3hrmS1loZuTdpSwiZQ4uV66&sz=w512"></head>
+<link rel="icon" href="https://drive.google.com/thumbnail?id=1f_6it8-0a3hrmS1loZuTdpSwiZQ4uV66&sz=w512"><link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1f_6it8-0a3hrmS1loZuTdpSwiZQ4uV66&sz=w512"><style>
+#press{padding-top:0}
+#press h2+p{margin:12px 0 28px;color:#536273;line-height:1.7;word-break:keep-all}
+#press .press-item{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#f5f8fb;border:1px solid #dce4ed;border-left:4px solid #c3a158;border-radius:10px;padding:26px 30px;margin:12px 0;color:#10253d;text-decoration:none}
+#press small{font-size:14px;font-weight:600;color:#536273}
+#press strong{display:block;font-size:clamp(17px,1.6vw,21px);line-height:1.55;margin-top:8px;word-break:keep-all;overflow-wrap:anywhere}
+#press .press-link,#press summary{font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer}
+#press summary{text-align:center;padding:14px}
+#press a:hover strong{text-decoration:underline}
+@media(max-width:1150px) and (min-width:961px){.site-nav ul a{padding-inline:5px;font-size:14px}.site-nav,.site-nav ul{gap:5px}}
+@media(max-width:700px){#press .press-item{align-items:flex-start;flex-direction:column;gap:14px;padding:20px 16px}#press small{font-size:13px}}
+</style></head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
 
@@ -48,6 +59,7 @@
           <li><a href="#history">강의 현장</a></li>
           <li><a href="#reviews">후기</a></li>
           <li><a href="#books">저서</a></li>
+          <li><a href="#press">언론 활동</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li><a href="#cert">자격증 과정</a></li>
         </ul>
@@ -1080,10 +1092,23 @@
     </section>
 
     <!-- ============ HISTORY ============ -->
+    <section class="section" id="press" aria-labelledby="press-title">
+      <div class="wrap">
+        <p class="kicker"><i></i>07 · 언론 활동</p>
+        <h2 class="section-title" id="press-title">언론 기고 및 활동</h2>
+        <p>AI교육투데이 김수영 기자가 전하는 AI 교육 현장의 이야기입니다.</p>
+        <!-- press:start -->
+<a class="press-item" data-press="12" data-date="2026-10-29" data-title="AI&amp;디지털커넥트연구소 대표, 광주 인재개발원서 ‘소상공인 AI 마케팅·업무효율화’ 특강" href="https://www.aiedutoday.kr/ko-kr/articles/12" target="_blank" rel="noopener noreferrer">
+<span><small>AI교육투데이 · 김수영 기자　<time datetime="2026-10-29">2026.10.29</time></small><strong>AI&amp;디지털커넥트연구소 대표, 광주 인재개발원서 ‘소상공인 AI 마케팅·업무효율화’ 특강</strong></span>
+<span class="press-link">기사 원문 보기 ↗</span></a>
+<!-- press:end -->
+      </div>
+    </section>
+
     <section class="section section-soft" id="faq" aria-labelledby="faq-title">
       <div class="wrap faq-grid">
         <div>
-          <p class="kicker"><i></i>07 · 자주 묻는 질문</p>
+          <p class="kicker"><i></i>08 · 자주 묻는 질문</p>
           <h2 class="section-title" id="faq-title">문의 전에<br>자주 묻는 질문</h2>
           <p class="faq-note">더 궁금한 점은 <a href="#contact">강의 문의</a>의 전화·이메일·네이버 톡톡으로 연락 주세요.</p>
         </div>
@@ -1142,7 +1167,7 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="kicker"><i></i>08 · 자격증 과정</p>
+            <p class="kicker"><i></i>09 · 자격증 과정</p>
             <h2 class="section-title" id="cert-title">현장 강사를 키우는<br>민간자격 과정</h2>
           </div>
           <div class="qual-head-side">
@@ -1198,7 +1223,7 @@
       <div class="wrap">
         <div class="contact-box">
           <div class="contact-inner">
-            <p class="kicker"><i></i>09 · 강의 문의</p>
+            <p class="kicker"><i></i>10 · 강의 문의</p>
             <h2 id="contact-title">교육 일정과 대상만 알려 주세요</h2>
             <p class="contact-lead">기관명과 희망 일시, 수강 대상과 인원을 남겨 주시면 맞는 구성과 함께 회신드립니다.</p>
 
@@ -1245,3 +1270,4 @@
   <script src="script.js"></script>
 <div class="dock" style="position:fixed;left:0;right:0;bottom:0;display:flex;z-index:99;background:#0f2340"><a href="tel:010-7597-1139" style="flex:1;color:#fff;text-align:center;padding:6px;text-decoration:none;font-weight:700">전화 걸기</a><a href="mailto:suyoung798@gmail.com?subject=%5B%EA%B0%95%EC%9D%98%20%EB%AC%B8%EC%9D%98%5D%20AI%20%EC%BB%A4%EB%84%A5%ED%84%B0%20%EA%B9%80%EC%88%98%EC%98%81%20%EA%B0%95%EC%82%AC%EB%8B%98&amp;body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94.%20%EA%B0%95%EC%9D%98%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0D%0A%0D%0A-%20%EA%B8%B0%EA%B4%80%EB%AA%85%20%3A%20%0D%0A-%20%EB%8B%B4%EB%8B%B9%EC%9E%90%EB%AA%85%20%3A%20%0D%0A-%20%EC%97%B0%EB%9D%BD%EC%B2%98%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%EC%9D%BC%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EB%8C%80%EC%83%81%20%EB%B0%8F%20%EC%9D%B8%EC%9B%90%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%20%EC%A3%BC%EC%A0%9C%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%8B%9C%EA%B0%84%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%9E%A5%EC%86%8C%20%3A%20%0D%0A-%20%EA%B8%B0%ED%83%80%20%EC%9A%94%EC%B2%AD%20%EC%82%AC%ED%95%AD%20%3A%20" style="flex:1;color:#0f2340;background:#e8c87a;text-align:center;padding:6px;text-decoration:none;font-weight:700">강의 문의</a></div><style>body{padding-bottom:40px}</style></body>
 </html>
+
