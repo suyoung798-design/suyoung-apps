@@ -1017,10 +1017,6 @@ button { font: inherit; }
   letter-spacing: -0.015em;
   color: var(--navy);
 }
-.about-copy .about-role .role-emphasis {
-  color: #0B162C;
-  font-weight: 800;
-}
 .about-copy .about-role-sub {
   margin-top: 4px;
   font-size: 14px;
@@ -1032,7 +1028,6 @@ button { font: inherit; }
 /* About — 주요 경력 목록 */
 .profile-career { display: grid; gap: 4px; }
 .profile-career li { position: relative; padding-left: 13px; }
-.profile-career li.career-emphasis { color: #0B162C; font-weight: 800; }
 .profile-career li::before {
   content: "";
   position: absolute;
@@ -1163,6 +1158,50 @@ button { font: inherit; }
   background: var(--gold);
 }
 
+/* About — 위촉장 (한국AI윤리교육실천위원회 용산구 지부장) */
+.profile-career .doc-link {
+  margin-left: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+  transition: color .15s ease, text-decoration-color .15s ease;
+}
+.profile-career .doc-link:hover { color: var(--gold-ink); }
+.appointment-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 22px;
+  padding: 16px 20px;
+  border: 1px solid #E3D4AF;
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #FCF9F1 0%, #FFFFFF 100%);
+}
+.appointment-info { min-width: 0; }
+.appointment-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+  color: var(--navy);
+}
+.appointment-no { margin-left: 4px; font-weight: 600; color: var(--gold-ink); white-space: nowrap; }
+.appointment-meta {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.appointment-link { flex: none; font-size: 13.5px; white-space: nowrap; }
+
 /* History — 출강 대상·분야 3종 */
 .fields-grid {
   display: grid;
@@ -1202,27 +1241,38 @@ button { font: inherit; }
   color: var(--muted);
 }
 
-/* ---------- Marquee (현장 사진 · 수강생 후기 — 자동 무한 마키 슬라이드) ---------- */
+/* ---------- Marquee (현장 사진 · 수강생 후기 — 실제 가로 스크롤 기반 자동 무한 마키 + 손으로 밀기) ----------
+   .marquee-viewport 자체가 가로 스크롤 컨테이너다. 자동 흐름은 script.js가 requestAnimationFrame으로
+   scrollLeft를 아주 조금씩 움직여 만들고, 손가락 스와이프·마우스 드래그는 이 스크롤을 직접 밀고 당긴다.
+   (touch-action: pan-y → 세로 페이지 스크롤은 브라우저에 그대로 맡기고 가로 밀기만 JS가 잡는다) */
 .marquee { position: relative; }
 .marquee-viewport {
   position: relative;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 6px 0 12px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%);
 }
+.marquee-viewport::-webkit-scrollbar { display: none; }
 .marquee-viewport:focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; border-radius: 10px; }
+.marquee-viewport.is-dragging { cursor: grabbing; }
 .marquee-scroller {
   display: flex;
   align-items: stretch;
   width: max-content;
-  animation: marqueeScroll var(--marquee-duration, 95s) linear infinite;
-  will-change: transform;
 }
-.photo-marquee { --marquee-duration: 95s; }
-.review-marquee { --marquee-duration: 115s; }
-.review-marquee .marquee-scroller { animation-direction: reverse; }
+.photo-marquee { --marquee-duration: 95s; --marquee-dir: 1; }
+.review-marquee { --marquee-duration: 115s; --marquee-dir: -1; }
 .marquee-track {
   display: flex;
   align-items: stretch;
@@ -1239,21 +1289,10 @@ button { font: inherit; }
   min-width: 0;
 }
 .marquee-item > * { width: 100%; }
-
-@keyframes marqueeScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-/* 일시정지: 마우스 오버(호버 가능한 기기) · 키보드 포커스(:focus-visible) · 터치 탭 토글(is-paused)
-   — 탭으로 생기는 포커스는 :focus-visible에 걸리지 않으므로 두 번째 탭에서 바로 다시 흐름 */
-@media (hover: hover) {
-  .marquee-viewport:hover .marquee-scroller { animation-play-state: paused; }
-}
-.marquee-viewport:focus-visible .marquee-scroller,
-.marquee-viewport.is-paused .marquee-scroller { animation-play-state: paused; }
-@media (hover: none) {
-  .marquee-viewport { cursor: pointer; }
+.marquee-item img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  pointer-events: none;
 }
 
 /* Reviews — 익명 인용 카드 */
@@ -1341,6 +1380,8 @@ button { font: inherit; }
   .cert-grid { gap: 7px; }
   .cert { gap: 8px; padding: 8px 12px; font-size: 13px; }
   .cert::before { width: 5px; height: 5px; }
+  .appointment-card { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; }
+  .profile-career .doc-link { margin-left: 2px; }
 }
 
 /* =========================================================
@@ -1466,15 +1507,10 @@ button { font: inherit; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .marquee-viewport {
-    overflow-x: auto;
-    overflow-y: hidden;
     scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .marquee-viewport::-webkit-scrollbar { display: none; }
   .marquee-clone { display: none; }
   .marquee-item { scroll-snap-align: start; }
 }

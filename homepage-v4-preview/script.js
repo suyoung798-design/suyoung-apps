@@ -55,56 +55,227 @@
     });
   });
 
-  // Marquees: 현장 사진 · 수강생 후기 — 자동 무한 흐름을 손으로 멈추고 다시 이어 가기
-  // PC: 마우스 오버(:hover) · 키보드 포커스(:focus-visible) 동안 CSS로 일시정지
-  // 터치: 한 번 탭하면 .is-paused로 멈추고, 다시 탭하거나 바깥을 탭하면 다시 흐름
-  // (탭으로 생기는 포커스는 :focus-visible에 걸리지 않아 두 번째 탭에서 바로 재생된다)
-  var marqueeViewports = Array.prototype.slice.call(document.querySelectorAll('[data-marquee] .marquee-viewport'));
+  // Marquees: 현장 사진 · 수강생 후기 — 실제 가로 스크롤(scrollLeft) 기반 자동 무한 흐름 + 손으로 밀고 당기기
+  //  · 평소에는 requestAnimationFrame으로 scrollLeft를 아주 조금씩 움직여 천천히 흐르고,
+  //    같은 트랙 두 벌의 절반 지점에서 이어 감겨 끊김 없는 무한 루프가 된다.
+  //  · 손가락 터치(pointerdown) · 마우스 드래그 · 가로 휠 · 호버 · 키보드 포커스 중에는 즉시 멈추고
+  //    사용자가 원하는 위치로 좌우로 자유롭게 밀고 당길 수 있다.
+  //  · 드래그/터치/휠이 끝나면 약 1.6초 뒤 현재 위치에서 다시 천천히 자동 흐름 재개
+  //  · prefers-reduced-motion: 자동 흐름 없이 수동 스와이프·드래그만 동작
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DRAG_THRESHOLD = 12;
+  var RESUME_DELAY = 1600;
+  var DRAG_THRESHOLD = 5;
+  var marqueeList = [];
+  var marqueeByViewport = typeof WeakMap === 'function' ? new WeakMap() : null;
+  var lastPointerAt = 0;
 
-  function setMarqueePaused(viewport, paused) {
-    viewport.classList.toggle('is-paused', paused);
+  document.addEventListener('pointerdown', function () { lastPointerAt = performance.now(); }, true);
+
+  function wrapMarqueePos(pos, half) {
+    if (!(half > 0)) return pos;
+    pos = pos % half;
+    if (pos < 0) pos += half;
+    return pos;
   }
 
-  function setupMarquee(viewport) {
-    var start = null;
-    var dragged = false;
+  function setupMarquee(marquee) {
+    var viewport = marquee.querySelector('.marquee-viewport');
+    var scroller = marquee.querySelector('.marquee-scroller');
+    if (!viewport || !scroller) return;
 
+    var styles = window.getComputedStyle(marquee);
+    var duration = parseFloat(styles.getPropertyValue('--marquee-duration')) || 95;
+    var dir = parseFloat(styles.getPropertyValue('--marquee-dir')) || 1;
+
+    var m = {
+      marquee: marquee,
+      viewport: viewport,
+      scroller: scroller,
+      dir: dir,
+      duration: duration,
+      half: 0,
+      pos: 0,
+      lastSet: -1,
+      pointerId: null,
+      dragging: false,
+      moved: false,
+      startX: 0,
+      startY: 0,
+      startScroll: 0,
+      hovering: false,
+      hoverAfterDrag: false,
+      focusVisible: false,
+      cooldownUntil: 0,
+      inited: false,
+      visible: true
+    };
+    marqueeList.push(m);
+    if (marqueeByViewport) marqueeByViewport.set(viewport, m);
+
+    function scheduleResume() {
+      m.cooldownUntil = performance.now() + RESUME_DELAY;
+    }
+
+    function measure() {
+      var clone = scroller.querySelector('.marquee-clone');
+      var hasClone = !!(clone && clone.getClientRects().length && window.getComputedStyle(clone).display !== 'none');
+      if (!hasClone) {
+        // 모션 줄이기 등으로 복제본을 숨긴 경우: 한 벌만 스크롤(끝에서 멈춤), 자동 흐름 없음
+        m.half = 0;
+        m.pos = Math.min(viewport.scrollLeft, Math.max(0, viewport.scrollWidth - viewport.clientWidth));
+        m.lastSet = m.pos;
+        return;
+      }
+      var width = scroller.getBoundingClientRect().width;
+      var half = width / 2;
+      if (!(half > 0)) return;
+      var prevHalf = m.half;
+      m.half = half;
+      if (!m.inited) {
+        m.inited = true;
+        m.pos = m.dir < 0 ? half : 0;
+      } else {
+        m.pos = prevHalf > 0 ? wrapMarqueePos((m.pos / prevHalf) * half, half) : 0;
+      }
+      m.viewport.scrollLeft = m.pos;
+      m.lastSet = m.pos;
+    }
+    m.measure = measure;
+
+    // ── 포인터(터치·마우스·펜) 드래그: 누르는 즉시 멈추고 좌우로 자유롭게 밀고 당김 ──
     viewport.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse') return;
-      start = { x: e.clientX, y: e.clientY };
-      dragged = false;
-    }, { passive: true });
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (m.pointerId !== null) return;
+      m.pointerId = e.pointerId;
+      m.dragging = true;
+      m.moved = false;
+      m.startX = e.clientX;
+      m.startY = e.clientY;
+      m.startScroll = viewport.scrollLeft;
+      m.pos = viewport.scrollLeft;
+      m.hoverAfterDrag = false;
+      scheduleResume();
+      try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
+    });
 
     viewport.addEventListener('pointermove', function (e) {
-      if (!start) return;
-      if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > DRAG_THRESHOLD) dragged = true;
+      if (m.pointerId !== e.pointerId) return;
+      if (viewport.scrollWidth <= viewport.clientWidth) return;
+      var dx = e.clientX - m.startX;
+      var dy = e.clientY - m.startY;
+      if (!m.moved) {
+        if (Math.abs(dx) < DRAG_THRESHOLD) return;
+        if (Math.abs(dy) > Math.abs(dx)) return; // 세로 스크롤 의도는 브라우저에 그대로 맡김
+        m.moved = true;
+        viewport.classList.add('is-dragging');
+      }
+      var desired = m.startScroll - dx;
+      if (m.half > 0) {
+        while (desired < 0) { desired += m.half; m.startScroll += m.half; }
+        while (desired >= m.half) { desired -= m.half; m.startScroll -= m.half; }
+      } else {
+        var max = viewport.scrollWidth - viewport.clientWidth;
+        desired = Math.max(0, Math.min(max, desired));
+      }
+      m.pos = desired;
+      m.lastSet = desired;
+      viewport.scrollLeft = desired;
+      scheduleResume();
+    });
+
+    function endPointer(e) {
+      if (m.pointerId === null || e.pointerId !== m.pointerId) return;
+      var wasMoved = m.moved;
+      m.pointerId = null;
+      m.dragging = false;
+      m.moved = false;
+      viewport.classList.remove('is-dragging');
+      m.pos = viewport.scrollLeft;
+      m.lastSet = m.pos;
+      scheduleResume();
+      // 마우스로 끈 뒤에는 포인터가 위에 남아 있어도 잠시 후 다시 흐르게 함
+      if (e.pointerType === 'mouse' && wasMoved) m.hoverAfterDrag = true;
+    }
+    viewport.addEventListener('pointerup', endPointer);
+    viewport.addEventListener('pointercancel', endPointer);
+
+    // ── 마우스 호버: 올려 둔 동안 멈춤, 벗어나면 다시 흐름 ──
+    viewport.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      m.hovering = true;
+    });
+    viewport.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      m.hovering = false;
+      m.hoverAfterDrag = false;
+    });
+
+    // ── 가로 휠(트랙패드 가로 스와이프 등): 브라우저 기본 가로 스크롤을 살리고 자동 흐름만 잠시 멈춤 ──
+    viewport.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      scheduleResume();
     }, { passive: true });
 
-    viewport.addEventListener('pointercancel', function () { start = null; }, { passive: true });
-
-    viewport.addEventListener('pointerup', function (e) {
-      if (e.pointerType === 'mouse' || !start) return;
-      var wasDrag = dragged;
-      start = null;
-      // 스크롤 중 스쳤거나 좌우로 끈 경우에는 멈춤을 바꾸지 않는다
-      if (wasDrag || reduceMotion) return;
-      setMarqueePaused(viewport, !viewport.classList.contains('is-paused'));
+    // ── 키보드 포커스(:focus-visible) 동안 멈춤 — 화살표·휠로 자유롭게 넘겨 볼 수 있음 ──
+    viewport.addEventListener('focus', function () {
+      // 포인터로 누른 직후 생긴 포커스는 멈춤 사유로 보지 않음
+      if (performance.now() - lastPointerAt < 800) { m.focusVisible = false; return; }
+      try { m.focusVisible = viewport.matches(':focus-visible'); }
+      catch (err) { m.focusVisible = true; }
     });
+    viewport.addEventListener('blur', function () { m.focusVisible = false; });
+
+    measure();
   }
 
-  marqueeViewports.forEach(setupMarquee);
+  Array.prototype.slice.call(document.querySelectorAll('[data-marquee]')).forEach(setupMarquee);
 
-  // 멈춰 있는 마퀴 바깥을 탭하면 다시 천천히 흐르게 함
-  document.addEventListener('pointerup', function (e) {
-    if (e.pointerType === 'mouse') return;
-    marqueeViewports.forEach(function (viewport) {
-      if (viewport.classList.contains('is-paused') && !viewport.contains(e.target)) {
-        setMarqueePaused(viewport, false);
-      }
+  function measureAllMarquees() {
+    marqueeList.forEach(function (m) { if (m.measure) m.measure(); });
+  }
+  window.addEventListener('load', measureAllMarquees);
+  window.addEventListener('resize', measureAllMarquees);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(measureAllMarquees).catch(function () {});
+  }
+  if ('ResizeObserver' in window) {
+    var marqueeResizeObs = new ResizeObserver(function () { measureAllMarquees(); });
+    marqueeList.forEach(function (m) { marqueeResizeObs.observe(m.scroller); });
+  }
+
+  // 화면 밖에 있는 마퀴는 자동 흐름을 잠시 쉬게 함
+  if ('IntersectionObserver' in window && marqueeByViewport) {
+    var marqueeVisibilityObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var m = marqueeByViewport.get(entry.target);
+        if (m) m.visible = entry.isIntersecting;
+      });
+    }, { rootMargin: '120px 0px' });
+    marqueeList.forEach(function (m) { marqueeVisibilityObs.observe(m.viewport); });
+  }
+
+  // ── 자동 흐름 루프 ──
+  var marqueeLastFrame = 0;
+  function marqueeTick(now) {
+    var dt = marqueeLastFrame ? Math.min((now - marqueeLastFrame) / 1000, 0.08) : 0;
+    marqueeLastFrame = now;
+    marqueeList.forEach(function (m) {
+      if (!m.inited || m.half <= 0 || !m.visible) return;
+      var actual = m.viewport.scrollLeft;
+      if (m.dragging) { m.pos = actual; m.lastSet = actual; return; }
+      // 트랙패드·키보드 등 사용자 스크롤로 위치가 바뀌면 그 위치에서 이어 가도록 동기화
+      if (Math.abs(actual - m.lastSet) > 1.5) { m.pos = actual; }
+      var paused = reduceMotion || m.focusVisible || (m.hovering && !m.hoverAfterDrag) || now < m.cooldownUntil;
+      if (paused) { m.pos = actual; m.lastSet = actual; return; }
+      var speed = m.half / m.duration; // px/s — 한 바퀴(절반 폭)를 duration 동안 천천히
+      var next = wrapMarqueePos(m.pos + m.dir * speed * dt, m.half);
+      m.pos = next;
+      m.lastSet = next;
+      m.viewport.scrollLeft = next;
     });
-  }, true);
+    window.requestAnimationFrame(marqueeTick);
+  }
+  if (marqueeList.length) window.requestAnimationFrame(marqueeTick);
 
   // iOS Safari에서도 카드·버튼의 :active 눌림 반응이 동작하도록 빈 터치 리스너 하나 등록
   document.addEventListener('touchstart', function () {}, { passive: true });
