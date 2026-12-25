@@ -1,0 +1,40 @@
+name: Weekly lecture updates
+on:
+  schedule:
+    - cron: '0 14 * * 0' # Sunday 23:00 KST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/lecture_sync.py', '.github/workflows/lecture-sync.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: weekly-homepage-lectures
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public Naver feed
+        run: python3 .github/lecture_sync.py
+      - name: Publish changes and request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if ! git diff --quiet -- homepage/index.html; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- homepage/index.html
+            git commit -m '홈페이지 강의 현장 후기 업데이트' -- homepage/index.html
+            git push origin HEAD:main
+          elif ! git log -1 --format=%s | grep -q '^홈페이지 강의 현장 후기 업데이트$'; then
+            exit 0
+          elif curl -fsSL --max-time 20 "https://suyoung798-design.github.io/suyoung-apps/homepage/index.html?rev=$(git rev-parse HEAD)" | cmp -s - homepage/index.html; then
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
