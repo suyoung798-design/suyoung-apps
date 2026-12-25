@@ -39,8 +39,15 @@ def update(page, items):
     return before+START+'\n'+body+'\n'+END+after
 
 if __name__ == '__main__':
-    raw = subprocess.check_output(['curl','-fsSL','--compressed','--retry','2','--max-time','35','-H','Accept-Language: ko-KR,ko;q=0.9','-A','Mozilla/5.0 (compatible; KimSuyoungHomepage/1.0)',URL]).decode('utf8')
-    items = articles(raw)
+    import sys
+    for url in (URL, URL+'?page=1',URL.replace('www.',''), URL+'/'):
+        try:
+            raw = subprocess.check_output(['curl','-fsSL','--compressed','--max-time','35','-w','%{stderr}HTTP %{http_code} %{content_type} %{size_download} %{url_effective}\\n','-H','Accept-Language: ko-KR,ko;q=0.9','-A','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',url]).decode('utf8')
+            items = articles(raw)
+            break
+        except (ValueError,subprocess.CalledProcessError) as error:
+            print(error,file=sys.stderr)
+    else: raise RuntimeError('No valid reporter listing')
     path = Path('homepage/index.html')
     page = path.read_text(encoding='utf8')
     new = update(page,items)
