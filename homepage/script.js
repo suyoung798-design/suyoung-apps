@@ -277,7 +277,7 @@
   }
   if (marqueeList.length) window.requestAnimationFrame(marqueeTick);
 
-  // 최근 강의 기록 — 더 보기 (16건) 펼치기 / 접기
+  // 최근 강의 기록 — 다른 강의 보기 펼치기 / 접기
   var lectureLog = document.getElementById('lecture-log');
   var lecturePanel = document.getElementById('lecture-more-panel');
   var lectureToggle = document.getElementById('lecture-toggle');
@@ -288,7 +288,7 @@
       lectureLog.classList.toggle('is-expanded', open);
       if ('inert' in lecturePanel) lecturePanel.inert = !open;
       lectureToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (lectureToggleText) lectureToggleText.textContent = open ? '접기' : '더 보기 (16건)';
+      if (lectureToggleText) lectureToggleText.textContent = open ? '접기' : '다른 강의 보기';
     };
     setLectureExpanded(false);
     lectureToggle.hidden = false;
