@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프롬프트 송신기</title>
+<link rel="icon" href="data:image/png;base64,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">
+
+<meta property="og:title" content="프롬프트 송신기">
+<meta property="og:image" content="https://drive.google.com/thumbnail?id=1OY1dPYKrZUodF9CUi0yBxdLP6e3JyBla&sz=w1200">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif; margin: 0; background: #fff8ec; color: #14213d; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 32px; }
+  .hero { position: relative; overflow: hidden; text-align: center; background: #14213d; border-radius: 30px; padding: 30px 20px 36px; box-shadow: 0 14px 32px rgba(20,33,61,.18); }
+  .hero::after { content: ''; position: absolute; width: 240px; height: 240px; border-radius: 50%; background: rgba(255, 255, 255, .14); top: -120px; right: -70px; }
+  .hero-badge { position: relative; z-index: 1; display: inline-block; background: rgba(255, 255, 255, .22); color: #fff; font-size: 15px; font-weight: 600; padding: 8px 20px; border-radius: 999px; }
+  .hero-title { position: relative; z-index: 1; color: #fff; font-size: clamp(30px, 8vw, 40px); font-weight: 800; letter-spacing: -1px; margin: 16px 0 0; line-height: 1.2; }
+  .card { background: #fff; border-radius: 28px; padding: 24px 22px; margin-top: 18px; box-shadow: 0 10px 30px rgba(20, 33, 61, .08); }
+  h1 { font-size: 23px; font-weight: 800; letter-spacing: -.5px; margin: 2px 0 16px; }
+  p { font-size: 17px; line-height: 1.55; }
+  .row { display: flex; gap: 10px; margin-bottom: 10px; }
+  input, textarea, select { flex: 1; min-width: 0; width: 100%; border: 2px solid #d8e6e3; border-radius: 18px; padding: 16px; font-size: 18px; background: #fff; color: #14213d; outline: none; }
+  input:focus, textarea:focus, select:focus { border-color: #0f766e; }
+  input::placeholder, textarea::placeholder { color: #8a97ad; font-weight: 600; }
+  textarea { min-height: 150px; line-height: 1.55; }
+  button { border: 0; border-radius: 18px; padding: 16px 24px; font-size: 18px; font-weight: 800; background: linear-gradient(120deg, #0f766e, #4f46e5); color: #fff; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 18px rgba(15,118,110,.2); }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .55; }
+  button.sub { background: #14213d; color: #fff; box-shadow: 0 8px 18px rgba(17, 24, 39, .22); }
+  button.wide { width: 100%; padding: 18px; margin-top: 10px; font-size: 19px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .cats button { background: #e6f4f1; color: #0f766e; border: 2px solid #d8e6e3; box-shadow: none; padding: 10px 16px; font-size: 15px; border-radius: 999px; }
+  .cats button.on { background: linear-gradient(120deg, #0f766e, #7c3aed); color: #fff; border-color: transparent; }
+  .item { display: flex; gap: 12px; align-items: center; background: #fff; border: 2px solid #e8e0cf; border-radius: 20px; padding: 16px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(20, 33, 61, .05); }
+  .item .txt { flex: 1; min-width: 0; }
+  .item b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .item span { font-size: 14px; color: #6b7684; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb { width: 64px; height: 64px; border-radius: 16px; flex: none; object-fit: cover; background: linear-gradient(135deg, #0f766e, #9333ea); }
+  .badge { font-size: 12px; background: #e6f4f1; color: #0f766e; border-radius: 20px; padding: 3px 9px; font-weight: 800; }
+  .msg { background: #e6f4f1; border: 2px solid #d8e6e3; border-radius: 18px; padding: 16px; margin-bottom: 12px; font-size: 17px; font-weight: 700; color: #0f766e; line-height: 1.55; white-space: pre-wrap; }
+  .status { font-size: 16px; color: #0f766e; min-height: 22px; margin: 8px 0; font-weight: 800; line-height: 1.5; }
+  .err { color: #dc2626; }
+  .bigimg { width: 100%; max-height: 320px; object-fit: cover; border-radius: 20px; margin-bottom: 12px; }
+  .body { background: #fffdf7; border: 2px solid #e8e0cf; border-radius: 20px; padding: 18px; white-space: pre-wrap; font-size: 17px; line-height: 1.65; }
+  label { font-size: 15px; font-weight: 800; display: block; margin: 16px 0 6px; }
+  @media (max-width: 480px) {
+    .wrap { padding: 12px 12px 28px; }
+    .hero { border-radius: 26px; padding: 26px 14px 32px; }
+    .card { border-radius: 24px; padding: 20px 16px; margin-top: 14px; }
+    .row { gap: 8px; }
+    input, textarea, select { padding: 15px 14px; font-size: 18px; border-radius: 16px; }
+    button { padding: 15px 18px; font-size: 17px; border-radius: 16px; }
+    button.wide { padding: 17px; font-size: 18px; }
+  }
+</style>
+<link rel="manifest" href="../prompt-app/manifest-sender.json">
+<meta name="theme-color" content="#14213d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="프롬프트 송신기">
+
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><span class="hero-badge">Prompt Sender</span><div class="hero-title">프롬프트 송신기</div></header>
+<div class="card" id="app"></div>
+</div>
+<script>
+var MODE = 'teacher';
+var app = document.getElementById('app');
+var teacherKey = sessionStorage.getItem('teacherKey') || '';
+var state = { prompts: [], categories: [], session: { active: false, sentIds: [] } };
+var filterCat = '전체';
+var received = null;
+var studentPw = '';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+// ▼▼▼ 배포 후 여기에 Apps Script 웹 앱 주소(API 주소)를 붙여넣으세요 ▼▼▼
+var API_URL = 'https://script.google.com/macros/s/AKfycbwAkLLUVaohntQNwjE0kZRfZ9xliB6yTmo49aOds7XcKlr88T81j6Ryy-VtMRzjY_k-/exec';
+// ▲▲▲ 예: 'https://script.google.com/macros/s/XXXX/exec' ▲▲▲
+
+var ARG_NAMES = {
+  getTeacherState: ['key'], savePrompt: ['key', 'prompt'],
+  deletePrompt: ['key', 'id'], setPassword: ['key', 'password'],
+  sendSentence: ['key', 'sentence'], sendPrompt: ['key', 'id'],
+  unsendPrompt: ['key', 'id'], resetClass: ['key'],
+  verifyPassword: ['password'], receiveContent: ['password']
+};
+function run(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  var payload = { action: fn };
+  (ARG_NAMES[fn] || []).forEach(function (name, i) { payload[name] = args[i]; });
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function (res) { return res.json(); }).then(function (data) {
+    if (!data.ok) throw new Error(data.error || '연결에 실패했어요.');
+    return data.result;
+  }).catch(function (e) {
+    if (e instanceof TypeError) throw new Error('연결 주소가 아직 설정되지 않았어요.');
+    throw e;
+  });
+}
+function apiNoticeView() {
+  app.innerHTML = '<h1>' + document.title + '</h1>' +
+    '<div class="msg">연결 주소가 아직 설정되지 않았어요.<br>' +
+    '배포한 Apps Script 웹 앱 주소를 이 파일 위쪽 API_URL 에 넣어주세요.</div>';
+}
+function copyText(text, btn) {
+  function done() { if (btn) { var t = btn.textContent; btn.textContent = '복사됐어요'; setTimeout(function(){ btn.textContent = t; }, 1500); } }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); done();
+  }
+}
+
+function teacherLoginView(err) {
+  app.innerHTML = '<h1>프롬프트 송신기</h1><p>강사 키를 입력하세요.</p>' +
+    '<div class="row"><input id="key" type="password" placeholder="강사 키"><button id="go">열기</button></div>' +
+    '<div class="status err">' + esc(err || '') + '</div>';
+  document.getElementById('go').onclick = function () {
+    teacherKey = document.getElementById('key').value.trim();
+    loadTeacher();
+  };
+}
+function loadTeacher() {
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem('promptState') || 'null'); } catch (e) {}
+  if (cached && cached.prompts) { state = cached; teacherListView('새로 불러오는 중이에요…'); }
+  else app.innerHTML = '<h1>프롬프트 송신기</h1><div class="msg">불러오는 중이에요…</div>';
+  run('getTeacherState', teacherKey).then(function (s) {
+    state = s;
+    try { localStorage.setItem('promptState', JSON.stringify(s)); } catch (e) {}
+    teacherListView();
+  }).catch(function (e) { if (!cached) teacherLoginView(e.message); });
+}
+function teacherListView(status) {
+  var cats = ['전체'].concat(state.categories);
+  app.innerHTML = '<h1>프롬프트 송신기</h1>' +
+    '<div class="row"><input id="search" placeholder="키워드 검색"><button id="searchBtn">검색</button></div>' +
+    '<div class="row"><input id="pw" placeholder="강의 암호 (숫자/단어)" value="' + esc(state.session.password || '') + '"><button id="pwBtn">보내기</button></div>' +
+    '<div class="row"><input id="sentence" readonly placeholder="보내고 싶은 문장 (눌러서 쓰기)" value="' + esc(state.session.sentence || '') + '"></div>' +
+    '<div class="status">' + esc(status || '') + '</div>' +
+    '<div class="cats">' + cats.map(function (c) {
+      return '<button data-cat="' + esc(c) + '" class="' + (filterCat === c ? 'on' : '') + '">' + esc(c) + '</button>';
+    }).join('') + '</div><div id="list"></div>' +
+    '<button class="wide" id="saveBtn">프롬프트 저장</button>' +
+    '<button class="wide sub" id="resetBtn">수업 종료 · 초기화</button>';
+
+  function renderList() {
+    var q = document.getElementById('search').value.trim().toLowerCase();
+    var list = state.prompts.filter(function (p) {
+      if (filterCat !== '전체' && p.category !== filterCat) return false;
+      if (!q) return true;
+      return (p.title + ' ' + p.body + ' ' + (p.keywords || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    document.getElementById('list').innerHTML = list.length ? list.map(function (p) {
+      var sent = state.session.sentIds.indexOf(p.id) >= 0;
+      return '<div class="item" data-id="' + p.id + '"><div class="txt"><b>' + esc(p.title) +
+        (sent ? ' <span class="badge">보냄</span>' : '') + '</b><span>' + esc(p.category) + ' · ' + esc(p.body) + '</span></div>' +
+        (p.imageUrl ? '<img class="thumb" src="' + esc(p.imageUrl) + '">' : '<div class="thumb"></div>') + '</div>';
+    }).join('') : '<p>프롬프트가 없어요. 아래 저장 버튼으로 추가하세요.</p>';
+    Array.prototype.forEach.call(document.querySelectorAll('.item'), function (el) {
+      el.onclick = function () {
+        teacherDetailView(state.prompts.filter(function (x) { return x.id == el.dataset.id; })[0]);
+      };
+    });
+  }
+  renderList();
+  document.getElementById('searchBtn').onclick = renderList;
+  document.getElementById('search').oninput = renderList;
+  Array.prototype.forEach.call(document.querySelectorAll('.cats button'), function (b) {
+    b.onclick = function () { filterCat = b.dataset.cat; teacherListView(); };
+  });
+  document.getElementById('pwBtn').onclick = function () {
+    var pw = document.getElementById('pw').value.trim();
+    run('setPassword', teacherKey, pw).then(function () {
+      state.session = { active: true, password: pw, sentence: null, sentIds: [] };
+      teacherListView('강의 암호를 정했어요. 수강생에게 암호를 알려주세요.');
+    }).catch(function (e) { teacherListView(e.message); });
+  };
+  document.getElementById('sentence').onclick = sentenceView;
+  document.getElementById('saveBtn').onclick = function () { saveView(null); };
+  document.getElementById('resetBtn').onclick = function () {
+    if (!confirm('수업을 끝내고 초기화할까요? 수강생이 더 이상 받을 수 없어요.')) return;
+    run('resetClass', teacherKey).then(function () {
+      state.session = { active: false, password: null, sentence: null, sentIds: [] };
+      teacherListView('초기화했어요. 수업이 끝났어요.');
+    });
+  };
+}
+function sentenceView() {
+  app.innerHTML = '<h1>보낼 문장 쓰기</h1>' +
+    '<textarea id="text" placeholder="수강생에게 보낼 문장을 쓰세요">' + esc(state.session.sentence || '') + '</textarea>' +
+    '<div class="status" id="status"></div>' +
+    '<div class="row"><button class="sub" id="back">뒤로</button><button id="send" style="flex:1">보내기</button></div>';
+  document.getElementById('back').onclick = function () { teacherListView(); };
+  document.getElementById('send').onclick = function () {
+    var text = document.getElementById('text').value.trim();
+    run('sendSentence', teacherKey, text).then(function () {
+      state.session.sentence = text; teacherListView('문장을 보냈어요.');
+    }).catch(function (e) {
+      document.getElementById('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+    });
+  };
+}
+function teacherDetailView(p) {
+  var sent = state.session.sentIds.indexOf(p.id) >= 0;
+  app.innerHTML = '<h1>' + esc(p.title) + '</h1>' +
+    (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
+    '<div class="body">' + esc(p.body) + '</div><div class="status" id="status"></div>' +
+    '<div class="row"><button class="sub" id="back">뒤로</button>' +
+    '<button id="copy" style="flex:1">복사하기</button>' +
+    '<button id="send" style="flex:1">' + (sent ? '보내기 취소' : '보내기') + '</button></div>' +
+    '<div class="row"><button class="sub" id="edit" style="flex:1">수정</button>' +
+    '<button class="sub" id="del" style="flex:1">삭제</button></div>';
+  document.getElementById('back').onclick = function () { teacherListView(); };
+  document.getElementById('copy').onclick = function () { copyText(p.body, this); };
+  document.getElementById('send').onclick = function () {
+    run(sent ? 'unsendPrompt' : 'sendPrompt', teacherKey, p.id).then(function () {
+      if (sent) state.session.sentIds = state.session.sentIds.filter(function (x) { return x !== p.id; });
+      else state.session.sentIds.push(p.id);
+      teacherDetailView(p);
+      document.getElementById('status').textContent = sent ? '보내기를 취소했어요.' : '수강생에게 보냈어요.';
+    }).catch(function (e) {
+      document.getElementById('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+    });
+  };
+  document.getElementById('edit').onclick = function () { saveView(p); };
+  document.getElementById('del').onclick = function () {
+    if (!confirm('이 프롬프트를 지울까요?')) return;
+    run('deletePrompt', teacherKey, p.id).then(function () {
+      state.prompts = state.prompts.filter(function (x) { return x.id !== p.id; });
+      teacherListView('지웠어요.');
+    });
+  };
+}
+function saveView(p) {
+  var isNew = !p;
+  p = p || { title: '', body: '', keywords: '', category: state.categories[0], imageUrl: null };
+  app.innerHTML = '<h1>' + (isNew ? '프롬프트 저장' : '프롬프트 수정') + '</h1>' +
+    '<label>제목</label><input id="title" value="' + esc(p.title) + '">' +
+    '<label>프롬프트 내용</label><textarea id="body">' + esc(p.body) + '</textarea>' +
+    '<label>키워드 (띄어쓰기로 구분)</label><input id="keywords" value="' + esc(p.keywords || '') + '">' +
+    '<label>분류</label><select id="category">' + state.categories.map(function (c) {
+      return '<option' + (p.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('') + '</select>' +
+    '<label>대표 사진 (선택)</label><input id="photo" type="file" accept="image/*">' +
+    (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
+    '<div class="status" id="status"></div>' +
+    '<div class="row"><button class="sub" id="back">뒤로</button><button id="save" style="flex:1">저장하기</button></div>';
+  document.getElementById('back').onclick = function () { teacherListView(); };
+  document.getElementById('save').onclick = function () {
+    var btn = this; btn.disabled = true; btn.textContent = '저장 중…';
+    var data = {
+      id: p.id || null,
+      title: document.getElementById('title').value.trim(),
+      body: document.getElementById('body').value.trim(),
+      keywords: document.getElementById('keywords').value.trim(),
+      category: document.getElementById('category').value,
+      imageUrl: p.imageUrl || null, imageDataUrl: null
+    };
+    if (!data.title || !data.body) {
+      document.getElementById('status').innerHTML = '<span class="err">제목과 내용을 입력해 주세요.</span>';
+      btn.disabled = false; btn.textContent = '저장하기'; return;
+    }
+    function doSave() {
+      run('savePrompt', teacherKey, data).then(function (saved) {
+        var i = state.prompts.findIndex(function (x) { return x.id === saved.id; });
+        if (i >= 0) state.prompts[i] = saved; else state.prompts.unshift(saved);
+        teacherListView('저장했어요.');
+      }).catch(function (e) {
+        document.getElementById('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+        btn.disabled = false; btn.textContent = '저장하기';
+      });
+    }
+    var file = document.getElementById('photo').files[0];
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function () { data.imageDataUrl = reader.result; doSave(); };
+      reader.readAsDataURL(file);
+    } else doSave();
+  };
+}
+
+teacherKey=''; loadTeacher();
+</script>
+
+<div id="installBox" style="display:none;background:#e6f4f1;border-radius:20px;padding:16px;margin-top:18px;text-align:center">
+<p style="margin:0 0 10px;font-weight:800">홈 화면에 앱으로 설치할 수 있어요</p>
+<button id="installBtn" style="background:#0f766e;color:#fff;border:0;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:800">홈 화면에 추가</button>
+<p style="margin:10px 0 0;font-size:14px;color:#526">버튼이 안 보이면 브라우저 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 누르세요.</p>
+</div>
+<script>
+(function(){
+  var deferred=null;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!standalone)document.getElementById('installBox').style.display='block';});
+  if(!standalone && /iPhone|iPad/.test(navigator.userAgent)){document.getElementById('installBox').style.display='block';}
+  document.getElementById('installBtn').onclick=function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;document.getElementById('installBox').style.display='none';});}
+    else{alert("브라우저 메뉴에서 '홈 화면에 추가'를 눌러주세요. 아이폰은 공유 버튼 → '홈 화면에 추가'입니다.");}
+  };
+})();
+</script>
+</body>
+</html>
