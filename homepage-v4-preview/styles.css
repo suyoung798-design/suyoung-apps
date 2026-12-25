@@ -1017,6 +1017,10 @@ button { font: inherit; }
   letter-spacing: -0.015em;
   color: var(--navy);
 }
+.about-copy .about-role .role-emphasis {
+  color: #0B162C;
+  font-weight: 800;
+}
 .about-copy .about-role-sub {
   margin-top: 4px;
   font-size: 14px;
@@ -1028,6 +1032,7 @@ button { font: inherit; }
 /* About — 주요 경력 목록 */
 .profile-career { display: grid; gap: 4px; }
 .profile-career li { position: relative; padding-left: 13px; }
+.profile-career li.career-emphasis { color: #0B162C; font-weight: 800; }
 .profile-career li::before {
   content: "";
   position: absolute;
