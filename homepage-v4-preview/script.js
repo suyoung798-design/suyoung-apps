@@ -277,6 +277,36 @@
   }
   if (marqueeList.length) window.requestAnimationFrame(marqueeTick);
 
+  // 최근 강의 기록 — 더 보기 (16건) 펼치기 / 접기
+  var lectureLog = document.getElementById('lecture-log');
+  var lecturePanel = document.getElementById('lecture-more-panel');
+  var lectureToggle = document.getElementById('lecture-toggle');
+  if (lectureLog && lecturePanel && lectureToggle) {
+    var lectureToggleText = lectureToggle.querySelector('.lecture-toggle-text');
+    var setLectureExpanded = function (open) {
+      lecturePanel.classList.toggle('is-collapsed', !open);
+      lectureLog.classList.toggle('is-expanded', open);
+      if ('inert' in lecturePanel) lecturePanel.inert = !open;
+      lectureToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (lectureToggleText) lectureToggleText.textContent = open ? '접기' : '더 보기 (16건)';
+    };
+    setLectureExpanded(false);
+    lectureToggle.hidden = false;
+    lectureToggle.addEventListener('click', function () {
+      var willOpen = lecturePanel.classList.contains('is-collapsed');
+      setLectureExpanded(willOpen);
+      var target = willOpen ? lecturePanel.querySelector('.lecture-row') : lectureToggle;
+      if (target) {
+        window.setTimeout(function () {
+          target.scrollIntoView({
+            behavior: reduceMotion ? 'auto' : 'smooth',
+            block: willOpen ? 'start' : 'center'
+          });
+        }, willOpen ? 80 : 60);
+      }
+    });
+  }
+
   // iOS Safari에서도 카드·버튼의 :active 눌림 반응이 동작하도록 빈 터치 리스너 하나 등록
   document.addEventListener('touchstart', function () {}, { passive: true });
 
@@ -284,7 +314,7 @@
   // 잠시 숨김 상태(.reveal)를 썼다가 등장 후 클래스를 걷어 내 호버·탭 반응과 충돌하지 않게 함
   function setupReveal() {
     if (reduceMotion || !('IntersectionObserver' in window)) return;
-    var selector = '.section-head, .about-identity, .award-card, .certs, .strengths, .program-card, .book, .field-card, .lecture-list, .qual-card, .qual-foot, .contact-box';
+    var selector = '.section-head, .about-identity, .award-card, .certs, .strengths, .program-card, .book, .field-card, .lecture-list-main, .qual-card, .qual-foot, .contact-box';
     var targets = Array.prototype.slice.call(document.querySelectorAll(selector));
     if (!targets.length) return;
     var stagger = { '.program-card': 70, '.book': 55, '.field-card': 80, '.qual-card': 110 };
