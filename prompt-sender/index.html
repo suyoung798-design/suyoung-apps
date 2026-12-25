@@ -146,7 +146,7 @@ function loadTeacher() {
   }).catch(function (e) { if (!cached) teacherLoginView(e.message); });
 }
 function teacherListView(status) {
-  var cats = ['전체'].concat(state.categories);
+  var cats = ['전체'].concat((state.categories.concat(["윤리"])));
   app.innerHTML = '' +
     '<div class="row"><input id="search" placeholder="키워드 검색"><button id="searchBtn">검색</button></div>' +
     '<div class="row"><input id="pw" placeholder="강의 암호 (숫자/단어)" value="' + esc(state.session.password || '') + '"><button id="pwBtn">보내기</button></div>' +
@@ -247,12 +247,12 @@ function teacherDetailView(p) {
 }
 function saveView(p) {
   var isNew = !p;
-  p = p || { title: '', body: '', keywords: '', category: state.categories[0], imageUrl: null };
+  p = p || { title: '', body: '', keywords: '', category: (state.categories.concat(["윤리"]))[0], imageUrl: null };
   app.innerHTML = '<h1>' + (isNew ? '프롬프트 저장' : '프롬프트 수정') + '</h1>' +
     '<label>제목</label><input id="title" value="' + esc(p.title) + '">' +
     '<label>프롬프트 내용</label><textarea id="body">' + esc(p.body) + '</textarea>' +
     '<label>키워드 (띄어쓰기로 구분)</label><input id="keywords" value="' + esc(p.keywords || '') + '">' +
-    '<label>분류</label><select id="category">' + state.categories.map(function (c) {
+    '<label>분류</label><select id="category">' + (state.categories.concat(["윤리"])).map(function (c) {
       return '<option' + (p.category === c ? ' selected' : '') + '>' + esc(c) + '</option>';
     }).join('') + '</select>' +
     '<label>대표 사진 (선택)</label><input id="photo" type="file" accept="image/*">' +
