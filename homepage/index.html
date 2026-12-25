@@ -38,7 +38,26 @@
 @media(max-width:1150px) and (min-width:961px){.site-nav ul a{padding-inline:5px;font-size:14px}.site-nav,.site-nav ul{gap:5px}}
 @media(max-width:700px){#press .press-item{align-items:flex-start;flex-direction:column;gap:14px;padding:20px 16px}#press small{font-size:13px}}
 </style><style>.lecture-audience{display:block;color:#365675;font-size:14px;line-height:1.55;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}</style>
-</head>
+<style>
+#studio-footer{background:#091829;color:#f7faff;text-align:left;padding:32px 0;line-height:1.5;letter-spacing:-.02em}
+#studio-footer .studio-columns{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+#studio-footer strong{font-size:20px;font-weight:750}
+#studio-footer .studio-info{margin-top:6px;font-size:14px;color:#c4d0df}
+#studio-footer .studio-info span{white-space:nowrap}
+#studio-footer small{display:block;margin-top:4px;font-size:13px;color:#a7b7c9}
+#studio-footer a{display:inline-block;color:inherit;text-decoration:none;padding:3px 0}
+#studio-footer .studio-contact{display:grid;justify-items:start;font-size:16px}
+#studio-footer a[href^="tel"]{font-size:19px;font-weight:700;padding-top:0}
+#studio-footer nav{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px;color:#d6e1ef;font-size:14px;font-weight:600}
+#studio-footer a:is(:hover,:focus-visible){color:#efcc82;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:767px){
+ #studio-footer{padding:23px 0 16px}
+ #studio-footer .studio-columns{flex-direction:column;gap:15px}
+ #studio-footer .studio-info{font-size:13px}
+ #studio-footer nav{column-gap:clamp(10px,4vw,16px);font-size:clamp(13px,3.6vw,14px)}
+ #studio-footer nav a{padding:6px 0}
+}
+</style></head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
 
@@ -1219,11 +1238,20 @@
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="site-footer"><div class="wrap footer-simple"><p class="footer-line footer-line-1"><span>AI&amp;디지털커넥트연구소 · 대표 김수영</span><span>사업자등록번호 491-16-02689</span></p><p class="hours">평일 09:00~18:00 접수 · 영업일 1~2일 내 회신</p>
-<p class="quick direct"><a href="tel:010-7597-1139">010-7597-1139</a><a href="mailto:suyoung798@gmail.com?subject=%5B%EA%B0%95%EC%9D%98%20%EB%AC%B8%EC%9D%98%5D%20AI%20%EC%BB%A4%EB%84%A5%ED%84%B0%20%EA%B9%80%EC%88%98%EC%98%81%20%EA%B0%95%EC%82%AC%EB%8B%98&amp;body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94.%20%EA%B0%95%EC%9D%98%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0D%0A%0D%0A-%20%EA%B8%B0%EA%B4%80%EB%AA%85%20%3A%20%0D%0A-%20%EB%8B%B4%EB%8B%B9%EC%9E%90%EB%AA%85%20%3A%20%0D%0A-%20%EC%97%B0%EB%9D%BD%EC%B2%98%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%EC%9D%BC%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EB%8C%80%EC%83%81%20%EB%B0%8F%20%EC%9D%B8%EC%9B%90%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%20%EC%A3%BC%EC%A0%9C%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%8B%9C%EA%B0%84%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%9E%A5%EC%86%8C%20%3A%20%0D%0A-%20%EA%B8%B0%ED%83%80%20%EC%9A%94%EC%B2%AD%20%EC%82%AC%ED%95%AD%20%3A%20">suyoung798@gmail.com</a></p>
-<p class="quick channels"><a href="https://talk.naver.com/profile/w45y49" target="_blank" rel="noopener noreferrer">네이버 톡톡</a><a href="https://blog.naver.com/crazyksy" target="_blank" rel="noopener noreferrer">네이버 블로그</a><a href="https://crazyksy.tistory.com" target="_blank" rel="noopener noreferrer">티스토리</a><a href="https://crazyksy.blogspot.com" target="_blank" rel="noopener noreferrer">구글 블로그</a></p>
-<p class="quick social"><a href="https://naver.me/F8lkTrzp">네이버 인물정보 ↗</a><a href="https://www.instagram.com/pepermint_life">인스타그램 ↗</a></p>
-<p class="footer-copy">© 2026 AI&amp;디지털커넥트연구소</p></div></footer>
+  <footer id="studio-footer">
+    <div class="wrap studio-columns">
+      <div>
+        <strong>AI&amp;디지털커넥트연구소</strong>
+        <div class="studio-info">대표 김수영 · <span>사업자등록번호 491-16-02689</span></div>
+        <small>© 2026</small>
+      </div>
+      <div class="studio-contact">
+        <a href="tel:010-7597-1139">010-7597-1139</a>
+        <a href="mailto:suyoung798@gmail.com?subject=%5B%EA%B0%95%EC%9D%98%20%EB%AC%B8%EC%9D%98%5D%20AI%20%EC%BB%A4%EB%84%A5%ED%84%B0%20%EA%B9%80%EC%88%98%EC%98%81%20%EA%B0%95%EC%82%AC%EB%8B%98&amp;body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94.%20%EA%B0%95%EC%9D%98%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0D%0A%0D%0A-%20%EA%B8%B0%EA%B4%80%EB%AA%85%20%3A%20%0D%0A-%20%EB%8B%B4%EB%8B%B9%EC%9E%90%EB%AA%85%20%3A%20%0D%0A-%20%EC%97%B0%EB%9D%BD%EC%B2%98%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%EC%9D%BC%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EB%8C%80%EC%83%81%20%EB%B0%8F%20%EC%9D%B8%EC%9B%90%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%20%EC%A3%BC%EC%A0%9C%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%8B%9C%EA%B0%84%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%9E%A5%EC%86%8C%20%3A%20%0D%0A-%20%EA%B8%B0%ED%83%80%20%EC%9A%94%EC%B2%AD%20%EC%82%AC%ED%95%AD%20%3A%20">suyoung798@gmail.com</a>
+        <nav aria-label="연구소 채널"><a href="https://blog.naver.com/crazyksy" target="_blank" rel="noopener noreferrer">네이버 블로그</a><a href="https://www.instagram.com/pepermint_life">인스타그램</a><a href="https://naver.me/F8lkTrzp">네이버 인물정보</a></nav>
+      </div>
+    </div>
+  </footer>
 
   <script src="script.js"></script>
 <div class="dock" style="position:fixed;left:0;right:0;bottom:0;display:flex;z-index:99;background:#0f2340"><a href="tel:010-7597-1139" style="flex:1;color:#fff;text-align:center;padding:6px;text-decoration:none;font-weight:700">전화 걸기</a><a href="mailto:suyoung798@gmail.com?subject=%5B%EA%B0%95%EC%9D%98%20%EB%AC%B8%EC%9D%98%5D%20AI%20%EC%BB%A4%EB%84%A5%ED%84%B0%20%EA%B9%80%EC%88%98%EC%98%81%20%EA%B0%95%EC%82%AC%EB%8B%98&amp;body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94.%20%EA%B0%95%EC%9D%98%20%EA%B4%80%EB%A0%A8%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0D%0A%0D%0A-%20%EA%B8%B0%EA%B4%80%EB%AA%85%20%3A%20%0D%0A-%20%EB%8B%B4%EB%8B%B9%EC%9E%90%EB%AA%85%20%3A%20%0D%0A-%20%EC%97%B0%EB%9D%BD%EC%B2%98%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%EC%9D%BC%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EB%8C%80%EC%83%81%20%EB%B0%8F%20%EC%9D%B8%EC%9B%90%20%3A%20%0D%0A-%20%ED%9D%AC%EB%A7%9D%20%EA%B0%95%EC%9D%98%20%EC%A3%BC%EC%A0%9C%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%8B%9C%EA%B0%84%20%3A%20%0D%0A-%20%EA%B5%90%EC%9C%A1%20%EC%9E%A5%EC%86%8C%20%3A%20%0D%0A-%20%EA%B8%B0%ED%83%80%20%EC%9A%94%EC%B2%AD%20%EC%82%AC%ED%95%AD%20%3A%20" style="flex:1;color:#0f2340;background:#e8c87a;text-align:center;padding:6px;text-decoration:none;font-weight:700">강의 문의</a></div><style>@media(max-width:767px){body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.dock{padding-bottom:env(safe-area-inset-bottom)}}@media(min-width:768px){.dock{display:none!important}}</style></body>
