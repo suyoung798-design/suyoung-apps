@@ -64,7 +64,15 @@ AI 마케팅·업무자동화·AI 에이전트">
 #book-list .book[hidden],#books-toggle[hidden]{display:none!important}
 #books-toggle{margin-top:32px;padding:13px 28px;border:1px solid #bdc6d0;border-radius:8px;background:white;color:#10243b;font:inherit;font-weight:700;cursor:pointer;scroll-margin-bottom:90px}
 #books-toggle:hover{border-color:#987535}
-</style><style>.bio-more summary{cursor:pointer;color:#795d20;font-weight:700;padding:14px 0}.lecture-list-main .lecture-desc{display:none}#lecture-log .lecture-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#lecture-log .lecture-body{min-width:0;max-width:100%}</style></head>
+</style><style>.bio-more summary{cursor:pointer;color:#795d20;font-weight:700;padding:14px 0}.lecture-list-main .lecture-desc{display:none}#lecture-log .lecture-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#lecture-log .lecture-body{min-width:0;max-width:100%}</style><style>
+#lecture-log .lecture-list-extra>li[hidden]{display:none!important}
+#lecture-log .lecture-list-extra,#lecture-log .lecture-row{scroll-margin-top:96px}
+.review-pages{display:flex;justify-content:center;align-items:center;gap:clamp(3px,1vw,8px);margin-top:20px}
+.review-pages:empty{display:none}
+.review-pages button{font:inherit;font-size:14px;font-weight:700;min-width:38px;min-height:42px;padding:0 7px;background:white;border:1px solid #ccd4df;color:#10243e;border-radius:8px;cursor:pointer}
+.review-pages button[aria-current]{background:#10243e;color:#f2d18b;border-color:#10243e}
+.review-pages button:disabled{opacity:.45;cursor:default}
+</style></head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
 
@@ -1341,10 +1349,51 @@ if(main&&more){while(main.children.length>5)more.prepend(main.lastElementChild);
 })();
 </script><script src="script.js"></script><script>
 (function(){
-const b=document.getElementById('lecture-toggle');
-if(!b)return;
-const label=()=>{if(b.getAttribute('aria-expanded')==='false')b.querySelector('.lecture-toggle-text').textContent='강의 후기 더보기';};
-label();b.addEventListener('click',label);
+  const toggle=document.getElementById('lecture-toggle');
+  const list=document.querySelector('.lecture-list-extra');
+  if(!toggle || !list)return;
+  const rows=Array.from(list.children);
+  const size=8, total=Math.ceil(rows.length/size);
+  if(!total){toggle.hidden=true;return;}
+  const nav=document.createElement('nav');
+  nav.className='review-pages';
+  nav.setAttribute('aria-label','강의 후기 페이지');
+  list.after(nav);
+  list.tabIndex=-1;
+  function showPage(page, move){
+    const start=(page-1)*size;
+    rows.forEach((row,i)=>{row.hidden=i<start||i>=start+size;});
+    list.start=start+6;
+    list.setAttribute('aria-label','이전 강의 후기 '+page+' / '+total+'페이지');
+    nav.replaceChildren();
+    function button(label,n){
+      const el=document.createElement('button');
+      el.type='button';
+      el.textContent=label;
+      el.disabled=n<1||n>total;
+      if(n===page)el.setAttribute('aria-current','page');
+      el.addEventListener('click',()=>{if(n!==page)showPage(n,true);});
+      nav.append(el);
+    }
+    if(total>1){
+      button('‹ 이전',page-1);
+      const first=Math.max(1,Math.min(page-1,total-2));
+      for(let n=first;n<=Math.min(first+2,total);n++)button(String(n),n);
+      button('다음 ›',page+1);
+    }
+    if(move){
+      list.focus({preventScroll:true});
+      list.scrollIntoView({block:'start',behavior:'instant'});
+    }
+  }
+  function sync(){
+    if(toggle.getAttribute('aria-expanded')==='false'){
+      toggle.querySelector('.lecture-toggle-text').textContent='강의 후기 더보기';
+      showPage(1,false);
+    }
+  }
+  sync();
+  toggle.addEventListener('click',sync);
 })();
 </script>
 <div class="dock" style="position:fixed;left:0;right:0;bottom:0;display:flex;z-index:99;background:#0f2340"><a href="tel:010-7597-1139" style="flex:1;color:#fff;text-align:center;padding:6px;text-decoration:none;font-weight:700">전화 걸기</a><a href="inquiry.html" style="flex:1;color:#0f2340;background:#e8c87a;text-align:center;padding:6px;text-decoration:none;font-weight:700">강의 문의</a></div><style>@media(max-width:767px){body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.dock{padding-bottom:env(safe-area-inset-bottom)}}@media(min-width:768px){.dock{display:none!important}}</style></body>
