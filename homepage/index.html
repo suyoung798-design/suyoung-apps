@@ -58,7 +58,13 @@ AI 마케팅·업무자동화·AI 에이전트">
  #studio-footer nav{column-gap:clamp(10px,4vw,16px);font-size:clamp(13px,3.6vw,14px)}
  #studio-footer nav a{padding:6px 0}
 }
-</style><style>.faq-extra>summary{cursor:pointer;text-align:center;padding:18px;color:#12253c;font-weight:700;list-style:none}.faq-extra>summary::-webkit-details-marker,.faq-extra:not([open])>summary span:last-child,.faq-extra[open]>summary span:first-child{display:none}</style></head>
+</style><style>.faq-extra>summary{cursor:pointer;text-align:center;padding:18px;color:#12253c;font-weight:700;list-style:none}.faq-extra>summary::-webkit-details-marker,.faq-extra:not([open])>summary span:last-child,.faq-extra[open]>summary span:first-child{display:none}</style><style>
+#book-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:800px){#book-list{grid-template-columns:repeat(3,minmax(0,1fr))}#book-list .book-cover{max-width:250px;margin-inline:auto}}
+#book-list .book[hidden],#books-toggle[hidden]{display:none!important}
+#books-toggle{margin-top:32px;padding:13px 28px;border:1px solid #bdc6d0;border-radius:8px;background:white;color:#10243b;font:inherit;font-weight:700;cursor:pointer;scroll-margin-bottom:90px}
+#books-toggle:hover{border-color:#987535}
+</style></head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
 
@@ -1019,10 +1025,10 @@ AI 마케팅·업무자동화·AI 에이전트">
             <p class="kicker"><i></i>06 · 저서</p>
             <h2 class="section-title" id="books-title">강의에서 다룬 내용을<br>책으로 정리했습니다</h2>
           </div>
-          <p class="section-sub">총 8권</p>
+          <p class="section-sub">대표 저서 6권 · 총 8권</p>
         </div>
 
-        <div class="books-grid">
+        <div class="books-grid" id="book-list">
           <!-- 1 -->
           <article class="book">
             <div class="book-cover">
@@ -1119,6 +1125,28 @@ AI 마케팅·업무자동화·AI 에이전트">
             <p class="book-desc">디지털 대전환 시대, 고품격 시니어 필수 지침서</p>
           </article>
         </div>
+        <div style="text-align:center">
+          <button type="button" id="books-toggle" aria-expanded="false" aria-controls="book-list" hidden>저서 2권 더보기 ＋</button>
+        </div>
+        <script>
+        (() => {
+          const button = document.getElementById('books-toggle');
+          const extra = [...document.querySelectorAll('#book-list > article.book')].slice(6);
+          if (!extra.length) return;
+          function show(open) {
+            extra.forEach(book => book.hidden = !open);
+            button.setAttribute('aria-expanded', String(open));
+            button.textContent = open ? '저서 접기 −' : '저서 ' + extra.length + '권 더보기 ＋';
+          }
+          show(false);
+          button.hidden = false;
+          button.addEventListener('click', () => {
+            const open = button.getAttribute('aria-expanded') !== 'true';
+            show(open);
+            if (!open) button.scrollIntoView({block:'nearest'});
+          });
+        })();
+        </script>
       </div>
     </section>
 
