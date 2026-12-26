@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#112641;font:16px/1.6 Pretendard,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}main,header div{width:min(92%,790px);margin:auto}header{background:#10243e;color:white;padding:24px 0 40px}a{color:inherit}header a{text-decoration:none}h1{font-size:clamp(29px,5vw,40px);line-height:1.25;margin:10px 0}header b{display:block;color:#ebc980;margin-top:32px}nav,.grid,.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}nav{margin-top:22px}button,nav a{border:0;border-radius:9px;padding:13px 8px;font:inherit;text-align:center;font-weight:700;background:#eaca82;color:#10243e;cursor:pointer}nav a+a,.secondary{background:white;box-shadow:inset 0 0 0 1px #bbc8d5}main{padding:24px 0 48px}form{background:white;border:1px solid #dce4ec;border-radius:16px;padding:clamp(16px,4vw,36px)}h2{margin:0}p{margin:8px 0 20px}label{display:block;font-weight:700}input:not([type=checkbox]),select,textarea{display:block;width:100%;border:1px solid #b6c4d2;border-radius:7px;background:white;color:inherit;padding:12px;font:inherit;font-weight:400;margin-top:5px}label{min-width:0}.wide{grid-column:1/-1}small{color:#70521b}aside{background:#f2f6fb;padding:14px;margin:20px 0;font-size:14px}aside label{margin-top:10px}button[type=submit]{background:#10243e;color:white}#status{margin:12px 0 0;color:#305c54}footer{text-align:center;margin:24px 0;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:580px){.grid,.actions{grid-template-columns:1fr}}
 summary{cursor:pointer;font-weight:700;color:#70521b;padding:9px 0}.grid{gap:11px 14px}input:not([type=checkbox]),select,textarea{padding:9px 10px;min-height:46px}aside{margin:12px 0}details{min-width:0}select{ text-overflow:ellipsis }
 </style></head><body><header><div><a href="./">← AI&amp;디지털커넥트연구소</a><b>AI 커넥터 김수영</b><h1>강의·컨설팅 문의</h1>주제나 일정이 정해지지 않아도 상담할 수 있습니다.<nav><a href="tel:01075971139">전화 문의</a><a href="mailto:suyoung798@gmail.com">이메일 문의</a></nav></div></header>
-<main><form id="request" method="post" data-endpoint=""><input type="text" name="website" hidden autocomplete="off" tabindex="-1"><h2>교육 요청서</h2><p id="guide">작성 후 이메일 앱에서 보내기를 눌러 주세요. 홈페이지에는 입력 내용이 저장되지 않습니다.</p>
+<main><form id="request" method="post" action="https://script.google.com/macros/s/AKfycbwbeahdFgZ-la6TN3-2Lmdqeo20EhlBkt_vvn9Et79r6ENfIFpBJ1HTH3PnNs5JA19u/exec"><input type="text" name="website" hidden autocomplete="off" tabindex="-1"><h2>교육 요청서</h2><p id="guide">문의 내용은 강의 상담을 위해 관리대장에 저장되며 담당자에게 이메일로 전달됩니다.</p>
 <div class="grid"><label class="wide">강의 주제 <select name="q0"><option>주제 미정 · 상담 희망</option><option>소상공인 AI 경영 진단 · GEO 마케팅</option><option>AI 업무혁신(AX) · AI 에이전트</option><option>AI 리터러시 · AI 윤리</option><option>AI 콘텐츠 · 영상 · 숏폼 마케팅</option><option>바이브코딩 · AI 서비스 개발</option><option>AI 전문 강사 양성 · 교수설계</option><option>기타</option></select></label> 
 <label>기관명·담당자명 <small>(필수)</small><input name="q1" required pattern=".*\S.*" maxlength="120" placeholder="예) 서울상인회 / 홍길동"></label>
 <label>연락처 <small>(필수)</small><input name="q4" required maxlength="90" autocapitalize="none" placeholder="전화번호 또는 이메일"></label>
@@ -14,7 +14,7 @@ summary{cursor:pointer;font-weight:700;color:#70521b;padding:9px 0}.grid{gap:11p
 <label>진행 방식<select name="q8"><option>협의 희망</option><option>대면</option><option>비대면</option><option>혼합</option></select></label>
 </div></details></div>
 <aside>문의 상담과 회신을 위해 기관명, 담당자명, 연락처와 작성하신 교육 요청 정보를 사용합니다. 동의하지 않으면 요청서 전송이 어렵습니다. 전화 상담은 가능합니다.<label><input type="checkbox" name="agree" required> 개인정보 수집·이용에 동의합니다 (필수)</label></aside>
-<div class="actions"><button type="submit">이메일 앱에서 보내기</button><button type="button" id="copy" class="secondary">문의 내용 복사</button></div><div id="status" role="status"></div><textarea id="manual" hidden readonly aria-label="복사할 문의 내용" rows="8"></textarea></form>
+<div class="actions"><button type="submit">강의 문의 보내기</button><button type="button" id="copy" class="secondary">문의 내용 복사</button></div><div id="status" role="status"></div><textarea id="manual" hidden readonly aria-label="복사할 문의 내용" rows="8"></textarea></form>
 <footer><a href="mailto:suyoung798@gmail.com">suyoung798@gmail.com</a> · <a href="tel:01075971139">010-7597-1139</a><p><a href="./#programs">강의 프로그램 다시 보기</a></p></footer></main>
 <script>
 const form=document.querySelector('form'),f=form.elements,msg=document.querySelector('#status'),box=document.querySelector('#manual');
@@ -26,22 +26,17 @@ f.q4.oninput=()=>{
 };
 function body(){return Object.entries(labels).map(([k,l])=>l+' : '+(f[k].value.trim()||'미정')).join('\n')+'\n개인정보 수집·이용 동의 : 동의함'}
 form.oninput=()=>{msg.textContent='';box.hidden=true};
-form.onsubmit=e=>{e.preventDefault();msg.textContent='메일 앱에서 전송을 완료해 주세요. 앱이 열리지 않으면 문의 내용을 복사해 아래 주소로 보내 주세요.';location.href='mailto:suyoung798@gmail.com?subject='+encodeURIComponent('[강의 문의] '+f.q1.value+' · '+f.q0.value)+'&body='+encodeURIComponent(body())};
+
 document.querySelector('#copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(body());msg.textContent='복사했습니다. 이메일에 붙여 넣어 보내 주세요.'}catch{box.hidden=false;box.value=body();box.select();msg.textContent='아래 내용을 복사해 이메일로 보내 주세요.'}};
 
-// Only enable direct submission after verifying the deployed Apps Script URL.
-const endpoint=form.dataset.endpoint;
-if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint)){
-  form.action=endpoint;
-  const send=form.querySelector('button[type=submit]');
-  const resetSend=()=>{send.disabled=false;send.textContent='문의 보내기'};
+const send=form.querySelector('button[type=submit]');
+  const resetSend=()=>{send.disabled=false;send.textContent='강의 문의 보내기'};
   resetSend();
-  document.querySelector('#guide').textContent='문의 보내기를 누르면 요청 내용이 강의 문의 관리 시트에 저장되고 담당자에게 이메일로 전달됩니다.';
+
   form.onsubmit=e=>{
     if(send.disabled){e.preventDefault();return}
     if([f.q1,f.q4].some(field=>!field.value.trim())){e.preventDefault();msg.textContent='필수 항목을 확인해 주세요.';return}
     send.disabled=true;send.textContent='접수 중…';
   };
   window.addEventListener('pageshow',resetSend);
-}
 </script></body></html>
