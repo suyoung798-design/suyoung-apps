@@ -1355,7 +1355,7 @@ if(main&&more){while(main.children.length>5)more.prepend(main.lastElementChild);
   const list=document.querySelector('.lecture-list-extra');
   if(!toggle || !list)return;
   const rows=Array.from(list.children);
-  const size=8, total=Math.ceil(rows.length/size);
+  const size=3, total=Math.ceil(rows.length/size);
   if(!total){toggle.hidden=true;return;}
   const nav=document.createElement('nav');
   nav.className='review-pages';
