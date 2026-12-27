@@ -33,6 +33,7 @@ html[data-theme="navy"]{
   --top-row: linear-gradient(90deg, rgba(245,196,81,.22), rgba(245,196,81,0));
   --backdrop: rgba(4,8,20,.66);
   --glow: rgba(245,196,81,.35);
+  --scrim: rgba(8,13,30,.80);
 }
 html[data-theme="red"]{
   --bg1:#7C1226; --bg2:#B3213C;
@@ -54,6 +55,7 @@ html[data-theme="red"]{
   --top-row: linear-gradient(90deg, rgba(255,216,107,.28), rgba(255,216,107,0));
   --backdrop: rgba(30,4,10,.68);
   --glow: rgba(255,216,107,.35);
+  --scrim: rgba(86,12,28,.82);
 }
 html[data-theme="neon"]{
   --bg1:#090320; --bg2:#1B0B40;
@@ -75,6 +77,7 @@ html[data-theme="neon"]{
   --top-row: linear-gradient(90deg, rgba(61,242,255,.22), rgba(61,242,255,0));
   --backdrop: rgba(3,1,12,.72);
   --glow: rgba(61,242,255,.4);
+  --scrim: rgba(9,4,32,.84);
 }
 html[data-theme="light"]{
   --bg1:#EAF1FB; --bg2:#D7E5F8;
@@ -96,6 +99,7 @@ html[data-theme="light"]{
   --top-row: linear-gradient(90deg, rgba(37,99,235,.12), rgba(37,99,235,0));
   --backdrop: rgba(15,30,60,.45);
   --glow: rgba(37,99,235,.30);
+  --scrim: rgba(236,244,255,.88);
 }
 
 /* ============================================================
@@ -118,7 +122,7 @@ input,textarea{font-family:inherit;user-select:text}
 /* ============================================================
    HOST VIEW LAYOUT
    ============================================================ */
-.host-view{display:flex;width:100vw;height:100vh;height:100dvh;background:linear-gradient(135deg,var(--bg1),var(--bg2))}
+.host-view{display:flex;width:100%;height:100vh;height:100dvh;background:linear-gradient(135deg,var(--bg1),var(--bg2))}
 
 /* ---------- SIDEBAR ---------- */
 .sidebar{
@@ -202,6 +206,11 @@ ol.ranking.no-anim .rank-row{transition:none}
 
 /* ---------- BOARD ---------- */
 .board{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--bg1)}
+.stage-box{position:absolute;inset:0;overflow:hidden}
+/* soft fades behind the floating header & control bar so rails scrolling under them stay readable */
+.scrim{position:absolute;left:0;right:0;z-index:5;pointer-events:none}
+.scrim-top{top:0;height:108px;background:linear-gradient(180deg,var(--scrim) 0%,var(--scrim) 42%,transparent 100%)}
+.scrim-bot{bottom:0;height:104px;background:linear-gradient(0deg,var(--scrim) 0%,var(--scrim) 34%,transparent 100%)}
 canvas#stage,canvas#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
 canvas#stage{z-index:1}
 canvas#fx{z-index:3;pointer-events:none}
@@ -598,6 +607,85 @@ textarea#rosterText:focus,.fld input:focus{border-color:var(--accent);box-shadow
   .controls{bottom:8px}
   .qr-cap{font-size:12px}
 }
+
+/* ============================================================
+   PORTRAIT / NARROW (phones, vertical screens) — stacked layout
+   header → big game board → controls → LIVE RANKING + QR
+   ============================================================ */
+@media (max-width: 960px), (orientation: portrait){
+  html,body{height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
+  body{-webkit-text-size-adjust:100%}
+  .host-view{
+    flex-direction:column;width:100%;height:auto;min-height:100vh;min-height:100dvh;
+    overflow-x:hidden;overflow-y:visible;
+  }
+  .board{order:1;flex:none;width:100%;overflow:visible;display:flex;flex-direction:column}
+  .board-head{
+    position:relative;left:auto;right:auto;top:auto;order:0;width:100%;
+    align-items:center;gap:8px;padding:10px 12px 8px;pointer-events:auto;
+  }
+  .round-chip{flex:none;padding:5px 10px 5px;border-radius:11px;font-size:9px}
+  .round-chip b{font-size:19px}
+  .title-wrap{
+    position:static;left:auto;top:auto;transform:none;flex:1 1 auto;min-width:0;width:auto;
+    display:flex;flex-direction:column;gap:2px;text-align:left;
+  }
+  .title-wrap h1{font-size:clamp(16px, 4.8vw, 26px);line-height:1.1;text-align:left}
+  .round-sub{margin-top:0;font-size:12px;text-align:left}
+  .head-actions{flex:none;gap:6px}
+  .space-hint{display:none}
+  .pill-btn{padding:8px 11px;font-size:13px}
+  .stage-box{
+    position:relative;inset:auto;order:1;width:100%;height:clamp(420px, 68vh, 640px);
+  }
+  .controls{
+    position:relative;left:auto;bottom:auto;transform:none;order:2;
+    width:calc(100% - 16px);max-width:none;margin:10px auto 4px;padding:8px;
+    flex-wrap:wrap;justify-content:center;gap:6px 6px;border-radius:18px;
+  }
+  .ctl{height:42px;padding:0 12px;font-size:13.5px;gap:5px}
+  .ctl .ico{font-size:15px}
+  .ctl.primary{padding:0 18px}
+  .sidebar{
+    order:2;width:100%;height:auto;flex:none;gap:10px;
+    padding:14px 14px 24px;border-right:none;border-top:1px solid var(--panel-brd);
+    box-shadow:none;
+  }
+  .side-head{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 2px}
+  .live-title{font-size:clamp(19px, 5.4vw, 25px)}
+  .rank-scroll{flex:none;height:auto;max-height:none;overflow:visible}
+  .qr-card{padding:12px 12px 11px;gap:8px}
+  .qr-box{width:min(62vw, 210px)}
+  .qr-cap{font-size:14px}
+  .qr-foot{max-width:300px}
+  .scrim{display:none}
+  .theme-pop{top:56px;right:10px;width:min(236px, calc(100vw - 20px))}
+  .toast{top:12px;white-space:normal;text-align:center;border-radius:16px;line-height:1.4;max-width:calc(100% - 24px)}
+
+  /* celebration overlay fits the narrow stage */
+  .celeb-inner{width:100%;max-width:100%;margin-top:0;padding:0 8px;gap:0}
+  .pang{font-size:clamp(52px, 19vw, 118px);-webkit-text-stroke:5.5px var(--pang-stroke)}
+  .winner-card{
+    min-width:0;width:min(100%, 430px);max-width:calc(100% - 16px);margin-top:0;
+    padding:14px 14px 14px;border-radius:24px;
+    box-shadow:0 0 0 4px var(--chip-bg), 0 20px 54px rgba(0,0,0,.55), inset 0 0 50px var(--chip-bg);
+  }
+  .wc-kicker{font-size:12px;letter-spacing:.05em}
+  .wc-prize{margin-top:3px;font-size:11.5px}
+  .wc-name{font-size:clamp(34px, 11.5vw, 74px)}
+  .wc-org{font-size:clamp(13px, 3.7vw, 19px);margin-top:2px}
+  .wc-actions{margin-top:10px;gap:8px}
+  .wc-btn{padding:10px 14px;font-size:13.5px}
+  .winner-card.multi{padding:12px 12px 12px}
+  .winner-card.multi .wc-row{column-gap:10px;padding:3px 4px}
+  .winner-card.multi .wc-name{font-size:clamp(24px, 7.4vw, 46px)}
+  .winner-card.multi .wc-org{font-size:12.5px}
+}
+@media (max-width: 520px){
+  .fgrid{grid-template-columns:1fr}
+  .modal{padding:18px 16px 16px;border-radius:18px}
+  .m-head h2{font-size:19px}
+}
 @media (prefers-reduced-motion: reduce){
   .jv-ball,.done-ring,.fairy-lights,.pulse-dot,.live-title i{animation:none}
 }
@@ -628,11 +716,7 @@ textarea#rosterText:focus,.fld input:focus{border-color:var(--accent);box-shadow
   </aside>
 
   <main class="board" id="board">
-    <canvas id="stage"></canvas>
-    <div class="fairy-lights" aria-hidden="true"></div>
-    <canvas id="fx"></canvas>
-
-    <header class="board-head">
+    <header class="board-head" id="boardHead">
       <div class="round-chip"><span>ROUND</span><b id="roundNoEl">1</b></div>
       <div class="title-wrap">
         <h1 id="eventTitleEl">2027 NEW YEAR LUCKY DRAW</h1>
@@ -652,6 +736,33 @@ textarea#rosterText:focus,.fld input:focus{border-color:var(--accent);box-shadow
       <button class="theme-opt" type="button" data-theme="light"><span class="sw" style="background:linear-gradient(135deg,#EAF1FB 45%,#2563EB 46%)"></span>🏫 밝은 클래스룸<span class="chk">✓</span></button>
     </div>
 
+    <div class="scrim scrim-top" aria-hidden="true"></div>
+    <div class="scrim scrim-bot" aria-hidden="true"></div>
+
+    <div class="stage-box" id="stageBox">
+      <canvas id="stage"></canvas>
+      <div class="fairy-lights" aria-hidden="true"></div>
+      <canvas id="fx"></canvas>
+
+      <div class="celebration" id="celebration" hidden>
+        <div class="flash" id="flashLayer"></div>
+        <div class="celeb-inner">
+          <div class="pang" id="pangText">팡~!!</div>
+          <div class="winner-card" id="winnerCard">
+            <div class="wc-kicker">🎉 축하합니다 · 당첨자 발표 🎉</div>
+            <div class="wc-prize" id="wcPrize"></div>
+            <div class="wc-list" id="wcList"></div>
+            <div class="wc-actions">
+              <button class="wc-btn primary" id="wcNext" type="button">다음 라운드 →</button>
+              <button class="wc-btn" id="wcReplay" type="button">같은 명단으로 다시</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+
     <div class="controls" id="controls">
       <button class="ctl" id="btnRoster" type="button"><span class="ico">👥</span><span>명단</span></button>
       <button class="ctl primary" id="btnStart" type="button"><span class="ico" id="startIco">▶</span><span id="startLabel">시작</span></button>
@@ -661,24 +772,6 @@ textarea#rosterText:focus,.fld input:focus{border-color:var(--accent);box-shadow
       <button class="ctl" id="btnSound" type="button"><span class="ico" id="soundIco">🔊</span><span id="soundLabel">효과음 켬</span></button>
       <button class="ctl" id="btnFull" type="button"><span class="ico">⛶</span><span>전체화면</span></button>
     </div>
-
-    <div class="celebration" id="celebration" hidden>
-      <div class="flash" id="flashLayer"></div>
-      <div class="celeb-inner">
-        <div class="pang" id="pangText">팡~!!</div>
-        <div class="winner-card" id="winnerCard">
-          <div class="wc-kicker">🎉 축하합니다 · 당첨자 발표 🎉</div>
-          <div class="wc-prize" id="wcPrize"></div>
-          <div class="wc-list" id="wcList"></div>
-          <div class="wc-actions">
-            <button class="wc-btn primary" id="wcNext" type="button">다음 라운드 →</button>
-            <button class="wc-btn" id="wcReplay" type="button">같은 명단으로 다시</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="toast" id="toast"></div>
   </main>
 </div>
 
@@ -962,19 +1055,20 @@ function saveSettings() {
 /* runtime state */
 const W = 1000;
 const SUB = 1 / 180;
-const SPEED_MUL = { slow: 0.74, normal: 1, fast: 1.38 };
+const SPEED_MUL = { slow: 0.53, normal: 1, fast: 2.25 };
 let roster = [];         // [{id,name,org,colorIdx,cid,live}]  — full participant list
 let racers = [];         // current race participants
 let marbles = [];        // physics bodies
 let marbleById = new Map();
 let geom = null;
-let view = { cw: 0, ch: 0, dpr: 1, s: 1, oy: 0, PH: 0 };
+let view = { cw: 0, ch: 0, dpr: 1, s: 1, VH: 0, camY: 0 };   // VH = visible world height; camY = camera scroll
 let state = 'idle';      // idle | counting | racing | paused | celebrate
 let finishOrder = [];
 let currentWinners = [];
 let roundTarget = 1;
 let countStart = 0, countStepSpoken = -1, goUntil = 0;
 let acc = 0, lastFrame = 0, rankTimer = 0;
+let tensionLast = -1;   // last tension progress value played (-1 = not in final stretch)
 let stars = [];
 let celebrateAt = 0;
 let hostInited = false;
@@ -984,17 +1078,22 @@ let joinMode = false;
    4. SOUND (Web Audio, no external files)
    --------------------------------------------------------------------- */
 const Sfx = (() => {
-  let ctx = null, comp = null, lastPin = 0, lastRail = 0;
+  let ctx = null, comp = null, master = null, lastPin = 0, lastRail = 0, lastBoost = 0, lastTension = 0;
+  let pinStep = 0, tensionStep = 0;
+  // A major pentatonic (bright, playful, never clashes) — C6 D6 E6 G6 A6 C7 D7 E7 G7 A7
+  const PENTA = [1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0, 2349.32, 2637.02, 3135.96, 3520.0];
   function ac() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try {
         ctx = new AC();
+        // master bus: compressor (anti-clip, keeps dense trills clean) -> master gain (loud & clear) -> out
         comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
-        const g = ctx.createGain(); g.gain.value = 0.5;
-        comp.connect(g); g.connect(ctx.destination);
+        comp.threshold.value = -5; comp.knee.value = 12; comp.ratio.value = 8;
+        comp.attack.value = 0.002; comp.release.value = 0.16;
+        master = ctx.createGain(); master.gain.value = 1.0;
+        comp.connect(master); master.connect(ctx.destination);
       } catch (e) { ctx = null; return null; }
     }
     if (ctx.state === 'suspended') { try { ctx.resume().catch(() => {}); } catch (e) {} }
@@ -1004,111 +1103,160 @@ const Sfx = (() => {
     if (S.muted) return; const c = ac(); if (!c) return;
     try {
       const t0 = c.currentTime + (o.when || 0);
-      const dur = o.dur || 0.15, vol = o.vol || 0.15;
+      const dur = o.dur || 0.15, vol = Math.max(0.0002, o.vol || 0.2);
       const osc = c.createOscillator(), g = c.createGain();
       osc.type = o.type || 'sine';
-      osc.frequency.setValueAtTime(o.freq, t0);
-      if (o.freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(30, o.freqEnd), t0 + dur);
+      osc.frequency.setValueAtTime(Math.max(20, o.freq), t0);
+      if (o.freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.freqEnd), t0 + dur);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + (o.attack || 0.006));
+      g.gain.exponentialRampToValueAtTime(vol, t0 + (o.attack || 0.006));
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g); g.connect(comp);
-      osc.start(t0); osc.stop(t0 + dur + 0.08);
+      osc.start(t0); osc.stop(t0 + dur + 0.06);
     } catch (e) {}
   }
   function noise(o) {
     if (S.muted) return; const c = ac(); if (!c) return;
     try {
       const t0 = c.currentTime + (o.when || 0), dur = o.dur || 0.25;
-      const len = Math.floor(c.sampleRate * dur);
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
       const buf = c.createBuffer(1, len, c.sampleRate);
       const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const pw = o.pow || 1;
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, pw);
       const src = c.createBufferSource(); src.buffer = buf;
-      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = o.freq || 2200; bp.Q.value = o.q || 0.8;
-      const g = c.createGain(); g.gain.setValueAtTime(o.vol || 0.2, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      const bp = c.createBiquadFilter(); bp.type = o.type || 'bandpass';
+      bp.frequency.setValueAtTime(o.freq || 2200, t0);
+      if (o.freqEnd) bp.frequency.exponentialRampToValueAtTime(Math.max(40, o.freqEnd), t0 + dur);
+      bp.Q.value = o.q || 0.8;
+      const g = c.createGain(); g.gain.setValueAtTime(o.vol || 0.25, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       src.connect(bp); bp.connect(g); g.connect(comp);
       src.start(t0);
     } catch (e) {}
   }
   return {
-    unlock() { ac(); },
+    unlock() { const c = ac(); if (c && c.state === 'suspended') { try { c.resume().catch(() => {}); } catch (e) {} } },
+    info() { return { created: !!ctx, state: ctx ? ctx.state : 'none', master: master ? master.gain.value : 0, hasComp: !!comp, muted: !!S.muted }; },
+    /* countdown 3 → 2 → 1 → GO! : deep punchy beeps + rising GO! chord */
     beep(step) {
       if (step >= 3) {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone({ freq: f, dur: 0.6, type: 'triangle', vol: 0.15, when: i * 0.012 }));
-        tone({ freq: 2093, dur: 0.4, type: 'sine', vol: 0.05, when: 0.03 });
-        noise({ dur: 0.3, vol: 0.07, freq: 3000, q: 0.6 });
+        [[523.25, 0], [659.25, .012], [783.99, .024], [1046.5, .036], [1318.51, .06]].forEach(([f, w]) =>
+          tone({ freq: f, dur: 0.58, type: 'triangle', vol: 0.34, when: w }));
+        tone({ freq: 261.63, dur: 0.5, type: 'sine', vol: 0.26 });
+        tone({ freq: 2093, dur: 0.36, type: 'sine', vol: 0.13, when: 0.05 });
+        noise({ dur: 0.36, vol: 0.16, freq: 2400, q: 0.6, freqEnd: 5600, pow: 0.7 });
       } else {
-        tone({ freq: step === 2 ? 880 : 660, dur: 0.17, type: 'triangle', vol: 0.19 });
-        tone({ freq: step === 2 ? 1760 : 1320, dur: 0.1, type: 'sine', vol: 0.05, when: 0.01 });
+        const f = [392, 493.88, 587.33][step] || 587.33;
+        tone({ freq: f, dur: 0.22, type: 'triangle', vol: 0.42 });
+        tone({ freq: f / 2, dur: 0.24, type: 'sine', vol: 0.34 });
+        tone({ freq: f * 2, dur: 0.09, type: 'sine', vol: 0.12, when: 0.004 });
+        noise({ dur: 0.04, vol: 0.1, freq: 3000, q: 0.7 });
       }
     },
+    /* pinball hit — bright "띠리리리~" bell trill climbing a pentatonic scale */
     pin(impact) {
       const c = ac(); if (!c || S.muted) return;
-      const now = c.currentTime; if (now - lastPin < 0.03) return; lastPin = now;
-      const v = clamp(impact / 1100, 0.03, 0.1), f = 1500 + Math.random() * 1700;
-      tone({ freq: f, dur: 0.09, type: 'sine', vol: v, freqEnd: f * 0.92 });
-      tone({ freq: f * 2.4, dur: 0.05, type: 'triangle', vol: v * 0.32 });
+      const now = c.currentTime; if (now - lastPin < 0.05) return; lastPin = now;
+      const k = clamp(impact / 650, 0.3, 1);
+      pinStep = (pinStep + 1 + Math.floor(Math.random() * 2)) % (PENTA.length - 2);
+      const f0 = PENTA[pinStep], f1 = PENTA[pinStep + 1], f2 = PENTA[pinStep + 2];
+      tone({ freq: f0, dur: 0.16, type: 'triangle', vol: 0.32 * k + 0.1 });
+      tone({ freq: f0 * 2, dur: 0.10, type: 'sine', vol: 0.14 * k + 0.05, when: 0.004 });
+      tone({ freq: f1, dur: 0.14, type: 'triangle', vol: 0.27 * k + 0.08, when: 0.05 });
+      tone({ freq: f1 * 2, dur: 0.08, type: 'sine', vol: 0.10 * k + 0.03, when: 0.052 });
+      tone({ freq: f2, dur: 0.13, type: 'triangle', vol: 0.23 * k + 0.06, when: 0.098 });
+      noise({ dur: 0.03, vol: 0.05 * k + 0.02, freq: 5200, q: 1.2, when: 0.002 });
     },
+    /* rail bounce — "톡" thump + short elastic tick */
     rail(impact) {
       const c = ac(); if (!c || S.muted) return;
-      const now = c.currentTime; if (now - lastRail < 0.06) return; lastRail = now;
-      const v = clamp(impact / 1500, 0.02, 0.09);
-      tone({ freq: 170, dur: 0.07, type: 'sine', vol: v, freqEnd: 80 });
+      const now = c.currentTime; if (now - lastRail < 0.065) return; lastRail = now;
+      const k = clamp(impact / 800, 0.25, 1);
+      tone({ freq: 190, freqEnd: 72, dur: 0.09, type: 'sine', vol: 0.3 * k + 0.08 });
+      tone({ freq: 540, freqEnd: 250, dur: 0.07, type: 'triangle', vol: 0.14 * k + 0.04 });
+      noise({ dur: 0.045, vol: 0.09 * k + 0.02, freq: 1900, q: 0.9 });
+    },
+    /* little whoosh when a marble gets a speed kick / leaves a rail fast */
+    boost() {
+      const c = ac(); if (!c || S.muted) return;
+      const now = c.currentTime; if (now - lastBoost < 0.13) return; lastBoost = now;
+      const f0 = 480 + Math.random() * 300;
+      tone({ freq: f0, freqEnd: f0 * 2.5, dur: 0.11, type: 'sine', vol: 0.11 });
+      tone({ freq: f0 * 1.5, freqEnd: f0 * 3.2, dur: 0.09, type: 'triangle', vol: 0.055, when: 0.012 });
+    },
+    /* final 20 % of the race — heartbeat roll, pitch climbing with progress 0..1 */
+    tension(progress) {
+      const c = ac(); if (!c || S.muted) return;
+      const now = c.currentTime; if (now - lastTension < 0.1) return; lastTension = now;
+      tensionStep = (tensionStep + 1) % 4;
+      const p = clamp(progress, 0, 1);
+      const base = 190 + 230 * p;
+      const f = tensionStep % 2 === 0 ? base : base * 1.26;
+      tone({ freq: f, freqEnd: f * 0.78, dur: 0.085, type: 'triangle', vol: 0.16 + 0.12 * p });
+      tone({ freq: f * 0.5, dur: 0.075, type: 'sine', vol: 0.15 + 0.1 * p });
+      noise({ dur: 0.032, vol: 0.055 + 0.03 * p, freq: 480, q: 1.1, type: 'lowpass' });
     },
     finish(rank) {
-      [880, 1318.5].forEach((f, i) => tone({ freq: f, dur: 0.24, type: 'triangle', vol: 0.15, when: i * 0.075 }));
-      if (rank === 1) tone({ freq: 1760, dur: 0.3, type: 'sine', vol: 0.08, when: 0.15 });
+      [880, 1174.66, 1318.51, 1567.98].forEach((f, i) => tone({ freq: f, dur: 0.26, type: 'triangle', vol: 0.3, when: i * 0.05 }));
+      if (rank === 1) { tone({ freq: 2093, dur: 0.4, type: 'sine', vol: 0.16, when: 0.2 }); tone({ freq: 131, dur: 0.32, type: 'sine', vol: 0.2 }); }
     },
+    /* 당첨 "팡~!!": boom + pop burst + big C-major fanfare arpeggio + chord + sparkles */
     fanfare() {
-      const seq = [
-        [0, [523.25, 659.25, 783.99]], [0.14, [1046.5]], [0.28, [1318.5]], [0.42, [1568]],
-        [0.58, [1046.5, 1318.5, 1568, 2093]], [0.58, [130.81]]
-      ];
-      seq.forEach(([w, fs]) => fs.forEach((f) => tone({ freq: f, dur: w >= 0.58 ? 1.0 : 0.3, type: f < 200 ? 'sawtooth' : 'triangle', vol: f < 200 ? 0.1 : 0.14, when: w })));
-      noise({ dur: 0.35, vol: 0.18, freq: 2400, q: 0.5 });
-      for (let i = 0; i < 10; i++) tone({ freq: 2200 + Math.random() * 2400, dur: 0.12, type: 'sine', vol: 0.03, when: 0.6 + Math.random() * 1.2 });
+      const c = ac(); if (!c || S.muted) return;
+      tone({ freq: 180, freqEnd: 42, dur: 0.5, type: 'sine', vol: 0.55 });
+      tone({ freq: 90, freqEnd: 36, dur: 0.6, type: 'triangle', vol: 0.4 });
+      noise({ dur: 0.34, vol: 0.34, freq: 1500, q: 0.5, freqEnd: 300, pow: 1.4 });
+      noise({ dur: 0.06, vol: 0.3, freq: 4200, q: 0.8, when: 0.02 });
+      tone({ freq: 900, freqEnd: 2400, dur: 0.09, type: 'sine', vol: 0.22, when: 0.01 });
+      const arp = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
+      const w0 = 0.12, gap = 0.085;
+      arp.forEach((f, i) => {
+        const w = w0 + i * gap;
+        tone({ freq: f, dur: 0.34, type: 'triangle', vol: 0.34, when: w });
+        tone({ freq: f * 2, dur: 0.22, type: 'sine', vol: 0.14, when: w + 0.004 });
+        tone({ freq: f * 0.5, dur: 0.3, type: 'sine', vol: 0.12, when: w });
+      });
+      const t = w0 + arp.length * gap + 0.02;
+      [1046.5, 1318.51, 1567.98, 2093.0].forEach((f) => {
+        tone({ freq: f, dur: 1.25, type: 'triangle', vol: 0.3, when: t });
+        tone({ freq: f * 1.004, dur: 1.25, type: 'sawtooth', vol: 0.06, when: t });
+      });
+      tone({ freq: 130.81, dur: 1.2, type: 'sawtooth', vol: 0.19, when: t });
+      tone({ freq: 261.63, dur: 1.2, type: 'triangle', vol: 0.22, when: t });
+      noise({ dur: 1.1, vol: 0.1, freq: 1100, q: 0.4, when: t, freqEnd: 2800, pow: 0.6 });
+      for (let i = 0; i < 14; i++) tone({ freq: 1800 + Math.random() * 2600, dur: 0.16, type: 'sine', vol: 0.1, when: t + 0.15 + Math.random() * 1.3 });
     },
-    ui() { tone({ freq: 700, dur: 0.05, type: 'triangle', vol: 0.05 }); },
-    ping() { [1174.66, 1567.98].forEach((f, i) => tone({ freq: f, dur: 0.2, type: 'sine', vol: 0.09, when: i * 0.08 })); }
+    ui() { tone({ freq: 760, dur: 0.05, type: 'triangle', vol: 0.14 }); },
+    ping() { [1174.66, 1567.98, 2349.3].forEach((f, i) => tone({ freq: f, dur: 0.22, type: 'sine', vol: 0.26, when: i * 0.07 })); }
   };
 })();
 
 /* ---------------------------------------------------------------------
    5. HOST: DOM REFS & VIEW SETUP
    --------------------------------------------------------------------- */
-let stage, fxCanvas, sctx, fctx, boardEl;
+let stage, fxCanvas, sctx, fctx, boardEl, stageBox;
 
 function setupHostDom() {
-  stage = $('stage'); fxCanvas = $('fx'); boardEl = $('board');
+  stage = $('stage'); fxCanvas = $('fx'); boardEl = $('board'); stageBox = $('stageBox');
   sctx = stage.getContext('2d');
   fctx = fxCanvas.getContext('2d');
 }
 
 function computeView() {
-  const cw = boardEl.clientWidth || 1, ch = boardEl.clientHeight || 1;
+  const cw = stageBox.clientWidth || 1, ch = stageBox.clientHeight || 1;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const prev = view;
+  const oldCam = view.camY || 0;
   stage.width = Math.max(1, Math.round(cw * dpr)); stage.height = Math.max(1, Math.round(ch * dpr));
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
   fxCanvas.width = stage.width; fxCanvas.height = stage.height;
   fxCanvas.style.width = cw + 'px'; fxCanvas.style.height = ch + 'px';
   const s = cw / W;
-  const headerPx = clamp(ch * 0.095, 58, 78);
-  const footerPx = clamp(ch * 0.085, 54, 72);
-  const oy = headerPx / s;
-  const PH = (ch - headerPx - footerPx) / s;
-  view = { cw, ch, dpr, s, oy, PH };
-  // rescale existing marbles to the new playfield
-  const oldOy = prev.oy, oldPH = prev.PH;
+  const VH = ch / s;                 // world units visible vertically
+  view = { cw, ch, dpr, s, VH, camY: 0 };
   geom = buildGeometry();
-  if (marbles.length && oldPH > 0) {
-    const ky = PH / oldPH, ko = oy - oldOy * ky;
-    for (const m of marbles) {
-      m.r = geom.r; m.y = m.y * ky + ko; m.x = clamp(m.x, m.r, W - m.r);
-      m.trail = [];
-    }
-  }
+  const maxCam = Math.max(0, geom.worldH - VH);
+  view.camY = (state === 'idle' || state === 'counting' || state === 'celebrate') ? 0 : clamp(oldCam, 0, maxCam);
+  for (const m of marbles) { m.r = geom.r; m.x = clamp(m.x, m.r, W - m.r); m.trail = []; }
   if (state === 'idle' || state === 'counting') snapToShelf();
   sizeRanking(); applyRanking(true);
   fitTitle();
@@ -1120,7 +1268,7 @@ function snapToShelf() {
   const n = marbles.length;
   for (let i = 0; i < n; i++) {
     const m = marbles[i];
-    m.x = startX(i); m.y = shelfY(); m.vx = 0; m.vy = 0; m.trail = []; m.onRail = false;
+    m.x = startX(i); m.y = shelfY(); m.vx = 0; m.vy = 0; m.trail = []; m.onRail = false; m.stuckT = 0;
   }
 }
 
@@ -1134,25 +1282,60 @@ function initStars() {
 /* ---------------------------------------------------------------------
    6. GEOMETRY + RACERS
    --------------------------------------------------------------------- */
+/* Tall virtual world (fixed world units, W = 1000 wide). The camera scrolls down
+   through it: start shelf → 6 zigzag rails → 8-row plinko field → funnel + 2 pin rows → FINISH. */
+const WORLD = {
+  startY: 160,
+  railTop: 300, railStep: 150, railDrop: 112, railCount: 6,
+  pinTop: 1270, pinRows: 8, pinDy: 56, pinDx: 46.5,
+  funnelTopY: 1780, funnelBottomY: 2020, funnelHalfGap: 70, funnelPinRows: [1840, 1945],
+  finishY: 2260, floorY: 2390, worldH: 2880
+};
+
 function buildGeometry() {
-  const { oy, PH } = view;
   const n = Math.max(racers.length, 1);
+  // 11.5 is the physical clearance limit: rails are 26 units apart at the drop gaps, so a larger
+  // marble would wedge between a rail end and the next rail. Keep it fixed for every viewport.
   const r = Math.min(11.5, Math.max(6.4, (W * 0.90 / n) * 0.40));
-  const g = { oy, PH, r, rt: 5, pinR: 4.2, startY: oy + PH * 0.085, rails: [], pins: [], finishY: oy + PH * 0.92, floorY: oy + PH * 0.995, pinTop: oy + PH * 0.700, pinDy: PH * 0.042 };
-  // Rails whose high end meets a side wall run flush into the wall (x=-4 / 1004) so no
-  // marble can wedge in a corner gap; exit ends stop short of the wall (x=946 / 46) so a
-  // marble always has room to roll off and drop to the next rail.
-  g.rails = [
-    { x1: -4, y1: oy + PH * 0.170, x2: 946, y2: oy + PH * 0.292 },
-    { x1: 1004, y1: oy + PH * 0.352, x2: 46, y2: oy + PH * 0.474 },
-    { x1: -4, y1: oy + PH * 0.534, x2: 672, y2: oy + PH * 0.656 }
-  ];
-  const rows = 5, dx = 46.5;
-  for (let row = 0; row < rows; row++) {
-    const y = g.pinTop + row * g.pinDy;
-    const start = row % 2 === 0 ? 23.25 : 46.5;
-    for (let x = start; x <= 978; x += dx) g.pins.push({ x, y, hit: 0 });
+  const g = {
+    r, rt: 5, pinR: 4.2,
+    startY: WORLD.startY, finishY: WORLD.finishY, floorY: WORLD.floorY, worldH: WORLD.worldH,
+    pinTop: WORLD.pinTop, pinDy: WORLD.pinDy, pinRows: WORLD.pinRows,
+    funnelTopY: WORLD.funnelTopY, funnelBottomY: WORLD.funnelBottomY,
+    rails: [], pins: []
+  };
+  // Zigzag rails. A rail whose high end meets a side wall runs flush into the wall (x=-4 / 1004)
+  // so no marble can wedge in a corner gap; exit ends stop short (x=946 / 46) so a marble always
+  // has room to roll off and drop to the next rail.
+  for (let i = 0; i < WORLD.railCount; i++) {
+    const y1 = WORLD.railTop + i * WORLD.railStep, y2 = y1 + WORLD.railDrop;
+    g.rails.push(i % 2 === 0 ? { x1: -4, y1, x2: 946, y2 } : { x1: 1004, y1, x2: 46, y2 });
   }
+  // Plinko field (full-width rows). Pins closer than ~40 to a side wall are skipped so a marble
+  // can never wedge in the narrow gap between a wall and an offset pin.
+  const dx = WORLD.pinDx;
+  for (let row = 0; row < WORLD.pinRows; row++) {
+    const y = WORLD.pinTop + row * WORLD.pinDy;
+    const start = row % 2 === 0 ? dx / 2 : dx;
+    for (let x = start; x <= 978; x += dx) {
+      if (x < 40 || x > W - 40) continue;
+      g.pins.push({ x, y, hit: 0 });
+    }
+  }
+  // Ending funnel: wall-attached tops converge to a narrow centre neck (x 445..555)
+  const neck = 500 - WORLD.funnelHalfGap;
+  const fy0 = WORLD.funnelTopY, fy1 = WORLD.funnelBottomY, frun = fy1 - fy0;
+  g.rails.push({ x1: -4, y1: fy0, x2: neck, y2: fy1 });
+  g.rails.push({ x1: 1004, y1: fy0, x2: W - neck, y2: fy1 });
+  // last 2 pin rows squeezed inside the funnel (kept clear of the funnel rails so nothing wedges)
+  WORLD.funnelPinRows.forEach((y, k) => {
+    const t = (y - fy0) / frun;
+    const xl = -4 + (neck + 4) * t, xr = 1004 - (1004 - (W - neck)) * t;
+    const start = k % 2 === 0 ? dx / 2 : dx;
+    for (let x = start; x <= 978; x += dx) {
+      if (x >= xl + 100 && x <= xr - 100) g.pins.push({ x, y, hit: 0 });
+    }
+  });
   return g;
 }
 
@@ -1179,7 +1362,7 @@ function layoutMarbles() {
       id: rc.id, name: rc.name, org: rc.org, colorIdx: rc.colorIdx, c1: col.c1, c2: col.c2,
       r: geom.r, x: startX(i), y: shelfY(), vx: 0, vy: 0,
       finished: false, finishRank: 0, trail: [], boostT: 0.25 + Math.random() * 0.6, onRail: false,
-      fr: 0.0011 + Math.random() * 0.0009
+      fr: 0.0011 + Math.random() * 0.0009, stuckT: 0
     };
   });
   marbleById = new Map(marbles.map((m) => [m.id, m]));
@@ -1191,6 +1374,8 @@ function resetRace() {
   currentWinners = [];
   finishOrder = [];
   goUntil = 0; acc = 0; rankTimer = 0;
+  view.camY = 0;
+  tensionLast = -1;
   hideCelebration();
   racers = activeRoster().map((p) => ({ id: p.id, name: p.name, org: p.org || '', colorIdx: p.colorIdx }));
   roundTarget = Math.max(1, Math.min(S.winTarget, Math.max(1, racers.length)));
@@ -1207,7 +1392,7 @@ function fitTitle() {
   const h1 = $('eventTitleEl'); if (!h1) return;
   h1.style.fontSize = '';
   let fs = parseFloat(getComputedStyle(h1).fontSize) || 30, guard = 0;
-  while (h1.scrollWidth > h1.clientWidth + 1 && fs > 13 && guard++ < 40) { fs -= 1; h1.style.fontSize = fs + 'px'; }
+  while (h1.scrollWidth > h1.clientWidth + 1 && fs > 10 && guard++ < 40) { fs -= 1; h1.style.fontSize = fs + 'px'; }
 }
 
 function refreshHeader() {
@@ -1317,7 +1502,7 @@ function startCountdown() {
 }
 
 function releaseMarbles() {
-  for (const m of marbles) { m.vx = (Math.random() - 0.5) * 80; m.vy = 0; m.boostT = 0.25 + Math.random() * 0.5; m.trail = []; }
+  for (const m of marbles) { m.vx = (Math.random() - 0.5) * 80; m.vy = 0; m.boostT = 0.25 + Math.random() * 0.5; m.trail = []; m.stuckT = 0; }
   acc = 0; rankTimer = 0;
 }
 
@@ -1369,6 +1554,7 @@ function buildWinnerCard() {
 function triggerCelebration() {
   state = 'celebrate';
   celebrateAt = performance.now();
+  window.__luckyWinAt = celebrateAt;
   buildWinnerCard();
   const cel = $('celebration');
   cel.hidden = false;
@@ -1484,8 +1670,22 @@ function physicsStep(dt) {
     m.boostT -= dt;
     if (m.boostT <= 0) {
       m.boostT = 0.3 + Math.random() * 0.65;
-      if (!m.onRail && !m.finished) m.vx += (Math.random() - 0.5) * 130;
+      if (!m.onRail && !m.finished) { m.vx += (Math.random() - 0.5) * 130; if (Math.random() < 0.22) Sfx.boost(); }
     }
+    // stuck-nudge safety: a marble that sits almost still for a moment is knocked toward the
+    // centre and downward (never into the wall it is leaning on)
+    if (!m.finished && Math.abs(m.vx) + Math.abs(m.vy) < 42) {
+      m.stuckT += dt;
+      if (m.stuckT > 0.8) {
+        m.stuckT = 0; m.stuckN = (m.stuckN || 0) + 1;
+        const dir = m.x < 220 ? 1 : (m.x > W - 220 ? -1 : (Math.random() < 0.5 ? -1 : 1));
+        const pw = 110 + Math.min(3, m.stuckN) * 40;
+        m.vx = dir * (pw + Math.random() * 60);
+        m.vy = 110 + Math.random() * 80;   // push down + small hop off the pin
+        m.y -= 2;
+        Sfx.boost();
+      }
+    } else { m.stuckT = 0; m.stuckN = 0; }
     m.x += m.vx * dt; m.y += m.vy * dt;
     m.onRail = false;
   }
@@ -1502,14 +1702,14 @@ function physicsStep(dt) {
       if (m.y < m.r) { m.y = m.r; if (m.vy < 0) m.vy = -m.vy * 0.3; }
       for (let r = 0; r < g.rails.length; r++) {
         const hit = collideSeg(m, g.rails[r], g.rt, 0.045);
-        if (hit > 0) { m.onRail = true; if (hit > 70) Sfx.rail(hit); }
+        if (hit > 0) { m.onRail = true; if (hit > 55) Sfx.rail(hit); }
       }
       for (let p = 0; p < g.pins.length; p++) {
         const pin = g.pins[p];
         const dx = m.x - pin.x; if (dx > 60 || dx < -60) continue;
         const dy = m.y - pin.y; if (dy > 60 || dy < -60) continue;
         const hit = collidePin(m, pin, g.pinR);
-        if (hit > 18) { pin.hit = Math.min(1, 0.45 + hit / 700); if (hit > 120) Sfx.pin(hit); }
+        if (hit > 18) { pin.hit = Math.min(1, 0.45 + hit / 700); if (hit > 55) Sfx.pin(hit); }
       }
     }
     for (let i = 0; i < n; i++) {
@@ -1543,8 +1743,11 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
 
-function drawStars(ctx, now, th, worldH) {
+function drawStars(ctx, now, th) {
+  const worldH = geom ? geom.worldH : 2900;
   ctx.save();
+  // gentle parallax: the star field drifts slower than the track
+  ctx.translate(0, view.camY * 0.62);
   for (let i = 0; i < stars.length; i++) {
     const st = stars[i];
     const x = st.fx * W, y = st.fy * worldH;
@@ -1621,21 +1824,25 @@ function drawRails(ctx, th, g) {
 
 function drawPins(ctx, th, g) {
   ctx.save();
+  // physics radius stays the same; on small (phone) scales draw pins slightly larger so they read clearly
+  const pr = g.pinR * (view.s < 0.62 ? 1.5 : 1);
+  const y0 = view.camY - 40, y1 = view.camY + view.VH + 40;
   for (const p of g.pins) {
+    if (p.y < y0 || p.y > y1) continue;
     if (p.hit > 0.02) {
       const k = p.hit;
       ctx.globalAlpha = 0.5 * k; ctx.fillStyle = th.pinGlow;
-      ctx.beginPath(); ctx.arc(p.x, p.y, g.pinR * (2.0 + k * 2.6), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr * (2.0 + k * 2.6), 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = th.pinHit;
-      ctx.beginPath(); ctx.arc(p.x, p.y, g.pinR * (1 + k * 0.5), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr * (1 + k * 0.5), 0, Math.PI * 2); ctx.fill();
       p.hit *= 0.86;
     } else {
       ctx.globalAlpha = 0.2; ctx.fillStyle = th.pinGlow;
-      ctx.beginPath(); ctx.arc(p.x, p.y, g.pinR * 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr * 1.8, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = th.pin;
-      ctx.beginPath(); ctx.arc(p.x, p.y, g.pinR, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.72)';
-      ctx.beginPath(); ctx.arc(p.x - g.pinR * 0.3, p.y - g.pinR * 0.3, g.pinR * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x - pr * 0.3, p.y - pr * 0.3, pr * 0.36, 0, Math.PI * 2); ctx.fill();
     }
   }
   ctx.restore();
@@ -1680,16 +1887,18 @@ function drawMarbles(ctx, th) {
 }
 
 function drawLabels(ctx, th, g) {
-  const fs = clamp(g.r * 0.98, 8.4, 11.8);
+  const small = view.s < 0.62;
+  const fs = small ? clamp(g.r * 1.55, 12, 18) : clamp(g.r * 0.98, 8.4, 11.8);
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = '800 ' + fs + 'px "Gmarket Sans TTF","Malgun Gothic","Noto Sans CJK KR",sans-serif';
-  const maxChars = racers.length > 34 ? 5 : 8;
-  for (const m of marbles) {
+  const maxChars = small ? 4 : (racers.length > 34 ? 5 : 8);
+  for (let i = 0; i < marbles.length; i++) {
+    const m = marbles[i];
     const text = truncate(m.name, maxChars);
     const tw = ctx.measureText(text).width;
-    const padX = 4.4, h = fs + 5.4;
-    const bx = m.x - tw / 2 - padX, by = m.y + m.r + 1.8;
+    const padX = small ? 4.0 : 4.4, h = fs + (small ? 4.6 : 5.4);
+    const bx = m.x - tw / 2 - padX, by = m.y + m.r + 1.8 + (small && (i % 2) ? (h + 1.5) : 0);
     roundRect(ctx, bx, by, tw + padX * 2, h, h / 2);
     ctx.fillStyle = th.labelBg; ctx.fill();
     ctx.lineWidth = 0.9; ctx.strokeStyle = th.labelBrd; ctx.stroke();
@@ -1700,12 +1909,12 @@ function drawLabels(ctx, th, g) {
 }
 
 function drawBigWord(ctx, th, txt, frac, isGo) {
-  const cx = W / 2, cy = view.oy + view.PH * 0.40;
+  const cx = W / 2, cy = view.camY + view.VH * 0.40;
   const e = 1 - Math.pow(1 - Math.min(1, frac * 2.0), 3);
   const scale = isGo ? 1.35 - 0.35 * e : 1.55 - 0.55 * e;
   let alpha = Math.min(1, frac * 10);
   if (!isGo && frac > 0.86) alpha = Math.max(0, (1 - frac) / 0.14);
-  const size = Math.min(view.PH * 0.42, W * 0.24) * (isGo ? 0.8 : 1);
+  const size = Math.min(view.VH * 0.42, W * 0.24, 260) * (isGo ? 0.8 : 1);
   ctx.save();
   ctx.translate(cx, cy); ctx.scale(scale, scale);
   const disc = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 0.9);
@@ -1727,7 +1936,7 @@ function drawBigWord(ctx, th, txt, frac, isGo) {
 
 function renderStage(now) {
   if (!sctx) return;
-  const { cw, ch, dpr, s, PH } = view;
+  const { cw, ch, dpr, s, VH } = view;
   const ctx = sctx;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
@@ -1742,9 +1951,12 @@ function renderStage(now) {
   rg.addColorStop(0, th.glow2); rg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = rg; ctx.fillRect(0, 0, cw, ch);
 
+  const camY = view.camY;
   ctx.save();
   ctx.scale(s, s);
-  drawStars(ctx, now, th, ch / s);
+  drawStars(ctx, now, th);
+  ctx.save();
+  ctx.translate(0, -camY);
   const g = geom;
   if (g && marbles.length) {
     drawStartLine(ctx, th, g);
@@ -1754,7 +1966,8 @@ function renderStage(now) {
     drawMarbles(ctx, th);
     drawLabels(ctx, th, g);
   }
-  // countdown / GO
+  ctx.restore();
+  // countdown / GO (pinned to the current view)
   if (state === 'counting') {
     const el = Math.max(0, now - countStart);
     const step = Math.min(3, Math.floor(el / 700));
@@ -1773,9 +1986,10 @@ function renderStage(now) {
     ctx.font = '900 ' + Math.round(ch * 0.06) + 'px "Gmarket Sans TTF","Arial Black","Malgun Gothic",sans-serif';
     ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.95;
     ctx.fillText('일시정지', cw / 2, ch * 0.44);
+    const touchLike = view.s < 0.62 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     ctx.font = '700 ' + Math.round(ch * 0.026) + 'px "Gmarket Sans TTF","Malgun Gothic",sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.fillText('SPACE 키를 누르면 계속됩니다', cw / 2, ch * 0.44 + ch * 0.07);
+    ctx.fillText(touchLike ? '계속 버튼을 누르면 계속됩니다' : 'SPACE 키를 누르면 계속됩니다', cw / 2, ch * 0.44 + ch * 0.07);
     ctx.restore();
   }
   if (state === 'idle' && !racers.length) {
@@ -1894,6 +2108,37 @@ function renderFX(now, dt) {
 /* ---------------------------------------------------------------------
    12. MAIN LOOP
    --------------------------------------------------------------------- */
+/* leader of the race (furthest DOWN the course = largest y among unfinished marbles);
+   blend of 1st & 2nd so the camera glides instead of jittering */
+function leaderY() {
+  let a = -Infinity, b = -Infinity;
+  for (const m of marbles) {
+    if (m.finished) continue;
+    const y = m.y;
+    if (y > a) { b = a; a = y; } else if (y > b) { b = y; }
+  }
+  if (a === -Infinity) return null;
+  return b === -Infinity ? a : a * 0.72 + b * 0.28;
+}
+
+/* smooth vertical follow camera over the tall world */
+function updateCamera(dt) {
+  if (!geom) return;
+  const maxCam = Math.max(0, geom.worldH - view.VH);
+  const finishCam = clamp(geom.finishY - view.VH * 0.50, 0, maxCam);
+  let target = 0;
+  if (state === 'celebrate') target = finishCam;
+  else if (state === 'racing' || state === 'paused') {
+    const ly = leaderY();
+    target = ly == null ? finishCam : clamp(ly - view.VH * 0.36, 0, maxCam);
+  }
+  const rate = state === 'celebrate' ? 5.5 : 3.1;
+  const k = dt > 0 ? 1 - Math.exp(-dt * rate) : 0;
+  view.camY += (target - view.camY) * k;
+  if (Math.abs(target - view.camY) < 0.4) view.camY = target;
+  view.camY = clamp(view.camY, 0, maxCam);
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   if (joinMode || !hostInited) { lastFrame = now; return; }
@@ -1923,8 +2168,16 @@ function frame(now) {
       }
       rankTimer += dt;
       if (rankTimer > 0.22) { rankTimer = 0; applyRanking(false); }
+      // final 20 % of the course: heartbeat roll that rises as the leader nears FINISH
+      const ly = leaderY();
+      const span = geom.finishY - geom.startY;
+      const tStart = geom.finishY - span * 0.20;
+      const prog = ly == null ? 1 : clamp((ly - tStart) / (geom.finishY - tStart), 0, 1);
+      if (prog > 0) { tensionLast = prog; Sfx.tension(prog); }
+      else tensionLast = -1;
     }
   }
+  updateCamera(dt);
   renderStage(now);
   renderFX(now, dt);
 }
@@ -2240,7 +2493,7 @@ function initHost() {
   updateQR();
 
   // resize
-  if (window.ResizeObserver) new ResizeObserver(() => { computeView(); }).observe(boardEl);
+  if (window.ResizeObserver) new ResizeObserver(() => { computeView(); }).observe(stageBox);
   window.addEventListener('resize', () => computeView());
 
   // buttons
@@ -2497,12 +2750,46 @@ window.__lucky = {
   getJoinUrl: () => joinUrl(),
   getNetText: () => ($('netBadgeText') ? $('netBadgeText').textContent : ''),
   getJoinState: () => (J ? { state: J.state, colorIdx: J.colorIdx, pending: !!J.pending } : null),
-  getRaceInfo: () => ({
-    finished: finishOrder.length,
-    plinko: marbles.filter((m) => geom && m.y > geom.pinTop - 20).length,
-    rail3: marbles.filter((m) => geom && m.y > geom.rails[2].y1 - 40).length,
-    bottom: marbles.filter((m) => geom && m.y > geom.finishY - 40).length
-  }),
+  getRaceInfo: () => {
+    const g = geom; if (!g) return {};
+    const ys = marbles.filter((m) => !m.finished).map((m) => m.y);
+    return {
+      finished: finishOrder.length,
+      leaderY: ys.length ? Math.round(Math.max.apply(null, ys)) : 0,
+      plinko: marbles.filter((m) => m.y > WORLD.pinTop - 20).length,
+      funnel: marbles.filter((m) => m.y > WORLD.funnelTopY - 30).length,
+      bottom: marbles.filter((m) => m.y > g.finishY - 40).length,
+      camY: Math.round(view.camY), vh: Math.round(view.VH), worldH: g.worldH, s: Math.round(view.s * 1000) / 1000
+    };
+  },
+  getWorld: () => WORLD,
+  tune: (patch) => { Object.assign(WORLD, patch); geom = buildGeometry(); if (state === 'idle' || state === 'counting') snapToShelf(); return WORLD; },
+  /* synchronous physics fast-forward for tuning: returns race duration (seconds from GO to celebrate) */
+  sim: (maxSec, keepTarget) => {
+    if (!hostInited) return null;
+    resetRace();
+    if (!keepTarget) roundTarget = Math.max(1, racers.length);
+    const wasMuted = S.muted; S.muted = true;
+    releaseMarbles(); state = 'racing';
+    const g = geom;
+    const marksDef = [[g.startY + 5, 'start']];
+    for (let i = 0; i < g.rails.length; i++) marksDef.push([i < WORLD.railCount ? g.rails[i].y2 : (i === WORLD.railCount ? g.funnelTopY + 40 : g.funnelBottomY - 10), i < WORLD.railCount ? ('r' + (i + 1)) : (i === WORLD.railCount ? 'funnel' : 'neck')]);
+    marksDef.push([g.finishY, 'finish']);
+    const marks = {};
+    let t = 0, first = null; const T = maxSec || 90;
+    while (t < T && state === 'racing') {
+      physicsStep(SUB); t += SUB;
+      if (first == null && finishOrder.length >= 1) first = Math.round(t * 100) / 100;
+      const ly = leaderY();
+      if (ly != null) for (const [y, nm] of marksDef) if (marks[nm] == null && ly >= y - 55) marks[nm] = Math.round(t * 100) / 100;
+    }
+    S.muted = wasMuted;
+    const stuckList = marbles.filter((m) => !m.finished).map((m) => ({ x: Math.round(m.x), y: Math.round(m.y) }));
+    const res = { time: Math.round(t * 100) / 100, first, done: state === 'celebrate', finished: finishOrder.length, total: racers.length, marks, stuck: stuckList.slice(0, 6) };
+    hideCelebration(); state = 'idle'; resetRace();
+    return res;
+  },
+  audio: () => Sfx.info(),
   getNet: () => Net,
   setSpeed: (v) => { S.speed = v; },
   start: () => startCountdown(),
