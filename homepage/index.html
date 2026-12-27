@@ -59,11 +59,26 @@ AI 마케팅·업무자동화·AI 에이전트">
  #studio-footer nav a{padding:6px 0}
 }
 </style><style>.faq-extra>summary{cursor:pointer;text-align:center;padding:18px;color:#12253c;font-weight:700;list-style:none}.faq-extra>summary::-webkit-details-marker,.faq-extra:not([open])>summary span:last-child,.faq-extra[open]>summary span:first-child{display:none}</style><style>
-#book-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:800px){#book-list{grid-template-columns:repeat(3,minmax(0,1fr))}#book-list .book-cover{max-width:250px;margin-inline:auto}}
-#book-list .book[hidden],#books-toggle[hidden]{display:none!important}
-#books-toggle{margin-top:32px;padding:13px 28px;border:1px solid #bdc6d0;border-radius:8px;background:white;color:#10243b;font:inherit;font-weight:700;cursor:pointer;scroll-margin-bottom:90px}
-#books-toggle:hover{border-color:#987535}
+#reviews{padding-bottom:26px}
+#books{padding-block:36px 48px}
+#books .section-head{margin-bottom:22px}
+.book-flow{container-type:inline-size;--marquee-dir:1;--marquee-duration:63.333s}
+.book-flow .marquee-viewport{mask-image:none;-webkit-mask-image:none;padding:10px 0 16px}
+.book-flow .marquee-track{display:grid;grid-auto-flow:column;grid-template-rows:auto;grid-auto-columns:calc(25cqw - 15px);gap:20px;padding:0 20px 0 0}
+.book-flow .book{min-width:0;opacity:1!important;transform:none!important;scroll-snap-align:start}
+.book-flow .book-cover{width:100%;max-width:232px;margin-inline:auto}
+.book-flow img{pointer-events:none;-webkit-user-drag:none}
+@media(max-width:767px){
+ #books{padding-block:24px 32px}
+ #reviews{padding-bottom:16px}
+ .book-flow{--marquee-duration:31.667s}
+ .book-flow .marquee-track{grid-template-rows:auto auto;grid-auto-columns:calc(50cqw - 7px);gap:18px 14px;padding-right:14px}
+ .book-flow .book{order:var(--pair)}
+ .book-flow .book-meta{margin-top:6px}
+ .book-flow .book-title{margin-top:4px}
+ .book-flow .book-desc{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.book-flow .marquee-clone{display:none}}
 </style><style>.bio-more summary{cursor:pointer;color:#795d20;font-weight:700;padding:14px 0}.lecture-list-main .lecture-desc{display:none}#lecture-log .lecture-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#lecture-log .lecture-body{min-width:0;max-width:100%}</style><style>
 #lecture-log .lecture-list-extra>li[hidden]{display:none!important}
 #lecture-log .lecture-list-extra,#lecture-log .lecture-row{scroll-margin-top:96px}
@@ -1095,12 +1110,15 @@ AI 마케팅·업무자동화·AI 에이전트">
         <div class="section-head">
           <div>
             <p class="kicker"><i></i>06 · 저서</p>
-            <h2 class="section-title" id="books-title">강의에서 다룬 내용을<br>책으로 정리했습니다</h2>
+            <h2 class="section-title" id="books-title">현장의 경험을<br>책으로 담았습니다.</h2>
           </div>
-          <p class="section-sub">대표 저서 6권 · 총 8권</p>
+          <p class="section-sub">총 8권</p>
         </div>
 
-        <div class="books-grid" id="book-list">
+        <div class="marquee book-flow" data-marquee aria-label="저서">
+        <div class="marquee-viewport" tabindex="0" role="region" aria-label="저서 목록. 손가락이나 마우스로 좌우로 밀어 보세요.">
+        <div class="marquee-scroller">
+        <div class="marquee-track" id="book-list">
           <!-- 1 -->
           <article class="book">
             <div class="book-cover">
@@ -1197,26 +1215,21 @@ AI 마케팅·업무자동화·AI 에이전트">
             <p class="book-desc">디지털 대전환 시대, 고품격 시니어 필수 지침서</p>
           </article>
         </div>
-        <div style="text-align:center">
-          <button type="button" id="books-toggle" aria-expanded="false" aria-controls="book-list" hidden>저서 2권 더보기 ＋</button>
-        </div>
+        </div></div></div>
         <script>
         (() => {
-          const button = document.getElementById('books-toggle');
-          const extra = [...document.querySelectorAll('#book-list > article.book')].slice(6);
-          if (!extra.length) return;
-          function show(open) {
-            extra.forEach(book => book.hidden = !open);
-            button.setAttribute('aria-expanded', String(open));
-            button.textContent = open ? '저서 접기 −' : '저서 ' + extra.length + '권 더보기 ＋';
-          }
-          show(false);
-          button.hidden = false;
-          button.addEventListener('click', () => {
-            const open = button.getAttribute('aria-expanded') !== 'true';
-            show(open);
-            if (!open) button.scrollIntoView({block:'nearest'});
+          const list = document.getElementById('book-list');
+          const books = [...list.children];
+          books.forEach((book,i) => {
+            const pair = i % 4 === 1 && i+1 < books.length ? i+1 : i % 4 === 2 ? i-1 : i;
+            book.style.setProperty('--pair',pair);
           });
+          const copy = list.cloneNode(true);
+          copy.removeAttribute('id');
+          copy.classList.add('marquee-clone');
+          copy.setAttribute('aria-hidden','true');
+          copy.inert = true;
+          list.after(copy);
         })();
         </script>
       </div>
