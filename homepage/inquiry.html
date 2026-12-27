@@ -6,24 +6,26 @@ summary{cursor:pointer;font-weight:700;color:#70521b;padding:9px 0}.grid{gap:11p
 <main><form id="request" method="post" action="https://script.google.com/macros/s/AKfycbwbeahdFgZ-la6TN3-2Lmdqeo20EhlBkt_vvn9Et79r6ENfIFpBJ1HTH3PnNs5JA19u/exec"><input type="text" name="website" hidden autocomplete="off" tabindex="-1"><h2>교육 요청서</h2>
 <div class="grid"><label class="wide">강의 주제 <select name="q0"><option>주제 미정 · 상담 희망</option><option>소상공인 AI 경영 진단 · GEO 마케팅</option><option>AI 업무혁신(AX) · AI 에이전트</option><option>AI 리터러시 · AI 윤리</option><option>AI 콘텐츠 · 영상 · 숏폼 마케팅</option><option>바이브코딩 · AI 서비스 개발</option><option>AI 전문 강사 양성 · 교수설계</option><option>기타</option></select></label> 
 <label>기관명·담당자명 <small>(필수)</small><input name="q1" required pattern=".*\S.*" maxlength="120" placeholder="예) 서울상인회 / 홍길동"></label>
-<label>연락처 <small>(필수)</small><input name="q4" required maxlength="90" autocapitalize="none" placeholder="전화번호 또는 이메일"></label>
+<input type="hidden" name="formVersion" value="2"><label>회신 이메일 <small>(필수)</small><input type="email" name="q4" required maxlength="90" autocomplete="email" autocapitalize="none" placeholder="답변받을 이메일 주소"></label>
+<label>전화번호 <small>(선택)</small><input type="tel" name="phone" maxlength="30" autocomplete="tel" placeholder="전화 상담을 원하시면 입력해 주세요"></label>
 <label class="">희망 일정·시간 <input name="q5"  maxlength="90" type="text" placeholder="예) 3월 중 오후 2시간"></label><label>교육 대상·인원·지역<input name="q6" maxlength="120" placeholder="예) 소상공인 30명 / 서울"></label>
 <label class="wide">문의 내용<textarea name="q10" maxlength="500" rows="3" placeholder="교육 목적이나 요청사항을 적어 주세요."></textarea></label>
 <details class="wide"><summary>추가 정보 입력 (선택)</summary><div class="grid">
 <label>강의 예산<input name="q9" maxlength="90" placeholder="강사료 또는 총예산"></label>
 <label>진행 방식<select name="q8"><option>협의 희망</option><option>대면</option><option>비대면</option><option>혼합</option></select></label>
 </div></details></div>
-<aside>문의 상담과 회신을 위해 기관명, 담당자명, 연락처와 작성하신 교육 요청 정보를 사용합니다. 동의하지 않으면 요청서 전송이 어렵습니다. 전화 상담은 가능합니다.<label><input type="checkbox" name="agree" required> 개인정보 수집·이용에 동의합니다 (필수)</label></aside>
+<aside>문의 상담과 회신을 위해 기관명, 담당자명, 회신 이메일, 전화번호(선택)와 작성하신 교육 요청 정보를 사용합니다. 동의하지 않으면 요청서 전송이 어렵습니다. 전화 상담은 가능합니다.<label><input type="checkbox" name="agree" required> 개인정보 수집·이용에 동의합니다 (필수)</label></aside>
 <div class="actions"><button type="submit">강의 문의 보내기</button><button type="button" id="copy" class="secondary">문의 내용 복사</button></div><div id="status" role="status"></div><textarea id="manual" hidden readonly aria-label="복사할 문의 내용" rows="8"></textarea></form>
 <footer><a href="mailto:suyoung798@gmail.com">suyoung798@gmail.com</a> · <a href="tel:01075971139">010-7597-1139</a><p><a href="./#programs">강의 프로그램 다시 보기</a></p></footer></main>
 <script>
 const form=document.querySelector('form'),f=form.elements,msg=document.querySelector('#status'),box=document.querySelector('#manual');
-const labels={q0:'강의 주제',q1:'기관명·담당자명',q4:'연락처',q5:'희망 일정·시간',q6:'교육 대상·인원·지역',q10:'문의 내용',q9:'강의 예산',q8:'진행 방식'};
-f.q4.oninput=()=>{
- const v=f.q4.value.trim();
- const valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||/^\+?\d{8,15}$/.test(v.replace(/[\s().-]/g,''));
- f.q4.setCustomValidity(!f.q4.value || valid?'':'전화번호 또는 이메일 주소를 확인해 주세요.');
-};
+const labels={q0:'강의 주제',q1:'기관명·담당자명',q4:'회신 이메일',phone:'전화번호',q5:'희망 일정·시간',q6:'교육 대상·인원·지역',q10:'문의 내용',q9:'강의 예산',q8:'진행 방식'};
+function validateContact(){
+ const v=f.q4.value.trim(),tel=f.phone.value.trim();
+ f.q4.setCustomValidity(!v||/^[a-zA-Z0-9._%+'-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(v)?'':'회신 이메일 주소를 확인해 주세요.');
+ f.phone.setCustomValidity(!tel||/^\+?\d{8,15}$/.test(tel.replace(/[ ().-]/g,''))?'':'전화번호를 확인해 주세요.');
+}
+f.q4.oninput=f.phone.oninput=validateContact;
 function body(){return Object.entries(labels).map(([k,l])=>l+' : '+(f[k].value.trim()||'미정')).join('\n')+'\n개인정보 수집·이용 동의 : 동의함'}
 form.oninput=()=>{msg.textContent='';box.hidden=true};
 
@@ -34,6 +36,8 @@ const send=form.querySelector('button[type=submit]');
   resetSend();
 
   form.onsubmit=e=>{
+    validateContact();
+    if(!form.reportValidity()){e.preventDefault();return}
     if(send.disabled){e.preventDefault();return}
     if([f.q1,f.q4].some(field=>!field.value.trim())){e.preventDefault();msg.textContent='필수 항목을 확인해 주세요.';return}
     send.disabled=true;send.textContent='접수 중…';
