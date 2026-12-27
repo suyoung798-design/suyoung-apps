@@ -72,7 +72,49 @@ AI 마케팅·업무자동화·AI 에이전트">
 .review-pages button{font:inherit;font-size:14px;font-weight:700;min-width:38px;min-height:42px;padding:0 7px;background:white;border:1px solid #ccd4df;color:#10243e;border-radius:8px;cursor:pointer}
 .review-pages button[aria-current]{background:#10243e;color:#f2d18b;border-color:#10243e}
 .review-pages button:disabled{opacity:.45;cursor:default}
-</style><link rel="stylesheet" href="activities.css"><script defer src="activities.js"></script></head>
+</style><link rel="stylesheet" href="activities.css"><script defer src="activities.js"></script><style id="connector-intro">
+.hero.connector{padding:0;background:linear-gradient(90deg,#091531 54%,white 54%)}
+.connector .hero-grid{gap:0;grid-template-columns:54% 46%;align-items:stretch}
+.connector .hero-copy{position:relative;isolation:isolate;background:linear-gradient(125deg,#091531,#101e40);color:white;padding:48px 8% 48px 0}
+.connector .orbit{position:absolute;right:0;top:0;width:39%;height:100%;pointer-events:none;z-index:-1}
+.connector .role{font-size:16px;color:#e4e9f3;margin:0 0 10px}
+.connector h1{display:flex;align-items:center;gap:.42em;color:white;font-size:clamp(50px,5vw,72px);margin:0;line-height:1.18}
+.connector h1 span{font-size:.27em;font-weight:600;line-height:1.5;letter-spacing:.19em;color:#f4d383;border-left:2px solid;padding-left:1.25em}
+.connector .promise{font-size:clamp(34px,3.4vw,51px);font-weight:800;letter-spacing:-.045em;line-height:1.25;margin:20px 0 14px}
+.connector .promise strong{color:#f6d37e;font-weight:inherit}
+.connector .hero-lead{color:#edf1f8;margin:0 0 23px;line-height:1.6;word-break:keep-all;text-wrap:pretty}
+.connector .hero-actions{margin:0}
+.connector .hero-actions .btn{background:transparent;border:1px solid #cfdaeb;color:white;border-radius:9px}
+.connector .hero-actions .btn-primary{background:linear-gradient(110deg,#ffe6a1,#e6b953);color:#091b36;border-color:#f5d27e;font-weight:800}
+.connector .hero-actions .btn:hover{box-shadow:inset 0 0 0 2px #fff}
+.connector .hero-visual{background:#fff;align-self:end;padding:30px 0 0}
+.connector .hero-portrait{filter:none;display:block;object-position:bottom}
+.connector+.partners{background:white;color:#10243e}
+.connector+.partners .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:28px 0 34px}
+.connector+.partners b{display:flex;justify-content:center;align-items:center;gap:16px;font-size:24px;letter-spacing:-.04em;color:#10243e;margin-bottom:14px}
+.connector+.partners b:before,.connector+.partners b:after{content:"";width:44px;height:2px;background:#d6aa50}
+.connector+.partners span{padding:10px 0;white-space:normal;letter-spacing:-.045em;font-size:clamp(14px,1.55vw,17px)}
+.connector+.partners span:nth-of-type(n+5){border-top:1px solid #dce2ea}
+@media(max-width:900px){
+.hero.connector{background:white}
+.connector .hero-grid{width:100%;max-width:none;grid-template-columns:100%}
+.connector .hero-copy{padding:24px max(5%,(100% - 540px)/2) 24px}
+.connector h1{font-size:clamp(42px,12vw,62px)}
+.connector .role{font-size:15px;margin-bottom:7px}
+.connector .promise{font-size:clamp(29px,8.2vw,42px);margin:14px 0 10px}
+.connector .hero-lead{font-size:clamp(15px,4vw,17px);margin-bottom:18px}
+.connector .hero-actions{max-width:none;gap:9px}
+.connector .hero-actions .btn{min-height:46px;padding:9px 2px;font-size:clamp(13px,3.9vw,16px)}
+.connector .hero-actions .btn-primary{font-size:18px}
+.connector .hero-visual{padding-top:24px;margin:auto;width:100%}
+.connector .hero-portrait{height:clamp(260px,76vw,390px)}
+.connector+.partners .wrap{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 0 24px}
+.connector+.partners b{font-size:21px;margin-bottom:8px}
+.connector+.partners span{font-size:clamp(11px,3.62vw,16px)}
+.connector+.partners span:nth-of-type(n+3){border-top:1px solid #dce2ea}
+}
+</style>
+</head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
 
@@ -108,12 +150,16 @@ AI 마케팅·업무자동화·AI 에이전트">
   <main id="main">
 
     <!-- ============ HERO ============ -->
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero connector" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-<p class="hero-kicker">소상공인 AI 마케팅 · 업무혁신(AX) · AI 윤리</p>
-<h1 id="hero-title">AI로 사람과 일을 연결하는<br><span class="hl">AI 커넥터</span> 김수영입니다.</h1>
-<p class="hero-lead">소상공인의 AI 경영·마케팅부터 공공기관·기업·학교의 AI 전환(AX)까지, 현장에서 바로 활용할 수 있는 맞춤형 교육과 컨설팅을 제공합니다.</p>
+<svg class="orbit" viewBox="0 0 200 450" preserveAspectRatio="none" aria-hidden="true" fill="none">
+<g stroke="#eac574" stroke-width=".8" opacity=".34"><path d="M86 -10 Q220 130 68 197 T202 415"/><path d="M108 -10 Q244 130 90 197 T224 415"/><path d="M130 -10 Q268 130 112 197 T246 415"/><path d="M205 72 Q195 190 94 206 T30 455"/></g>
+<g fill="#ebc670"><circle cx="150" cy="96" r="3"/><circle cx="112" cy="197" r="3"/><circle cx="173" cy="160" r="2.5"/></g></svg>
+<p class="role">AI&amp;디지털커넥트연구소 대표</p>
+<h1 id="hero-title">김수영 <span>AI<br>CONNECTOR</span></h1>
+<p class="promise">AI로 사람과 일을<br><strong>연결합니다.</strong></p>
+<p class="hero-lead">소상공인 AI 마케팅부터 업무혁신(AX), AI 윤리까지<br>현장에서 바로 활용하는 실전 AI 교육을 설계합니다.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="inquiry.html">
               강의 문의하기
@@ -122,11 +168,11 @@ AI 마케팅·업무자동화·AI 에이전트">
             <a class="btn btn-outline" href="profile.html?v=26">강사 소개서 보기</a><a class="btn btn-outline" href="#programs">강의 프로그램 보기</a></div>        </div>
 
         <div class="hero-visual">
-          <div class="hero-backdrop" aria-hidden="true"></div>
+          
           <div class="hero-portrait-wrap">
             <img class="hero-portrait" src="assets/img/hero_kimsuyoung.png" width="1080" height="1350" alt="AI&디지털커넥트연구소 대표 김수영 프로필 사진">
           </div>
-          <p class="hero-caption">AI&amp;디지털커넥트연구소 대표 김수영</p>
+          
         </div>
       </div>
     </section>
