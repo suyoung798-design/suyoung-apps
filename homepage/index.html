@@ -178,6 +178,14 @@ AI 마케팅·업무자동화·AI 에이전트">
 #about .steps p{margin:0}
 }
 </style>
+<style>
+#lecture-log .lecture-stack{display:grid;grid-template-columns:minmax(0,1fr);overflow-anchor:none}
+#lecture-log .lecture-stack>ol{grid-area:1/1;align-self:start;min-width:0;border-radius:10px}
+#lecture-log .lecture-stack .lecture-desc{display:none}
+#lecture-log .review-pages{flex-wrap:nowrap;font-variant-numeric:tabular-nums}
+#lecture-log .review-pages button{white-space:nowrap}
+@media(max-width:380px){#lecture-log .review-pages button{min-width:34px;padding:0 4px;font-size:13px}}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -868,12 +876,7 @@ AI 마케팅·업무자동화·AI 에이전트">
                 </li></ol>
             </div>
           </div>
-          <div class="lecture-toggle-wrap">
-            <button class="lecture-toggle" id="lecture-toggle" type="button" aria-expanded="false" aria-controls="lecture-more-panel" hidden>
-              <span class="lecture-toggle-text">강의 후기 더보기</span>
-              <span class="lecture-toggle-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 4.8 7 9.3l4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </button>
-          </div>
+          <nav class="review-pages" aria-label="주요 강의 기록 페이지"></nav>
         </div>
       </div>
     </section>
@@ -1462,59 +1465,57 @@ AI 마케팅·업무자동화·AI 에이전트">
   </footer>
 
   <script>
-(function(){
-const main=document.querySelector('.lecture-list-main'),more=document.querySelector('.lecture-list-extra');
-if(main&&more){while(main.children.length>5)more.prepend(main.lastElementChild);more.start=6;}
+(()=>{
+ const log=document.getElementById('lecture-log');
+ const main=log.querySelector('.lecture-list-main');
+ const panel=log.querySelector('#lecture-more-panel');
+ const rows=[...log.querySelectorAll('.lecture-list > .lecture-row')];
+ const date=row=>{const m=row.querySelector('.lecture-date')?.textContent.match(/(\d{4})\D+(\d{1,2})/);return m?Number(m[1])*100+Number(m[2]):0};
+ rows.sort((a,b)=>date(b)-date(a));
+ const size=6,total=Math.ceil(rows.length/size),small=matchMedia('(max-width:767px)');
+ const stack=document.createElement('div'),nav=log.querySelector('.review-pages');
+ stack.className='lecture-stack';
+ main.before(stack);
+ const pages=[];
+ for(let i=0;i<rows.length;i+=size){
+   const page=document.createElement('ol');
+   page.className='lecture-list';page.start=i+1;
+   page.append(...rows.slice(i,i+size));stack.append(page);pages.push(page);
+ }
+ main.remove();panel?.remove();
+ if(!total){stack.textContent='등록된 강의 기록이 없습니다.';return}
+ let current=1;
+ function range(page,count,mobile){
+   const limit=mobile?3:5;
+   const first=Math.max(1,Math.min(page-Math.floor(limit/2),count-limit+1));
+   return Array.from({length:Math.min(limit,count)},(_,i)=>first+i);
+ }
+ function render(page,focus=false){
+   current=page;
+   pages.forEach((ol,i)=>{
+     ol.inert=i+1!==page;
+     ol.style.visibility=ol.inert?'hidden':'visible';
+     ol.setAttribute('aria-hidden',String(ol.inert));
+   });
+   nav.replaceChildren();
+   if(total===1)return;
+   nav.setAttribute('aria-label','주요 강의 기록 '+page+' / '+total+'페이지');
+   function add(label,n){
+     const el=document.createElement('button');
+     el.type='button';el.textContent=label;el.disabled=n<1||n>total;
+     if(n===page)el.setAttribute('aria-current','page');
+     el.onclick=()=>{if(n!==current)render(n,true)};
+     nav.append(el);
+   }
+   add('‹ 이전',page-1);
+   range(page,total,small.matches).forEach(n=>add(String(n),n));
+   add('다음 ›',page+1);
+   if(focus)nav.querySelector('[aria-current]').focus({preventScroll:true});
+ }
+ render(1);
+ small.addEventListener('change',()=>render(current));
 })();
-</script><script src="script.js"></script><script>
-(function(){
-  const toggle=document.getElementById('lecture-toggle');
-  const list=document.querySelector('.lecture-list-extra');
-  if(!toggle || !list)return;
-  const rows=Array.from(list.children);
-  const size=3, total=Math.ceil(rows.length/size);
-  if(!total){toggle.hidden=true;return;}
-  const nav=document.createElement('nav');
-  nav.className='review-pages';
-  nav.setAttribute('aria-label','강의 후기 페이지');
-  list.after(nav);
-  list.tabIndex=-1;
-  function showPage(page, move){
-    const start=(page-1)*size;
-    rows.forEach((row,i)=>{row.hidden=i<start||i>=start+size;});
-    list.start=start+6;
-    list.setAttribute('aria-label','이전 강의 후기 '+page+' / '+total+'페이지');
-    nav.replaceChildren();
-    function button(label,n){
-      const el=document.createElement('button');
-      el.type='button';
-      el.textContent=label;
-      el.disabled=n<1||n>total;
-      if(n===page)el.setAttribute('aria-current','page');
-      el.addEventListener('click',()=>{if(n!==page)showPage(n,true);});
-      nav.append(el);
-    }
-    if(total>1){
-      button('‹ 이전',page-1);
-      const first=Math.max(1,Math.min(page-1,total-2));
-      for(let n=first;n<=Math.min(first+2,total);n++)button(String(n),n);
-      button('다음 ›',page+1);
-    }
-    if(move){
-      list.focus({preventScroll:true});
-      list.scrollIntoView({block:'start',behavior:'instant'});
-    }
-  }
-  function sync(){
-    if(toggle.getAttribute('aria-expanded')==='false'){
-      toggle.querySelector('.lecture-toggle-text').textContent='강의 후기 더보기';
-      showPage(1,false);
-    }
-  }
-  sync();
-  toggle.addEventListener('click',sync);
-})();
-</script>
+</script><script src="script.js"></script>
 <div class="dock" style="position:fixed;left:0;right:0;bottom:0;display:flex;z-index:99;background:#0f2340"><a href="tel:010-7597-1139" style="flex:1;color:#fff;text-align:center;padding:6px;text-decoration:none;font-weight:700">전화 걸기</a><a href="inquiry.html" style="flex:1;color:#0f2340;background:#e8c87a;text-align:center;padding:6px;text-decoration:none;font-weight:700">강의 문의</a></div><style>@media(max-width:767px){body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.dock{padding-bottom:env(safe-area-inset-bottom)}}@media(min-width:768px){.dock{display:none!important}}</style></body>
 </html>
 
