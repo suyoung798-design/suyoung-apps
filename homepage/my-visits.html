@@ -1,4 +1,26 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>방문 통계 설정</title><style>body{font:17px/1.65 system-ui;background:#f3f6fa;color:#10243e;word-break:keep-all}main{max-width:440px;margin:8vh auto;background:white;padding:26px;border-radius:18px}button{font:inherit;color:white;background:#10243e;border:0;padding:12px;border-radius:9px;width:100%}h1{font-size:25px}strong{color:#805f1b}</style><main>AI&amp;디지털커넥트연구소<h1>이 브라우저의 방문 통계</h1><strong role="status" id="status"></strong><p>방문 제외를 선택하면 이 브라우저에서 새로 여는 홈페이지의 방문과 클릭을 집계하지 않습니다. 다른 브라우저나 기기에서는 각각 설정해 주세요. 사이트 데이터를 지우면 설정이 초기화됩니다.</p><button id="toggle" disabled>방문 제외하기</button><p><a href="./">홈페이지 열기</a></p></main><script>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>방문 통계 설정</title><style>body{font:17px/1.65 system-ui;background:#f3f6fa;color:#10243e;word-break:keep-all}main{max-width:440px;margin:8vh auto;background:white;padding:26px;border-radius:18px}button{font:inherit;color:white;background:#10243e;border:0;padding:12px;border-radius:9px;width:100%}h1{font-size:25px}strong{color:#805f1b}</style><main>AI&amp;디지털커넥트연구소<h1>이 브라우저의 방문 통계</h1><strong role="status" id="status"></strong><p>방문 제외를 선택하면 이 브라우저에서 새로 여는 홈페이지의 방문과 클릭을 집계하지 않습니다. 다른 브라우저나 기기에서는 각각 설정해 주세요. 사이트 데이터를 지우면 설정이 초기화됩니다.</p><button id="toggle" disabled>방문 제외하기</button><hr><h2>방문 통계 버튼 설정</h2><p>내 계정만 열람할 수 있도록 공유 범위를 제한한 Google 데이터 스튜디오 보고서를 사용하세요. 이 브라우저에만 주소를 저장합니다.</p>
+<label>보고서 삽입 URL<input type="url" id="report-url" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font:inherit"></label>
+<button id="save-url">통계 버튼 연결</button><button id="clear-url" style="margin-top:8px;background:#53647a">이 브라우저에서 연결 해제</button><p id="notice" role="status"></p>
+<script>
+(()=>{
+function reportURL(value){
+ try{
+ const u=new URL(value);
+ if(!['https://lookerstudio.google.com','https://datastudio.google.com'].includes(u.origin)||u.username||u.password||!/^\/embed\/reporting\/[a-zA-Z0-9_-]+(?:\/page\/[a-zA-Z0-9_-]+)?\/?$/.test(u.pathname))return '';
+ return u.origin+u.pathname;
+ }catch{return ''}
+}
+const key='ksy.homepage.privateReport',field=document.querySelector('#report-url'),note=document.querySelector('#notice');
+try{field.value=reportURL(localStorage.getItem(key))}catch{}
+function save(remove){
+const url=reportURL(field.value.trim());
+if(!remove&&!url){note.textContent='Google 보고서 삽입 URL을 확인해 주세요. 주소에 /embed/reporting/이 포함되어야 합니다.';return}
+try{if(remove){localStorage.removeItem(key);field.value=''}else localStorage.setItem(key,url);
+note.textContent=remove?'연결을 해제했습니다.':'주소를 저장했습니다. 홈페이지를 열고 맨 아래 방문 통계를 누르세요.'}catch{note.textContent='사이트 데이터 저장을 허용해 주세요.'}}
+document.querySelector('#save-url').onclick=()=>save(false);
+document.querySelector('#clear-url').onclick=()=>save(true);
+})();
+</script><p><a href="./">홈페이지 열기</a></p></main><script>
 const btn=document.querySelector('button'),msg=document.querySelector('strong');
 function show(change){
   try{
