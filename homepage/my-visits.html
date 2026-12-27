@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>방문 통계 설정</title><style>body{font:17px/1.65 system-ui;background:#f3f6fa;color:#10243e;word-break:keep-all}main{max-width:440px;margin:8vh auto;background:white;padding:26px;border-radius:18px}button{font:inherit;color:white;background:#10243e;border:0;padding:12px;border-radius:9px;width:100%}h1{font-size:25px}strong{color:#805f1b}</style><main>AI&amp;디지털커넥트연구소<h1>이 브라우저의 방문 통계</h1><strong role="status" id="status"></strong><p>방문 제외를 선택하면 이 브라우저에서 새로 여는 홈페이지의 방문과 클릭을 집계하지 않습니다. 다른 브라우저나 기기에서는 각각 설정해 주세요. 사이트 데이터를 지우면 설정이 초기화됩니다.</p><button id="toggle" disabled>방문 제외하기</button><p><a href="./">홈페이지 열기</a></p></main><script>
+const btn=document.querySelector('button'),msg=document.querySelector('strong');
+function show(change){
+  try{
+    const key='ksy.homepage.exclude';
+    if(change) localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');
+    const off=localStorage.getItem(key)==='1';
+    msg.textContent=off?'이 브라우저의 방문 제외 설정이 켜졌습니다.':'방문 제외 설정이 꺼져 있습니다.';
+    btn.textContent=off?'방문 제외 해제하기':'내 방문 제외하기';
+    btn.disabled=false;
+  }catch{msg.textContent='브라우저에서 사이트 데이터 저장을 허용해 주세요.';btn.disabled=true}
+}
+btn.onclick=()=>show(true);show(false);
+</script></html>
