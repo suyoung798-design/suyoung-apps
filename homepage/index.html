@@ -71,9 +71,7 @@ AI 마케팅·업무자동화·AI 에이전트">
 @media(max-width:767px){
  #books{padding-block:24px 32px}
  #reviews{padding-bottom:16px}
- .book-flow{--marquee-duration:31.667s}
- .book-flow .marquee-track{grid-template-rows:auto auto;grid-auto-columns:calc(50cqw - 7px);gap:18px 14px;padding-right:14px}
- .book-flow .book{order:var(--pair)}
+ .book-flow .marquee-track{grid-auto-columns:calc(50cqw - 7px);gap:18px 14px;padding-right:14px}
  .book-flow .book-meta{margin-top:6px}
  .book-flow .book-title{margin-top:4px}
  .book-flow .book-desc{font-size:12px}
@@ -1219,11 +1217,6 @@ AI 마케팅·업무자동화·AI 에이전트">
         <script>
         (() => {
           const list = document.getElementById('book-list');
-          const books = [...list.children];
-          books.forEach((book,i) => {
-            const pair = i % 4 === 1 && i+1 < books.length ? i+1 : i % 4 === 2 ? i-1 : i;
-            book.style.setProperty('--pair',pair);
-          });
           const copy = list.cloneNode(true);
           copy.removeAttribute('id');
           copy.classList.add('marquee-clone');
