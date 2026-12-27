@@ -1454,7 +1454,28 @@ AI 마케팅·업무자동화·AI 에이전트">
       <div>
         <strong>AI&amp;디지털커넥트연구소</strong>
         <div class="studio-info">대표 김수영 · <span>사업자등록번호 491-16-02689</span></div>
-        <small>© 2026</small>
+        <small>© 2026</small><button hidden id="ksy-open" type="button" style="background:none;border:0;color:#eed294;padding:10px;font:inherit;cursor:pointer">🔒 방문 통계</button>
+<dialog id="ksy-report" aria-label="방문 통계" style="margin:auto;padding:0;border:0;border-radius:14px;width:min(96vw,1100px);height:88dvh;background:white;color:#10243e">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:0 15px;height:54px;background:#10243e;color:white">방문 통계<button type="button" style="background:white;color:#10243e;border:none;border-radius:6px;padding:8px 16px;cursor:pointer">닫기</button></div>
+<iframe title="홈페이지 방문 통계" referrerpolicy="no-referrer" style="display:block;width:100%;height:calc(100% - 54px);border:0"></iframe></dialog>
+<script>
+(()=>{
+function reportURL(value){
+ try{
+ const u=new URL(value);
+ if(!['https://lookerstudio.google.com','https://datastudio.google.com'].includes(u.origin)||u.username||u.password||!/^\/embed\/reporting\/[a-zA-Z0-9_-]+(?:\/page\/[a-zA-Z0-9_-]+)?\/?$/.test(u.pathname))return '';
+ return u.origin+u.pathname;
+ }catch{return ''}
+}
+const b=document.getElementById('ksy-open'),d=document.getElementById('ksy-report'),frame=d.querySelector('iframe');
+function url(){try{return reportURL(localStorage.getItem('ksy.homepage.privateReport'))}catch{return ''}}
+function refresh(){b.hidden=!url();if(b.hidden&&d.open)d.close()}
+refresh();window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);
+b.onclick=()=>{const src=url();if(!src)return;frame.src=src;d.showModal()};
+d.querySelector('button').onclick=()=>d.close();
+d.onclose=()=>frame.removeAttribute('src');
+})();
+</script>
       </div>
       <div class="studio-contact">
         <a href="tel:010-7597-1139">010-7597-1139</a>
