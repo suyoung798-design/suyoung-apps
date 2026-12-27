@@ -52,12 +52,12 @@
     msg.className = 'msg' + (isErr ? ' err' : '');
   }
   if (!api) {
-    show('아직 연결 주소가 없어요. 진행자에게 알려 주세요.', true);
-    joinBtn.disabled = true;
+    show('이름을 넣고 참가하기를 눌러 주세요.', false);
   }
   function join() {
     var name = nameInput.value.trim();
     if (!name) { show('이름을 넣어 주세요.', true); nameInput.focus(); return; }
+    if (!api) { show('아직 연결이 안 됐어요. 진행자 화면의 QR로 다시 들어와 주세요.', true); return; }
     joinBtn.disabled = true;
     joinBtn.textContent = '넣는 중…';
     fetch(api, {
