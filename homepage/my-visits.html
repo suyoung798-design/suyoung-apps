@@ -12,6 +12,13 @@ function reportURL(value){
 }
 const key='ksy.homepage.privateReport',field=document.querySelector('#report-url'),note=document.querySelector('#notice');
 try{field.value=reportURL(localStorage.getItem(key))}catch{}
+const incoming=reportURL(new URLSearchParams(location.hash.slice(1)).get('report'));
+if(incoming){
+ field.value=incoming;
+ history.replaceState(null,'',location.pathname);
+ note.textContent='이 보고서를 사용하려면 통계 버튼 연결을 눌러 주세요.';
+ document.querySelector('#save-url').scrollIntoView({block:'center'});
+}
 function save(remove){
 const url=reportURL(field.value.trim());
 if(!remove&&!url){note.textContent='Google 보고서 삽입 URL을 확인해 주세요. 주소에 /embed/reporting/이 포함되어야 합니다.';return}
