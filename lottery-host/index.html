@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추첨 게임 · 진행자 화면</title>
+<meta name="description" content="QR로 이름을 받고 구슬 경주로 당첨자를 뽑는 추첨 게임 진행자 화면이에요.">
+<meta property="og:title" content="추첨 게임 · 진행자 화면">
+<meta property="og:description" content="QR로 이름을 받고 구슬 경주로 당첨자를 뽑아요.">
+<meta property="og:image" content="https://suyoung798-design.github.io/suyoung-apps/lottery-host/thumbnail.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23c0392b'/%3E%3Ccircle cx='35' cy='38' r='17' fill='%23ffd32a'/%3E%3Ccircle cx='66' cy='62' r='17' fill='%232ed573'/%3E%3Ccircle cx='64' cy='30' r='11' fill='%231e90ff'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Malgun Gothic", sans-serif;
+    background: linear-gradient(160deg,#5d0a00,#8e0e00 45%,#c0392b); color:#fff; min-height:100dvh; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 20px 6px; flex-wrap:wrap; }
+  header h1 { font-size:30px; margin:0; }
+  .round { background:#ffd32a; color:#7a2d00; font-weight:900; border-radius:999px; padding:6px 16px; font-size:17px; }
+  main { display:grid; grid-template-columns:340px 1fr; gap:16px; padding:12px 20px 20px; align-items:start; }
+  .panel { background:rgba(255,255,255,.96); color:#222; border-radius:20px; padding:18px; }
+  .panel h2 { font-size:19px; margin:14px 0 8px; }
+  .panel h2:first-child { margin-top:0; }
+  .qrbox { text-align:center; }
+  .qrbox img { width:180px; height:180px; border-radius:12px; background:#fff; }
+  .qrbox .big { font-size:20px; font-weight:900; margin-top:8px; }
+  .qrbox .small { font-size:14px; color:#666; margin-top:4px; line-height:1.45; }
+  details { margin-top:12px; background:#fff4e5; border-radius:12px; padding:10px 12px; }
+  summary { font-weight:800; cursor:pointer; font-size:15px; }
+  details p { font-size:14px; color:#555; line-height:1.5; }
+  input[type=text] { width:100%; font-size:16px; padding:11px; border:2px solid #ddd; border-radius:10px; }
+  button { font-size:16px; font-weight:800; padding:11px 16px; border:0; border-radius:12px;
+    background:#eee; color:#222; cursor:pointer; }
+  button.primary { background:#c0392b; color:#fff; }
+  button.gold { background:#ffd32a; color:#7a2d00; }
+  button:disabled { opacity:.45; cursor:default; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .row input { flex:1; min-width:120px; }
+  ul { list-style:none; margin:0; padding:0; max-height:230px; overflow:auto; }
+  li { display:flex; align-items:center; gap:8px; padding:7px 4px; border-bottom:1px solid #f0f0f0; font-size:16px; }
+  .dot { width:18px; height:18px; border-radius:50%; flex:none; box-shadow:inset -3px -4px 7px rgba(0,0,0,.25); }
+  li .name { flex:1; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  li .del { padding:4px 10px; font-size:13px; background:#ffe3e3; color:#a00; }
+  .rank li:first-child { background:#fff7d6; border-radius:10px; font-size:18px; }
+  .status { font-size:14px; color:#555; margin-top:8px; line-height:1.5; }
+  .stage { position:relative; background:#2b0600; border-radius:20px; overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.4); }
+  canvas { display:block; width:100%; height:auto; }
+  .overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    flex-direction:column; text-align:center; pointer-events:none; padding:20px; }
+  .overlay.show { display:flex; }
+  .overlay .huge { font-size:clamp(56px,10vw,130px); font-weight:1000; color:#ffd32a;
+    text-shadow:0 6px 0 #a00, 0 14px 34px rgba(0,0,0,.6); line-height:1.05; }
+  .overlay .sub { font-size:clamp(24px,4vw,44px); font-weight:900; color:#fff;
+    text-shadow:0 3px 12px rgba(0,0,0,.7); margin-top:10px; }
+  .controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+  .controls button { font-size:19px; padding:15px 22px; }
+  .controls label { font-size:16px; font-weight:700; display:flex; gap:7px; align-items:center;
+    background:rgba(255,255,255,.14); padding:13px 16px; border-radius:12px; cursor:pointer; }
+  .controls input[type=checkbox] { width:20px; height:20px; }
+  @media (max-width: 860px) {
+    main { grid-template-columns:1fr; padding:10px 12px 18px; }
+    header h1 { font-size:24px; }
+    .qrbox img { width:150px; height:150px; }
+    .panel { order:2; }
+    .racecol { order:1; }
+    ul { max-height:180px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎉 추첨 게임</h1>
+  <span class="round" id="roundLabel">1번째 추첨</span>
+  <span id="countLabel" style="font-weight:800"></span>
+</header>
+<main>
+  <section class="panel">
+    <div class="qrbox">
+      <img id="qr" alt="참가 QR코드" width="180" height="180">
+      <div class="big">휴대폰으로 찍고 이름 넣기</div>
+      <div class="small" id="qrHint">이름만 넣으면 이 화면 명단에 바로 들어가요.</div>
+    </div>
+    <details id="setupBox">
+      <summary>처음 한 번만: 연결 주소 넣기</summary>
+      <p>설치방법대로 Apps Script를 배포한 뒤, 웹 앱 주소를 여기에 붙여넣고 저장하세요. 한 번 저장하면 다음부터는 안 넣어도 돼요.</p>
+      <input type="text" id="apiInput" placeholder="https://script.google.com/macros/s/…/exec">
+      <div class="row"><button class="primary" id="saveApi">저장하기</button></div>
+      <div class="status" id="apiStatus"></div>
+    </details>
+
+    <h2>참가자 명단</h2>
+    <div class="row">
+      <input type="text" id="addName" placeholder="이름 직접 넣기" maxlength="20">
+      <button id="addBtn">넣기</button>
+    </div>
+    <ul id="people"></ul>
+
+    <h2>실시간 순위</h2>
+    <ul id="ranking" class="rank"></ul>
+
+    <h2>당첨자</h2>
+    <ul id="winners"></ul>
+  </section>
+
+  <section class="racecol">
+    <div class="stage" id="stage">
+      <canvas id="cv" width="900" height="620"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="huge" id="ovHuge"></div>
+        <div class="sub" id="ovSub"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="gold" id="startBtn">▶ 경주 시작!</button>
+      <button id="soundBtn">🔊 소리 켜짐</button>
+      <button id="openBtn">참가 마감하기</button>
+      <label><input type="checkbox" id="excludeChk" checked> 당첨자는 다음 경주에서 빼기</label>
+      <button id="resetBtn">전체 초기화</button>
+    </div>
+    <div class="status" id="status" style="color:#ffd9d0"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var COLORS = ['#ff4757','#ffa502','#2ed573','#1e90ff','#eccc68','#ff6b81','#7bed9f','#70a1ff','#5352ed','#ff7f50','#00d2d3','#f368e0'];
+  var state = { participants: [], winners: [], round: 1, open: true, excludeWinners: true };
+  var api = localStorage.getItem('lotteryApiUrl') || '';
+  var racing = false, soundOn = true;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var W = 900, H = 620, WORLD = 2600, FINISH = 2380;
+
+  /* ---------- 연결 ---------- */
+  function joinUrl() {
+    var base;
+    if (location.protocol.indexOf('http') === 0) {
+      base = location.origin + location.pathname.replace('lottery-host', 'lottery-join');
+      if (base.indexOf('lottery-join') < 0) base = 'https://suyoung798-design.github.io/suyoung-apps/lottery-join/';
+    } else {
+      base = 'https://suyoung798-design.github.io/suyoung-apps/lottery-join/';
+    }
+    return base + (api ? '?api=' + encodeURIComponent(api) : '');
+  }
+  function drawQr() {
+    $('qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data=' + encodeURIComponent(joinUrl());
+    $('qrHint').textContent = api
+      ? '이름만 넣으면 이 화면 명단에 바로 들어가요.'
+      : '먼저 아래 연결 주소를 한 번 저장해 주세요.';
+    $('setupBox').open = !api;
+  }
+  function call(payload) {
+    if (!api) return Promise.reject(new Error('연결 주소가 아직 없어요.'));
+    return fetch(api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data.ok) throw new Error(data.error || '연결에 실패했어요.');
+      return data.result;
+    });
+  }
+  function applyState(s) {
+    if (!s) return;
+    state = s;
+    render();
+  }
+  function refresh() {
+    if (!api || racing) return;
+    call({ action: 'getState' }).then(applyState).catch(function () {});
+  }
+  setInterval(refresh, 2000);
+
+  $('saveApi').onclick = function () {
+    var v = $('apiInput').value.trim();
+    if (!/^https:\/\/script\.google\.com\//.test(v)) {
+      $('apiStatus').textContent = '주소가 맞는지 확인해 주세요. script.google.com 으로 시작해야 해요.';
+      return;
+    }
+    api = v;
+    localStorage.setItem('lotteryApiUrl', api);
+    $('apiStatus').textContent = '저장했어요. 명단을 불러오는 중이에요…';
+    drawQr();
+    call({ action: 'getState' }).then(function (s) {
+      applyState(s);
+      $('apiStatus').textContent = '연결됐어요! 이제 QR로 이름을 받을 수 있어요.';
+    }).catch(function (e) {
+      $('apiStatus').textContent = '연결이 안 돼요: ' + e.message + ' 배포 설정을 확인해 주세요.';
+    });
+  };
+  if (api) $('apiInput').value = api;
+
+  /* ---------- 명단 ---------- */
+  function eligible() {
+    var won = {};
+    state.winners.forEach(function (w) { won[w.name] = true; });
+    return state.participants.filter(function (p) {
+      return !(state.excludeWinners && won[p.name]);
+    });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+  function render() {
+    $('roundLabel').textContent = state.round + '번째 추첨';
+    $('countLabel').textContent = '참가자 ' + state.participants.length + '명' +
+      (state.open ? '' : ' · 마감됨');
+    $('openBtn').textContent = state.open ? '참가 마감하기' : '참가 다시 열기';
+    $('excludeChk').checked = !!state.excludeWinners;
+    var won = {};
+    state.winners.forEach(function (w) { won[w.name] = true; });
+    $('people').innerHTML = state.participants.map(function (p) {
+      var out = state.excludeWinners && won[p.name];
+      return '<li style="' + (out ? 'opacity:.45' : '') + '">' +
+        '<span class="dot" style="background:' + p.color + '"></span>' +
+        '<span class="name">' + esc(p.name) + (out ? ' (당첨됨)' : '') + '</span>' +
+        '<button class="del" data-del="' + p.id + '">삭제</button></li>';
+    }).join('') || '<li>아직 참가자가 없어요. QR을 찍어 이름을 넣어 보세요.</li>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (btn) {
+      btn.onclick = function () { removePerson(btn.getAttribute('data-del')); };
+    });
+    $('winners').innerHTML = state.winners.map(function (w) {
+      return '<li><span class="name">🏆 ' + w.round + '번째 · ' + esc(w.name) + '</span></li>';
+    }).join('') || '<li>아직 당첨자가 없어요.</li>';
+    if (!racing) drawIdle();
+  }
+  function localAdd(name) {
+    name = name.trim();
+    if (!name) throw new Error('이름을 넣어 주세요.');
+    if (state.participants.some(function (p) { return p.name === name; })) {
+      throw new Error('이미 참여한 이름이에요.');
+    }
+    state.participants.push({
+      id: 'local-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+      name: name,
+      color: COLORS[state.participants.length % COLORS.length]
+    });
+    render();
+  }
+  function addPerson(name) {
+    if (!api) { try { localAdd(name); } catch (e) { setStatus(e.message); } return; }
+    call({ action: 'add', name: name }).then(function (r) { applyState(r.state); })
+      .catch(function (e) { setStatus(e.message); });
+  }
+  function removePerson(id) {
+    if (!api) {
+      state.participants = state.participants.filter(function (p) { return p.id !== id; });
+      render(); return;
+    }
+    call({ action: 'remove', id: id }).then(function (r) { applyState(r.state); })
+      .catch(function (e) { setStatus(e.message); });
+  }
+  $('addBtn').onclick = function () {
+    addPerson($('addName').value);
+    $('addName').value = '';
+  };
+  $('addName').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('addBtn').click();
+  });
+  $('openBtn').onclick = function () {
+    var next = !state.open;
+    if (!api) { state.open = next; render(); return; }
+    call({ action: 'setOpen', open: next }).then(function (r) { applyState(r.state); })
+      .catch(function (e) { setStatus(e.message); });
+  };
+  $('excludeChk').onchange = function () {
+    var v = $('excludeChk').checked;
+    if (!api) { state.excludeWinners = v; render(); return; }
+    call({ action: 'setExcludeWinners', excludeWinners: v })
+      .then(function (r) { applyState(r.state); })
+      .catch(function (e) { setStatus(e.message); });
+  };
+  $('resetBtn').onclick = function () {
+    if (!confirm('참가자와 당첨 기록을 모두 지울까요?')) return;
+    if (!api) {
+      state = { participants: [], winners: [], round: 1, open: true, excludeWinners: true };
+      render(); return;
+    }
+    call({ action: 'reset' }).then(applyState).catch(function (e) { setStatus(e.message); });
+  };
+  function setStatus(t) { $('status').textContent = t; }
+
+  /* ---------- 소리 ---------- */
+  var audio = null, master = null, rollGain = null;
+  function ensureAudio() {
+    if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+    try {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      master = audio.createGain();
+      master.gain.value = 0.95;
+      master.connect(audio.destination);
+    } catch (e) { audio = null; }
+  }
+  function tone(freq, dur, type, vol, when) {
+    if (!soundOn || !audio) return;
+    var t = audio.currentTime + (when || 0);
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || 'square';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noiseBurst(dur, vol, filterFreq, when) {
+    if (!soundOn || !audio) return;
+    var t = audio.currentTime + (when || 0);
+    var len = Math.floor(audio.sampleRate * dur);
+    var buf = audio.createBuffer(1, len, audio.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var src = audio.createBufferSource(); src.buffer = buf;
+    var f = audio.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = filterFreq || 1200;
+    var g = audio.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t);
+  }
+  var lastHit = 0;
+  function hitSound() {
+    var now = performance.now();
+    if (now - lastHit < 70) return;
+    lastHit = now;
+    noiseBurst(0.07, 0.35, 700 + Math.random() * 900);
+  }
+  function startRoll() {
+    if (!soundOn || !audio || rollGain) return;
+    var len = audio.sampleRate * 2;
+    var buf = audio.createBuffer(1, len, audio.sampleRate);
+    var d = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++) { last = last * 0.92 + (Math.random() * 2 - 1) * 0.35; d[i] = last; }
+    var src = audio.createBufferSource(); src.buffer = buf; src.loop = true;
+    var f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    rollGain = audio.createGain(); rollGain.gain.value = 0.55;
+    src.connect(f); f.connect(rollGain); rollGain.connect(master);
+    src.start();
+    rollGain._src = src;
+  }
+  function stopRoll() {
+    if (rollGain) { try { rollGain._src.stop(); } catch (e) {} rollGain = null; }
+  }
+  function fanfare() {
+    [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) {
+      tone(f, 0.34, 'square', 0.55, i * 0.16);
+      tone(f / 2, 0.34, 'triangle', 0.5, i * 0.16);
+    });
+    noiseBurst(1.6, 0.6, 1600, 0.1);
+    noiseBurst(1.2, 0.45, 2400, 0.5);
+  }
+  $('soundBtn').onclick = function () {
+    soundOn = !soundOn;
+    $('soundBtn').textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    if (!soundOn) stopRoll();
+  };
+
+  /* ---------- 경주 ---------- */
+  var slopes = [
+    [40, 420, 560, 560], [860, 700, 340, 840], [40, 980, 560, 1120],
+    [860, 1260, 340, 1400], [40, 1540, 560, 1680], [860, 1820, 340, 1960]
+  ];
+  var pegs = [];
+  for (var row = 0; row < 5; row++) {
+    for (var col = 0; col < 7; col++) {
+      pegs.push({ x: 110 + col * 115 + (row % 2) * 55, y: 620 + row * 330 + (col % 3) * 36, r: 13 });
+    }
+  }
+  var spinners = [
+    { x: 450, y: 900, len: 210, speed: 2.6, phase: 0 },
+    { x: 250, y: 1460, len: 190, speed: -3.1, phase: 1.4 },
+    { x: 650, y: 1740, len: 190, speed: 3.4, phase: 2.6 },
+    { x: 450, y: 2050, len: 230, speed: -2.8, phase: 0.7 }
+  ];
+  var funnel = [[60, 2140, 400, 2380], [840, 2140, 500, 2380]];
+  var balls = [], confetti = [], cameraY = 0, raceStart = 0, winner = null, shake = 0;
+
+  function drawIdle() {
+    ctx.fillStyle = '#7a0d00';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.font = '900 44px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    var n = eligible().length;
+    ctx.fillText(n ? '공 ' + n + '개 준비 완료!' : '참가자를 기다리고 있어요', W / 2, H / 2 - 16);
+    ctx.font = '700 26px system-ui, sans-serif';
+    ctx.fillStyle = '#ffd32a';
+    ctx.fillText(n ? '경주 시작 버튼을 눌러 주세요' : 'QR을 찍고 이름을 넣어 주세요', W / 2, H / 2 + 34);
+    eligible().slice(0, 14).forEach(function (p, i) {
+      var x = 90 + (i % 7) * 120, y = 120 + Math.floor(i / 7) * 110;
+      drawBall({ x: x, y: y, r: 34, color: p.color, name: p.name }, false, 1);
+    });
+  }
+  function drawBall(b, isLeader, scale) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.scale(scale, scale);
+    if (isLeader) {
+      ctx.shadowColor = '#ffd32a';
+      ctx.shadowBlur = 34;
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = b.color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = isLeader ? 6 : 3;
+    ctx.strokeStyle = isLeader ? '#ffd32a' : 'rgba(255,255,255,.85)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-b.r * 0.35, -b.r * 0.4, b.r * 0.28, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.fill();
+    ctx.restore();
+    // 이름표
+    ctx.save();
+    ctx.font = '900 ' + (isLeader ? 30 : 24) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    var label = (isLeader ? '👑 ' : '') + b.name;
+    var w = ctx.measureText(label).width + 22;
+    ctx.fillStyle = isLeader ? '#ffd32a' : 'rgba(255,255,255,.95)';
+    roundRect(b.x - w / 2, b.y - b.r - (isLeader ? 52 : 44), w, isLeader ? 40 : 34, 12);
+    ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.fillText(label, b.x, b.y - b.r - (isLeader ? 22 : 19));
+    ctx.restore();
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawTrack(t) {
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#a4161a');
+    grad.addColorStop(1, '#660708');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    var sx = shake ? (Math.random() - 0.5) * shake : 0;
+    var sy = shake ? (Math.random() - 0.5) * shake : 0;
+    ctx.translate(sx, sy - cameraY);
+    // 결승선
+    ctx.fillStyle = '#ffd32a';
+    ctx.fillRect(380, FINISH, 140, 14);
+    ctx.font = '900 34px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🏁 결승', 450, FINISH + 58);
+    // 비탈길과 깔때기
+    ctx.lineCap = 'round';
+    slopes.concat(funnel).forEach(function (s) {
+      ctx.strokeStyle = '#f5f3f4';
+      ctx.lineWidth = 20;
+      ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.stroke();
+      ctx.strokeStyle = '#ffb703';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(s[0], s[1] - 7); ctx.lineTo(s[2], s[3] - 7); ctx.stroke();
+    });
+    // 점 장애물
+    pegs.forEach(function (p) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd32a'; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke();
+    });
+    // 회전 막대
+    spinners.forEach(function (s) {
+      var a = s.phase + t * s.speed;
+      var x1 = s.x + Math.cos(a) * s.len / 2, y1 = s.y + Math.sin(a) * s.len / 2;
+      var x2 = s.x - Math.cos(a) * s.len / 2, y2 = s.y - Math.sin(a) * s.len / 2;
+      ctx.strokeStyle = '#00d2d3'; ctx.lineWidth = 22;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(s.x, s.y, 17, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+    });
+    // 속도선
+    if (racing) {
+      ctx.strokeStyle = 'rgba(255,255,255,.35)';
+      ctx.lineWidth = 4;
+      for (var i = 0; i < 16; i++) {
+        var lx = Math.random() * W, ly = cameraY + Math.random() * H;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 46 + Math.random() * 50); ctx.stroke();
+      }
+    }
+    var leader = balls.slice().sort(function (a, b) { return b.y - a.y; })[0];
+    balls.forEach(function (b) { drawBall(b, b === leader, b === leader ? 1.12 : 1); });
+    // 색종이
+    confetti.forEach(function (c) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-7, -4, 14, 8);
+      ctx.restore();
+    });
+    ctx.restore();
+    if (leader && racing) {
+      ctx.font = '900 30px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      var text = '지금 1등: ' + leader.name;
+      var w = ctx.measureText(text).width + 34;
+      ctx.fillStyle = '#ffd32a';
+      roundRect(16, 14, w, 50, 14); ctx.fill();
+      ctx.fillStyle = '#7a2d00';
+      ctx.fillText(text, 33, 50);
+    }
+  }
+  function collideSegment(b, x1, y1, x2, y2, thick, boostX, boostY) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len2 = dx * dx + dy * dy;
+    var t = Math.max(0, Math.min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / len2));
+    var px = x1 + dx * t, py = y1 + dy * t;
+    var ox = b.x - px, oy = b.y - py;
+    var dist = Math.hypot(ox, oy);
+    var min = b.r + thick;
+    if (dist < min && dist > 0.001) {
+      var nx = ox / dist, ny = oy / dist;
+      b.x = px + nx * min;
+      b.y = py + ny * min;
+      var vn = b.vx * nx + b.vy * ny;
+      if (vn < 0) {
+        b.vx -= 1.55 * vn * nx;
+        b.vy -= 1.55 * vn * ny;
+        b.vx *= 0.985; b.vy *= 0.985;
+        if (Math.abs(vn) > 130) hitSound();
+      }
+      if (boostX || boostY) { b.vx += boostX || 0; b.vy += boostY || 0; }
+    }
+  }
+  function stepPhysics(dt, t) {
+    balls.forEach(function (b) {
+      b.vy += 1500 * dt;
+      b.vx *= 0.999;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.x < b.r + 8) { b.x = b.r + 8; b.vx = Math.abs(b.vx) * 0.72; }
+      if (b.x > W - b.r - 8) { b.x = W - b.r - 8; b.vx = -Math.abs(b.vx) * 0.72; }
+      slopes.concat(funnel).forEach(function (s) { collideSegment(b, s[0], s[1], s[2], s[3], 10); });
+      pegs.forEach(function (p) {
+        var ox = b.x - p.x, oy = b.y - p.y, dist = Math.hypot(ox, oy), min = b.r + p.r;
+        if (dist < min && dist > 0.001) {
+          var nx = ox / dist, ny = oy / dist;
+          b.x = p.x + nx * min; b.y = p.y + ny * min;
+          var vn = b.vx * nx + b.vy * ny;
+          if (vn < 0) {
+            b.vx -= 1.8 * vn * nx; b.vy -= 1.8 * vn * ny;
+            hitSound();
+          }
+        }
+      });
+      spinners.forEach(function (s) {
+        var a = s.phase + t * s.speed;
+        var x1 = s.x + Math.cos(a) * s.len / 2, y1 = s.y + Math.sin(a) * s.len / 2;
+        var x2 = s.x - Math.cos(a) * s.len / 2, y2 = s.y - Math.sin(a) * s.len / 2;
+        collideSegment(b, x1, y1, x2, y2, 11, -Math.sin(a) * s.speed * 34, Math.cos(a) * s.speed * 20);
+      });
+      // 멈춤 방지
+      if (Math.hypot(b.vx, b.vy) < 55 && b.y < FINISH - 60) {
+        b.vx += (Math.random() - 0.5) * 260;
+        b.vy += 190;
+      }
+      // 마지막 깔때기 빨아들이기
+      if (b.y > 2080) {
+        b.vx += (450 - b.x) * 2.4 * dt;
+        b.vy += 420 * dt;
+      }
+    });
+    // 공끼리 부딪히기
+    for (var i = 0; i < balls.length; i++) {
+      for (var j = i + 1; j < balls.length; j++) {
+        var a = balls[i], b = balls[j];
+        var ox = b.x - a.x, oy = b.y - a.y;
+        var dist = Math.hypot(ox, oy), min = a.r + b.r;
+        if (dist < min && dist > 0.001) {
+          var nx = ox / dist, ny = oy / dist, push = (min - dist) / 2;
+          a.x -= nx * push; a.y -= ny * push;
+          b.x += nx * push; b.y += ny * push;
+          var rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+          var vn = rvx * nx + rvy * ny;
+          if (vn < 0) {
+            a.vx += vn * nx * 0.82; a.vy += vn * ny * 0.82;
+            b.vx -= vn * nx * 0.82; b.vy -= vn * ny * 0.82;
+            if (Math.abs(vn) > 150) hitSound();
+          }
+        }
+      }
+    }
+  }
+  var lastRank = 0;
+  function renderRanking() {
+    var sorted = balls.slice().sort(function (a, b) { return b.y - a.y; });
+    $('ranking').innerHTML = sorted.map(function (b, i) {
+      return '<li><span class="dot" style="background:' + b.color + '"></span>' +
+        '<span class="name">' + (i + 1) + '등 · ' + esc(b.name) + '</span></li>';
+    }).join('');
+  }
+  function overlay(huge, sub) {
+    $('ovHuge').textContent = huge;
+    $('ovSub').textContent = sub || '';
+    $('overlay').className = 'overlay show';
+  }
+  function hideOverlay() { $('overlay').className = 'overlay'; }
+
+  $('startBtn').onclick = function () {
+    if (racing) return;
+    var list = eligible();
+    if (list.length < 2) {
+      setStatus('경주하려면 참가자가 2명 이상 필요해요. 지금은 ' + list.length + '명이에요.');
+      return;
+    }
+    ensureAudio();
+    racing = true;
+    winner = null;
+    confetti = [];
+    $('startBtn').disabled = true;
+    balls = list.map(function (p, i) {
+      var col = i % 8, row = Math.floor(i / 8);
+      return {
+        name: p.name, color: p.color, r: list.length > 40 ? 24 : 31,
+        x: 90 + col * 103 + (Math.random() - 0.5) * 26,
+        y: 90 + row * 74,
+        vx: (Math.random() - 0.5) * 130, vy: 0
+      };
+    });
+    cameraY = 0;
+    renderRanking();
+    var seq = ['READY', '3', '2', '1', 'GO!'];
+    var idx = 0;
+    function count() {
+      overlay(seq[idx], idx === 0 ? '준비하세요!' : '');
+      if (seq[idx] === 'GO!') { tone(1047, 0.55, 'square', 0.65); noiseBurst(0.7, 0.55, 1500); }
+      else tone(seq[idx] === 'READY' ? 523 : 784, 0.28, 'square', 0.6);
+      drawTrack(0);
+      idx++;
+      if (idx < seq.length) setTimeout(count, idx === 1 ? 750 : 620);
+      else setTimeout(beginRace, 430);
+    }
+    count();
+  };
+  function beginRace() {
+    hideOverlay();
+    raceStart = performance.now();
+    startRoll();
+    var last = performance.now();
+    function frame(now) {
+      if (!racing) return;
+      var dt = Math.min(0.033, (now - last) / 1000);
+      last = now;
+      var elapsed = (now - raceStart) / 1000;
+      var sub = 3;
+      for (var i = 0; i < sub; i++) stepPhysics(dt / sub, elapsed);
+      var leader = balls.slice().sort(function (a, b) { return b.y - a.y; })[0];
+      // 13초가 지나면 선두를 결승으로 밀어 15초 안에 끝나게
+      if (elapsed > 13 && leader.y < FINISH) {
+        leader.vy += 2600 * dt;
+        leader.vx += (450 - leader.x) * 5 * dt;
+      }
+      var targetY = Math.max(0, Math.min(WORLD - H, leader.y - 210));
+      cameraY += (targetY - cameraY) * 0.09;
+      shake = elapsed < 1.2 ? 9 : (leader.y > 2050 ? 7 : 2.5);
+      drawTrack(elapsed);
+      if (now - lastRank > 180) { lastRank = now; renderRanking(); }
+      var crossed = balls.filter(function (b) { return b.y >= FINISH && b.x > 360 && b.x < 540; })
+        .sort(function (a, b) { return b.y - a.y; })[0];
+      if (crossed || elapsed > 15.5) {
+        finishRace(crossed || leader);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function finishRace(w) {
+    racing = false;
+    winner = w;
+    stopRoll();
+    shake = 0;
+    cameraY = Math.max(0, Math.min(WORLD - H, w.y - 260));
+    for (var i = 0; i < 240; i++) {
+      confetti.push({
+        x: Math.random() * W, y: cameraY - 40 + Math.random() * 240,
+        vx: (Math.random() - 0.5) * 160, vy: 130 + Math.random() * 260,
+        rot: Math.random() * Math.PI, color: COLORS[i % COLORS.length]
+      });
+    }
+    overlay('팡!!! ' + w.name, '🎉 행운상 당첨을 축하드립니다 🎉');
+    fanfare();
+    renderRanking();
+    var start = performance.now();
+    (function confettiFrame(now) {
+      var dt = 0.016;
+      confetti.forEach(function (c) {
+        c.x += c.vx * dt; c.y += c.vy * dt; c.rot += dt * 7;
+      });
+      drawTrack((now - start) / 1000);
+      if (now - start < 4200) requestAnimationFrame(confettiFrame);
+      else { confetti = []; hideOverlay(); drawIdle(); }
+    })(start);
+    $('startBtn').disabled = false;
+    $('startBtn').textContent = '▶ 다음 경주 시작!';
+    if (api) {
+      call({ action: 'recordWinner', name: w.name }).then(applyState)
+        .catch(function (e) { setStatus('당첨 기록 저장에 실패했어요: ' + e.message); });
+    } else {
+      state.winners.push({ name: w.name, round: state.round });
+      state.round += 1;
+      setTimeout(render, 4300);
+    }
+  }
+
+  drawQr();
+  render();
+  refresh();
+})();
+</script>
+</body>
+</html>
