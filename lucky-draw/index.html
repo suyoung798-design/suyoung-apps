@@ -1682,10 +1682,13 @@ const WORLD = {
   funnelTopY: 2470, funnelBottomY: 2700, funnelHalfGap: 78
 };
 const PHYS = {
-  /* v4-bounce: high-elastic '탕탕!' pinball feel — sharp V-shaped pops back upward on every rail, pin, rotor and bumper hit */
-  G: 100, pinE: 0.88, pinScatter: 32, pairE: 0.82, bumpE: 1.08, bumpPop: 60, bumpKick: 95,
-  jitter: 38, stuckT: 1.3, stuckV: 7, spinE: 0.84, spinFric: 0.995, rockE: 0.82, rockFric: 0.992,
-  railE: 0.86, railFr: 0.0003, airDrag: 0.28, maxUp: 900, bounceMinV: 80,
+  /* v4-bounce: high-elastic '탕탕!' pinball feel — sharp V-shaped pops back upward on every rail, pin, rotor and bumper hit.
+     · airDrag 0.26: low drag while RISING so a pop does not lose its punch.
+     · fallDrag 0.90: falling keeps the old v2 descent drag so the rhythm (1st ~20 s, portal balance) stays intact.
+     · G 212 stays as v2. Values mirror the mini-app v3 '탕탕!' build. */
+  G: 212, pinE: 0.89, pinScatter: 32, pairE: 0.82, bumpE: 1.08, bumpPop: 60, bumpKick: 100,
+  jitter: 38, stuckT: 1.3, stuckV: 7, spinE: 0.83, spinFric: 0.995, rockE: 0.82, rockFric: 0.992,
+  railE: 0.86, railFr: 0.0003, airDrag: 0.26, fallDrag: 0.90, maxUp: 900, bounceMinV: 80,
   /* progress watchdog: a marble that makes < progMin px of downward progress for progT s gets a brief 'soft bounce' (low restitution)
      so a pin-trampoline hop can never stall the race — keeps 100% completion with the bouncy feel intact */
   progMin: 12, progT: 7.0, softT: 1.2, softK: 0.15,
@@ -2456,7 +2459,7 @@ function physicsStep(dt) {
     const m = marbles[i];
     m.vy += G * dt;
     m.vx *= (1 - 0.10 * dt);
-    if (PHYS.airDrag && !m.onRail) m.vy *= (1 - PHYS.airDrag * dt);
+    if (PHYS.airDrag && !m.onRail) m.vy *= (1 - ((m.vy >= 0 && PHYS.fallDrag > 0) ? PHYS.fallDrag : PHYS.airDrag) * dt);
     m.boostT -= dt;
     if (m.softT > 0) m.softT -= dt;
     if (!m.finished) {
