@@ -73,7 +73,7 @@ AI 마케팅·업무자동화·AI 에이전트">
 .review-pages button[aria-current]{background:#10243e;color:#f2d18b;border-color:#10243e}
 .review-pages button:disabled{opacity:.45;cursor:default}
 </style><link rel="stylesheet" href="activities.css"><script defer src="activities.js"></script><style id="connector-intro">
-.hero.connector{padding:0;background:linear-gradient(90deg,#091531 54%,white 54%)}
+.hero.connector{padding:0}
 .connector .hero-grid{gap:0;grid-template-columns:54% 46%;align-items:stretch}
 .connector .hero-copy{position:relative;isolation:isolate;background:linear-gradient(125deg,#091531,#101e40);color:white;padding:48px 8% 48px 0}
 .connector .orbit{position:absolute;right:0;top:0;width:39%;height:100%;pointer-events:none;z-index:-1}
@@ -113,6 +113,17 @@ AI 마케팅·업무자동화·AI 에이전트">
 .connector+.partners span{font-size:clamp(11px,3.62vw,16px)}
 .connector+.partners span:nth-of-type(n+3){border-top:1px solid #dce2ea}
 }
+@media(min-width:901px){
+.hero.connector{isolation:isolate;background:linear-gradient(100deg,#08142e 0%,#102442 43%,#344967 52%,#a5b5c7 63%,#f2f4f5 73%,#fffcf5 90%)}
+.connector .hero-grid{position:relative}
+.connector .hero-copy{background:none;isolation:auto;z-index:1}
+.connector .orbit{display:none}
+.connector .bridge{position:absolute;top:0;left:34%;width:83%;height:100%;pointer-events:none}
+.connector .hero-visual{background:radial-gradient(ellipse closest-side at 52% 49%,#fffefb 0%,rgba(255,252,242,.78) 53%,transparent 100%);position:relative;align-self:stretch;padding:0}
+.connector .hero-portrait-wrap{position:absolute;inset:0;align-items:flex-end}
+.connector .hero-portrait{height:min(44.85vw,564px,97%);width:100%;object-fit:contain;object-position:center bottom}
+}
+@media(max-width:900px){.connector .bridge{display:none}}
 </style>
 </head>
 <body>
@@ -152,6 +163,20 @@ AI 마케팅·업무자동화·AI 에이전트">
     <!-- ============ HERO ============ -->
     <section class="hero connector" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
+<svg class="bridge" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none" fill="none">
+<defs>
+<linearGradient id="thread"><stop stop-color="#e9c378" stop-opacity="0"/><stop offset=".23" stop-color="#ffe3a1" stop-opacity=".68"/><stop offset=".58" stop-color="#b99148" stop-opacity=".58"/><stop offset="1" stop-color="#e0bb71" stop-opacity=".12"/></linearGradient>
+<radialGradient id="spark"><stop stop-color="#ffe5a1" stop-opacity=".75"/><stop offset="1" stop-color="#efc05e" stop-opacity="0"/></radialGradient>
+</defs>
+<g stroke="url(#thread)" stroke-width="1.3">
+<path d="M0 0 C370 55 65 490 555 345 S800 90 1050 150"/>
+<path opacity=".55" d="M0 -22 C395 45 90 518 555 369 S800 118 1050 168"/>
+<path opacity=".38" d="M0 32 C340 60 40 465 555 320 S800 65 1050 130"/>
+<path opacity=".72" d="M0 455 C285 420 275 73 600 126 S775 504 1050 451"/>
+<path opacity=".44" d="M0 479 C290 451 302 53 610 106 S793 481 1050 430"/>
+</g>
+<g transform="translate(181.875 192.5)"><circle r="17" fill="url(#spark)"/><circle r="3.6" fill="#e9bc61" stroke="#fff0bd"/></g><g transform="translate(555 345)"><circle r="17" fill="url(#spark)"/><circle r="3.6" fill="#e9bc61" stroke="#fff0bd"/></g><g transform="translate(600 126)"><circle r="17" fill="url(#spark)"/><circle r="3.6" fill="#e9bc61" stroke="#fff0bd"/></g><g transform="translate(794 187)"><circle r="17" fill="url(#spark)"/><circle r="3.6" fill="#e9bc61" stroke="#fff0bd"/></g><g transform="translate(330 365)"><circle r="17" fill="url(#spark)"/><circle r="3.6" fill="#e9bc61" stroke="#fff0bd"/></g>
+</svg>
         <div class="hero-copy">
 <svg class="orbit" viewBox="0 0 200 450" preserveAspectRatio="none" aria-hidden="true" fill="none">
 <g stroke="#eac574" stroke-width=".8" opacity=".34"><path d="M86 -10 Q220 130 68 197 T202 415"/><path d="M108 -10 Q244 130 90 197 T224 415"/><path d="M130 -10 Q268 130 112 197 T246 415"/><path d="M205 72 Q195 190 94 206 T30 455"/></g>
