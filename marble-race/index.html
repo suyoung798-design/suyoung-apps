@@ -211,7 +211,7 @@ body.mode-race .app{max-width:none}
 #pauseTag{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;padding:14px 22px;border-radius:18px;background:rgba(14,2,7,.82);border:1px solid var(--card-brd);font-family:var(--font-display);font-size:22px;letter-spacing:.02em;text-align:center;pointer-events:none;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 #pauseTag small{display:block;margin-top:4px;font-family:var(--font-ui);font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:0}
 
-#floatCtl{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;padding:5px;border-radius:18px;background:var(--ctl-bg);border:1px solid var(--ctl-brd);box-shadow:0 10px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100% - 12px)}
+#floatCtl{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;flex-wrap:nowrap;padding:5px;border-radius:18px;background:var(--ctl-bg);border:1px solid var(--ctl-brd);box-shadow:0 10px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100% - 12px)}
 .fbtn{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:46px;padding:0 10px;border-radius:13px;border:1px solid transparent;background:var(--btn-bg);font-size:13px;font-weight:800;white-space:nowrap;transition:transform .1s ease, border-color .15s}
 .fbtn:active{transform:scale(.95)}
 .fbtn:disabled{opacity:.45}
@@ -320,6 +320,49 @@ body.mode-race .app{max-width:none}
   #podium{width:126px}
   .pod-row{grid-template-columns:14px 8px minmax(0,1fr) auto;column-gap:3px;padding:0 3px}
   .pod-pct{font-size:calc(var(--podH,26px)*.48);min-width:24px}
+}
+
+/* ============================================================
+   SMARTPHONE RACE (<=768px or portrait): no left ranking bar — the board is
+   100vw x 100dvh, only an ultra-slim 1st-place capsule sits on top; tapping it
+   slides the full LIVE RANKING drawer in from the left (tap again / outside closes).
+   Desktop (>768px landscape) keeps the slim left ranking bar as before.
+   ============================================================ */
+.rank-badge,.rank-scrim{display:none}
+@media (max-width: 768px), (orientation: portrait){
+  .rank-badge{
+    display:inline-flex;align-items:center;gap:5px;position:absolute;z-index:12;
+    left:50%;top:calc(max(8px, env(safe-area-inset-top)) + 50px);transform:translateX(-50%);
+    max-width:calc(100vw - 24px);min-height:34px;padding:0 13px;border-radius:999px;
+    background:var(--ctl-bg);border:1px solid var(--card-brd);color:#fff;
+    font-family:var(--font-display);font-weight:400;font-size:14px;line-height:1;letter-spacing:.01em;white-space:nowrap;
+    box-shadow:0 8px 22px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;
+    transition:opacity .2s ease, transform .12s ease;
+  }
+  .rank-badge .rb-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .rank-badge b{font-family:var(--font-num);font-weight:700;color:var(--accent2);font-size:16px}
+  .rank-badge .rb-caret{flex:none;font-size:11px;color:var(--sub);transition:transform .2s ease}
+  body.rank-open .rank-badge .rb-caret{transform:rotate(180deg)}
+  .rank-badge:active{transform:translateX(-50%) scale(.97)}
+  .rank-scrim{display:block;position:absolute;inset:0;z-index:11;background:rgba(8,1,4,.52);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  body.rank-open .rank-scrim{opacity:1;pointer-events:auto}
+  #podium{
+    top:calc(max(8px, env(safe-area-inset-top)) + 94px);left:8px;bottom:calc(72px + env(safe-area-inset-bottom));
+    width:min(304px,80vw);padding:10px 8px 8px;gap:3px;border-radius:16px;z-index:14;
+    transform:translateX(calc(-100% - 16px));opacity:0;pointer-events:none;
+    transition:transform .24s cubic-bezier(.2,.9,.25,1),opacity .2s ease;
+  }
+  body.rank-open #podium{transform:none;opacity:1;pointer-events:auto}
+  .pod-row{grid-template-columns:20px 11px minmax(0,1fr) auto;column-gap:5px;padding:0 6px;border-radius:8px}
+  .pod-pct{min-width:36px}
+  #stageBadge{top:calc(max(8px, env(safe-area-inset-top)) + 92px);right:8px}
+  #floatCtl{flex-wrap:nowrap;gap:3px;padding:4px;max-width:calc(100% - 8px)}
+  .fbtn{padding:0 8px;font-size:12.5px;gap:3px;min-width:0}
+  .fbtn .fico{font-size:13px}
+  #stageBox.celebrating .rank-badge{opacity:0;pointer-events:none}
+}
+@media (max-width: 350px){
+  .fbtn{padding:0 5px;font-size:11.5px}
 }
 @media (prefers-reduced-motion: reduce){
   #celebration .sunburst{animation:none}
@@ -495,6 +538,8 @@ body.mode-race .app{max-width:none}
 
     <div id="stageBox">
       <canvas id="stage" aria-label="핀볼 레이스 화면"></canvas>
+      <button class="rank-badge" id="rankBadge" type="button" aria-controls="podium" aria-expanded="false" aria-label="실시간 순위 열고 닫기"><span class="rb-txt" id="rankBadgeText">🥇 1위 —</span><span class="rb-caret" aria-hidden="true">▾</span></button>
+      <div class="rank-scrim" id="rankScrim" aria-hidden="true"></div>
       <div id="stageBadge">STAGE 1 · 지그재그</div>
       <div id="countTag" hidden></div>
       <div id="pauseTag" hidden>⏸ 일시정지<small>아래 ‘계속’을 누르면 이어서 출발!</small></div>
@@ -1429,6 +1474,7 @@ function updateCountChip() { if ($('countChip')) $('countChip').textContent = ra
 
 function startCountdown() {
   resetRace();
+  setRankDrawer(false);
   state = 'countdown'; paused = false; pauseSilent = false;
   countdownT = 3.4; countdownShown = -1; raceAcc = 0; countTagOffAt = 0;
   lastRace = { startAt: nowMs(), goAt: 0, winAt: 0 };
@@ -1439,6 +1485,7 @@ function startCountdown() {
 }
 function releaseMarbles(silent) {
   for (const m of marbles) { m.vx = (Math.random() - 0.5) * 50; m.vy = 15 + Math.random() * 35; }
+  mrPaceReset();
   state = 'racing';
   lastRace.goAt = nowMs();
   raceAcc = 0;
@@ -1471,6 +1518,7 @@ function nextRound() {
 }
 function goLobby() {
   state = 'lobby'; paused = false;
+  setRankDrawer(false);
   Sfx.bgmStop();
   hideCelebration();
   document.body.classList.remove('mode-race'); document.body.classList.add('mode-lobby');
@@ -1876,6 +1924,7 @@ function fitCelebName(name) {
 
 function showCelebration() {
   const el = $('celebration');
+  setRankDrawer(false);
   el.hidden = false;
   if (stageBox) stageBox.classList.add('celebrating');
   const fl = $('flashLayer');
@@ -2172,7 +2221,10 @@ function buildPodiumDom() {
 function sizePodium() {
   const p = $('podium'); if (!p) return;
   const n = Math.max(podiumEls.length, 1);
-  const avail = (p.clientHeight || 620) - 10 - Math.max(0, n - 1) * 2;
+  const cs = getComputedStyle(p);
+  const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  const gapV = (parseFloat(cs.rowGap) || 0) * Math.max(0, n - 1);
+  const avail = (p.clientHeight || 620) - padV - gapV - 2;
   const rowH = clamp(Math.floor(avail / n), 20, 40);
   p.style.setProperty('--podH', rowH + 'px');
 }
@@ -2192,6 +2244,7 @@ function computeOrder() {
 }
 function updatePodium(force) {
   const order = computeOrder();
+  updateLeaderBadge(order);
   for (let i = 0; i < podiumEls.length; i++) {
     const pr = podiumEls[i], m = order[i];
     if (!m) { pr.row.style.visibility = 'hidden'; continue; }
@@ -2209,6 +2262,26 @@ function updatePodium(force) {
     if (force || pr.last.w !== pct) { pr.last.w = pct; pr.bar.style.width = pct + '%'; }
   }
 }
+/* smartphone leader capsule (top, <=768px or portrait): 🥇 1위 유하은 · 96% ▾ — live as the leader changes */
+function updateLeaderBadge(order) {
+  const el = $('rankBadgeText'); if (!el) return;
+  const m = order && order.length ? order[0] : null;
+  let html = '🥇 1위 —';
+  if (m) {
+    const pct = m.finished ? '도착' : Math.floor(progressOf(m) * 100) + '%';
+    html = '🥇 1위 ' + escHtml(m.name) + ' · <b>' + escHtml(pct) + '</b>';
+  }
+  if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; }
+  const b = $('rankBadge'); if (b) b.setAttribute('aria-label', '실시간 순위 열고 닫기 · 현재 1위 ' + (m ? m.name : '—'));
+}
+function setRankDrawer(open) {
+  const on = !!open;
+  if (document.body.classList.contains('rank-open') === on) return;
+  document.body.classList.toggle('rank-open', on);
+  const b = $('rankBadge'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) { sizePodium(); updatePodium(true); }
+}
+function toggleRankDrawer() { setRankDrawer(!document.body.classList.contains('rank-open')); Sfx.ui(); }
 function stageIndexForY(y) {
   if (y < STAGE_Y[0]) return 0;
   if (y < STAGE_Y[1]) return 1;
@@ -2540,6 +2613,47 @@ function drawFx(c, th) {
 }
 
 /* ---------------------------------------------------------------------
+   13b. RACE PACE GOVERNOR — pure race time (after the 3·2·1 countdown) lands in 23~27 s
+   ---------------------------------------------------------------------
+   Bounce restitution / 5 stages / boosters stay untouched. Game time is eased around a
+   pace line between tMin (fastest allowed 1st-place finish) and tMax (slowest): a runaway
+   leader is slowed slightly, a dragging field is eased slightly faster (k in [kMin,kMax]).
+   Sim and live both advance through mrPaceScale(realDt). */
+const MR_PACE = { tMin: 24.0, tMax: 25.5, gain: 6.0, tau: 0.35, kMin: 0.42, kMax: 1.70, k: 1, wall: 0, on: true };
+const mrPaceDbg = { n: 0, kSum: 0, kMin: 9, kMax: 0, log: [] };
+function mrPaceReset() {
+  MR_PACE.k = 1; MR_PACE.wall = 0;
+  mrPaceDbg.n = 0; mrPaceDbg.kSum = 0; mrPaceDbg.kMin = 9; mrPaceDbg.kMax = 0; mrPaceDbg.log = [];
+}
+function mrPaceScale(dtRaw) {
+  if (!MR_PACE.on || !geom || state !== 'racing') { MR_PACE.k = 1; return 1; }
+  MR_PACE.wall += dtRaw;
+  let lead = -1;
+  for (let i = 0; i < marbles.length; i++) { const m = marbles[i]; if (!m.finished && !m.gone && m.y > lead) lead = m.y; }
+  if (lead < 0) return MR_PACE.k;
+  const p = clamp((lead - WORLD.startY) / (WORLD.finishY - WORLD.startY), 0, 1);
+  const lo = clamp(MR_PACE.wall / MR_PACE.tMin, 0, 1);     // fastest allowed progress line
+  const hi = clamp(MR_PACE.wall / MR_PACE.tMax, 0, 1);     // slowest allowed progress line
+  let target = 1;
+  if (MR_PACE.wall > 0.8) {
+    if (p > lo) target = 1 - MR_PACE.gain * (p - lo);
+    else if (p < hi) target = 1 + MR_PACE.gain * (hi - p);
+    target = clamp(target, MR_PACE.kMin, MR_PACE.kMax);
+  }
+  const a = 1 - Math.exp(-Math.max(0.0005, dtRaw) / MR_PACE.tau);
+  MR_PACE.k += (target - MR_PACE.k) * a;
+  if (simActive) {
+    mrPaceDbg.kSum += MR_PACE.k * dtRaw; mrPaceDbg.n += dtRaw;
+    if (MR_PACE.k < mrPaceDbg.kMin) mrPaceDbg.kMin = MR_PACE.k;
+    if (MR_PACE.k > mrPaceDbg.kMax) mrPaceDbg.kMax = MR_PACE.k;
+    if (mrPaceDbg.log.length < 80 && Math.floor(MR_PACE.wall * 2) !== Math.floor((MR_PACE.wall - dtRaw) * 2)) {
+      mrPaceDbg.log.push([Math.round(MR_PACE.wall * 10) / 10, Math.round(p * 100), Math.round(MR_PACE.k * 100) / 100]);
+    }
+  }
+  return MR_PACE.k;
+}
+
+/* ---------------------------------------------------------------------
    14. MAIN LOOP
    --------------------------------------------------------------------- */
 function frame(now) {
@@ -2554,9 +2668,10 @@ function frame(now) {
     else if (countdownT > 0.35) { if (countdownShown !== 3) { countdownShown = 3; showCountTag('1', false); Sfx.beep(2); } }
     else if (state === 'countdown') { releaseMarbles(false); }
   } else if (state === 'racing' && !paused) {
-    raceAcc += dt * S.speed;
+    const pk = mrPaceScale(dt);
+    raceAcc += dt * S.speed * pk;
     let steps = 0;
-    const maxSteps = Math.ceil(0.05 * S.speed / SUB) + 4;
+    const maxSteps = Math.ceil(0.05 * S.speed * pk / SUB) + 4;
     while (raceAcc >= SUB && steps < maxSteps && state === 'racing') {
       physicsStep(SUB); raceAcc -= SUB; steps++;
     }
@@ -3164,6 +3279,15 @@ function initHost() {
   $('btnAgain').addEventListener('click', () => { restartRace(); toast('같은 명단으로 다시 출발!', 1300); });
   $('btnSound').addEventListener('click', () => { Sfx.unlock(); toggleMute(); });
   $('btnLobby').addEventListener('click', goLobby);
+  $('rankBadge').addEventListener('click', (e) => { e.stopPropagation(); toggleRankDrawer(); });
+  $('rankScrim').addEventListener('click', () => setRankDrawer(false));
+  const rh = document.querySelector('#race .race-head');
+  if (rh) rh.addEventListener('click', () => { if (document.body.classList.contains('rank-open')) setRankDrawer(false); });
+  if (window.matchMedia) {
+    const drawMq = window.matchMedia('(max-width: 768px), (orientation: portrait)');
+    const onDrawMq = () => { if (!drawMq.matches) setRankDrawer(false); sizePodium(); if (state !== 'lobby') updatePodium(true); };
+    if (drawMq.addEventListener) drawMq.addEventListener('change', onDrawMq);
+  }
   $('wcNext').addEventListener('click', nextRound);
   $('wcCopy').addEventListener('click', copyResult);
   $('wcSave').addEventListener('click', saveResultImage);
@@ -3183,6 +3307,7 @@ function initHost() {
     const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable);
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal-back').forEach((m) => { m.hidden = true; });
+      if (document.body.classList.contains('rank-open')) setRankDrawer(false);
       return;
     }
     if (inField) return;
@@ -3219,12 +3344,14 @@ function simRace(maxSec, opts) {
   releaseMarbles(true);
   state = 'racing';
   raceStats.t = 0;
-  let t = 0, nextSample = 0;
+  let t = 0, nextSample = 0, wallFirst = null;
   const samples = o.trace ? [] : null;
   const allTrace = (o.trace === 'slow') ? marbles.map(() => []) : null;
   let nextAll = 0;
   while (t < T && state === 'racing') {
-    physicsStep(SUB); t += SUB;
+    const k = mrPaceScale(SUB);
+    physicsStep(SUB * k); t += SUB;   // t = real (wall-clock) race time after release
+    if (wallFirst == null && finishOrder.length >= 1) wallFirst = r2(t);
     for (let i = 0; i < marbles.length; i++) {
       const m = marbles[i];
       if (m.gone) continue;
@@ -3243,7 +3370,8 @@ function simRace(maxSec, opts) {
   const done = state === 'celebrate';
   const stuckList = marbles.filter((m) => !m.finished).map((m) => ({ x: Math.round(m.x), y: Math.round(m.y), v: Math.round(Math.hypot(m.vx, m.vy)) }));
   const res = {
-    mode: S.mode, done, time: r2(raceStats.t), first: raceStats.first, finished: finishOrder.length, total: racers.length,
+    mode: S.mode, done, time: r2(raceStats.t), first: raceStats.first, firstWall: wallFirst, finished: finishOrder.length, total: racers.length,
+    paceAvg: mrPaceDbg.n ? Math.round(mrPaceDbg.kSum / mrPaceDbg.n * 100) / 100 : 1, paceMin: mrPaceDbg.kMin === 9 ? 1 : Math.round(mrPaceDbg.kMin * 100) / 100, paceMax: mrPaceDbg.kMax === 0 ? 1 : Math.round(mrPaceDbg.kMax * 100) / 100, paceLog: mrPaceDbg.log.slice(0, 80),
     stuck: stuckList.slice(0, 10), leadChanges: raceStats.leadChanges,
     upBounces: raceStats.upBounces, upAvgRise: raceStats.upBounces ? Math.round(raceStats.upRiseSum / raceStats.upBounces) : 0,
     upMaxRise: raceStats.upMaxRise, upMaxV: raceStats.upMaxV,
@@ -3314,6 +3442,8 @@ window.__mr = {
   tunePhys: (patch) => { Object.assign(PHYS, patch); return PHYS; },
   getHistory: () => S.history.slice(),
   getPodium: () => podiumEls.map((p) => ({ name: p.name.textContent, org: p.org.textContent, pct: p.pct.textContent, bar: p.bar.style.width })),
+  setRankDrawer: (open) => { setRankDrawer(open); return document.body.classList.contains('rank-open'); },
+  getRankBadge: () => ({ text: $('rankBadgeText') ? $('rankBadgeText').textContent : '', visible: !!($('rankBadge') && $('rankBadge').getClientRects().length), expanded: $('rankBadge') ? $('rankBadge').getAttribute('aria-expanded') : '', open: document.body.classList.contains('rank-open'), pace: MR_PACE.k }),
   marbleScreen: () => marbles.filter((m) => !m.gone && !m.finished).map((m) => ({ name: m.name, x: Math.round(m.x * view.s), y: Math.round((m.y - view.camY) * view.s), r: Math.round(m.r * view.s), vy: Math.round(m.vy) })),
   start: () => { if (state === 'lobby') startFromLobby(); else restartRace(); },
   next: nextRound,
