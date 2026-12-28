@@ -1636,6 +1636,40 @@ d.onclose=()=>frame.removeAttribute('src');
  small.addEventListener('change',()=>render(current));
 })();
 </script><script src="script.js"></script>
-<div class="dock" style="position:fixed;left:0;right:0;bottom:0;display:flex;z-index:99;background:#0f2340"><a href="tel:010-7597-1139" style="flex:1;color:#fff;text-align:center;padding:6px;text-decoration:none;font-weight:700">전화 걸기</a><a href="inquiry.html" style="flex:1;color:#0f2340;background:#e8c87a;text-align:center;padding:6px;text-decoration:none;font-weight:700">강의 문의</a></div><style>@media(max-width:767px){body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.dock{padding-bottom:env(safe-area-inset-bottom)}}@media(min-width:768px){.dock{display:none!important}}</style></body>
+<div class="dock" style="position:fixed;left:0;right:0;bottom:0;display:flex;z-index:99;background:#0f2340"><a href="tel:010-7597-1139" style="flex:1;color:#fff;text-align:center;padding:6px;text-decoration:none;font-weight:700">전화 걸기</a><a href="inquiry.html" style="flex:1;color:#0f2340;background:#e8c87a;text-align:center;padding:6px;text-decoration:none;font-weight:700">강의 문의</a></div><style>
+@media(max-width:767px){
+  body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+  .dock{padding-bottom:env(safe-area-inset-bottom)}
+  .dock:not(.is-visible){display:none!important}
+}
+@media(min-width:768px){.dock{display:none!important}}
+</style>
+<script>
+(function(){
+  const dock=document.querySelector('.dock');
+  const hero=document.querySelector('.hero.connector');
+  const header=document.querySelector('.site-header');
+  if(!dock||!hero)return;
+  let scheduled=false;
+  function updateDock(){
+    scheduled=false;
+    const top=header?Math.max(0,header.getBoundingClientRect().bottom):0;
+    dock.classList.toggle('is-visible',hero.getBoundingClientRect().bottom<=top);
+  }
+  function scheduleDock(){
+    if(!scheduled){scheduled=true;requestAnimationFrame(updateDock);}
+  }
+  updateDock();
+  window.addEventListener('scroll',scheduleDock,{passive:true});
+  window.addEventListener('resize',scheduleDock,{passive:true});
+  window.addEventListener('load',scheduleDock);
+  window.addEventListener('pageshow',scheduleDock);
+  if('ResizeObserver' in window){
+    const observer=new ResizeObserver(scheduleDock);
+    observer.observe(hero);
+    if(header)observer.observe(header);
+  }
+})();
+</script></body>
 </html>
 
