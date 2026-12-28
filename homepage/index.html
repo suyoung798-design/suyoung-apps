@@ -139,6 +139,15 @@ AI 마케팅·업무자동화·AI 에이전트">
 @media(max-width:900px){.connector .bridge{display:none}}
 </style>
 <style id="section-spacing">
+#about .certs>summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:15px 20px;border:1px solid #D5B574;border-radius:12px;background:#F8F6F0;color:#10253F;font-size:20px;font-weight:800;line-height:1.4;list-style:none;cursor:pointer}
+#about .certs>summary::-webkit-details-marker{display:none}
+#about .certs>summary::marker{content:""}
+#about .cert-summary-icon{flex:none;color:#B39250}
+#about .certs>summary::after{content:"";display:block;flex:none;width:10px;height:10px;margin-left:auto;margin-right:3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+#about .certs[open]>summary::after{transform:rotate(225deg)}
+#about .certs>summary:focus-visible{outline:3px solid #10253F;outline-offset:3px}
+#about .certs[open]>summary{margin-bottom:14px}
+@media(max-width:760px){#about .certs>summary{font-size:18px;padding:14px 16px;gap:10px}}
 .connector+.partners span{font-size:clamp(16px,1.72vw,18px)}
 #about,#programs,#history,#reviews,#faq{padding-block:74px}
 #about{padding-top:46px}
@@ -433,7 +442,7 @@ AI 마케팅·업무자동화·AI 에이전트">
           </div>
         </div>
 
-<details class="certs"><summary>보유 자격증 보기</summary>          <ul class="cert-grid">
+<details class="certs"><summary><svg class="cert-summary-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="5.5"/><path d="M8.5 12.3 6 22l6-3.3 6 3.3-2.5-9.7"/></svg><span>보유 자격증 11종 보기</span></summary>          <ul class="cert-grid">
             <li class="cert">인공지능콘텐츠강사 1, 2급</li>
             <li class="cert">AI챗GPT전문지도사</li>
             <li class="cert">스마트워크전문지도사 1, 2급</li>
