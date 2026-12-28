@@ -43,7 +43,7 @@ def update(page, items):
         attr = f' data-image="{html.escape(image)}"' if image else ''
         title = html.escape(title)
         cards.append(f'''<a class="press-item" data-press="{key}" data-date="{date}" data-title="{title}"{attr} href="https://www.aiedutoday.kr/ko-kr/articles/{key}" target="_blank" rel="noopener noreferrer">
-<span><small>AI교육투데이 · 김수영 기자　<time datetime="{date}">{date.replace('-','.')}</time></small><strong>{title}</strong></span>
+<span><small>AI교육투데이　<time datetime="{date}">{date.replace('-','.')}</time></small><strong>{title}</strong></span>
 <span class="press-link">기사 원문 보기 ↗</span></a>''')
     body = '\n'.join(cards[:3])
     if len(cards)>3:
