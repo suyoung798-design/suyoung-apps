@@ -186,7 +186,28 @@ AI 마케팅·업무자동화·AI 에이전트">
 #lecture-log .review-pages button{white-space:nowrap}
 @media(max-width:380px){#lecture-log .review-pages button{min-width:34px;padding:0 4px;font-size:13px}}
 </style>
-</head>
+<style id="contact-layout">
+#contact{padding-bottom:clamp(24px,3vw,40px)}
+#contact .contact-inner{text-align:center;word-break:keep-all}
+#contact .kicker{justify-content:center}
+#contact .kicker i{display:none}
+#contact .contact-lead,#contact h2{margin-inline:auto;text-wrap:balance}
+#studio-footer{padding-block:42px}
+#studio-footer .studio-columns{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:clamp(22px,4vw,62px);max-width:1100px}
+#studio-footer .studio-columns>div{min-width:0}
+#studio-footer strong{display:block;line-height:1.5;margin-bottom:10px}
+#studio-footer .studio-contact strong,#studio-footer .studio-channel strong{color:#eed294;font-size:16px;letter-spacing:.035em}
+#studio-footer nav{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px;word-break:keep-all}
+#studio-footer #ksy-open{padding-left:0!important;font-size:14px!important}
+@media(max-width:800px){
+ #studio-footer{padding-block:30px}
+ #studio-footer .studio-columns{grid-template-columns:1fr;gap:20px;text-align:center}
+ #studio-footer .studio-columns>div+div{border-top:1px solid #ffffff26;padding-top:19px}
+ #studio-footer .studio-contact{justify-items:center}
+ #studio-footer nav{display:flex;justify-content:center;gap:2px 18px;max-width:350px;margin:auto}
+ #contact h2{font-size:clamp(23px,6vw,30px)}
+}
+</style></head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
 
@@ -1436,15 +1457,8 @@ AI 마케팅·업무자동화·AI 에이전트">
             <p class="kicker"><i></i>09 · 강의 문의</p>
             <h2 id="contact-title">우리 기관에 맞는 AI 교육을 찾고 계신가요?</h2>
 <p class="contact-lead">교육 대상과 목적에 맞춰 강의와 컨설팅을 설계합니다.</p>
-<a class="btn" style="background:#f1d18b;color:#10243b;margin:16px 0" href="inquiry.html">맞춤형 강의 문의하기 →</a>
-<div class="contact-links">
-              <b>공식 채널</b>
-              <a href="https://talk.naver.com/profile/w45y49" target="_blank" rel="noopener noreferrer">네이버 톡톡</a>
-              <a href="https://blog.naver.com/crazyksy" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
-              <a href="https://crazyksy.tistory.com" target="_blank" rel="noopener noreferrer">티스토리 블로그</a>
-              <a href="https://crazyksy.blogspot.com" target="_blank" rel="noopener noreferrer">구글 블로그</a>
-              <a href="https://litt.ly/ai.gangsa" target="_blank" rel="noopener noreferrer">리틀리</a>
-            </div>
+<a class="btn" style="background:#f1d18b;color:#10243b;margin:22px 0 0" href="inquiry.html">맞춤형 강의 문의하기 →</a>
+
           </div>
         </div>
       </div>
@@ -1456,7 +1470,7 @@ AI 마케팅·업무자동화·AI 에이전트">
     <div class="wrap studio-columns">
       <div>
         <strong>AI&amp;디지털커넥트연구소</strong>
-        <div class="studio-info">대표 김수영 · <span>사업자등록번호 491-16-02689</span></div>
+        <div class="studio-info">대표 김수영<br><span>사업자등록번호 491-16-02689</span></div>
         <small>© 2026</small><button hidden id="ksy-open" type="button" style="background:none;border:0;color:#eed294;padding:10px;font:inherit;cursor:pointer">🔒 방문 통계</button>
 <dialog id="ksy-report" aria-label="방문 통계" style="margin:auto;padding:0;border:0;border-radius:14px;width:min(96vw,1100px);height:88dvh;background:white;color:#10243e">
 <div style="display:flex;align-items:center;justify-content:space-between;padding:0 15px;height:54px;background:#10243e;color:white">방문 통계<button type="button" style="background:white;color:#10243e;border:none;border-radius:6px;padding:8px 16px;cursor:pointer">닫기</button></div>
@@ -1480,10 +1494,16 @@ d.onclose=()=>frame.removeAttribute('src');
 })();
 </script>
       </div>
-      <div class="studio-contact">
+      <div class="studio-contact"><strong>Contact</strong>
         <a href="tel:010-7597-1139">010-7597-1139</a>
         <a href="mailto:suyoung798@gmail.com">suyoung798@gmail.com</a>
-        <nav aria-label="연구소 채널"><a href="https://www.instagram.com/pepermint_life">인스타그램</a><a href="https://naver.me/F8lkTrzp">네이버 인물정보</a></nav>
+        </div>
+      <div class="studio-channel"><strong>Official Channel</strong>
+        <nav aria-label="연구소 채널"><a href="https://talk.naver.com/profile/w45y49" target="_blank" rel="noopener noreferrer">네이버 톡톡</a>
+              <a href="https://blog.naver.com/crazyksy" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+              <a href="https://crazyksy.tistory.com" target="_blank" rel="noopener noreferrer">티스토리 블로그</a>
+              <a href="https://crazyksy.blogspot.com" target="_blank" rel="noopener noreferrer">구글 블로그</a>
+              <a href="https://litt.ly/ai.gangsa" target="_blank" rel="noopener noreferrer">리틀리</a><a href="https://www.instagram.com/pepermint_life">인스타그램</a><a href="https://naver.me/F8lkTrzp">네이버 인물정보</a></nav>
       </div>
     </div>
   </footer>
