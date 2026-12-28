@@ -304,6 +304,21 @@ AI 마케팅·업무자동화·AI 에이전트">
   .dock a[href^="tel:"] { animation-delay: 2.1s; }
 }
 </style>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .connector .hero-actions .btn-primary {
+    background-image: linear-gradient(105deg,transparent,rgba(255,255,255,.62),transparent),linear-gradient(110deg,#ffe6a1,#e6b953);
+    background-size: 42% 100%,100% 100%;
+    background-repeat: no-repeat;
+    background-position: -160% 0,0 0;
+    animation: heroGoldSweep 5.2s ease-in-out infinite;
+  }
+  @keyframes heroGoldSweep {
+    0%,12% {background-position:-160% 0,0 0}
+    38%,100% {background-position:260% 0,0 0}
+  }
+}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">본문 바로가기</a>
