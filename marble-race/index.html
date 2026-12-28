@@ -84,6 +84,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
 [hidden]{display:none !important}
 
 .app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:1120px;margin:0 auto}
+body.mode-race .app{max-width:none}
 
 /* ============================================================
    LOBBY
@@ -139,6 +140,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
 .start-btn{width:100%;min-height:60px;border:none;border-radius:20px;background:var(--pri-grad);color:var(--accent-ink);font-family:var(--font-display);font-size:24px;letter-spacing:.01em;box-shadow:0 14px 32px var(--glow), inset 0 2px 0 rgba(255,255,255,.5);transition:transform .12s ease}
 .start-btn:active{transform:scale(.975)}
 .start-btn:disabled{opacity:.5;filter:grayscale(.4)}
+.start-row{display:flex;flex-direction:column;gap:8px}
+.check-pill{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:13px;background:var(--input-bg);border:1.5px solid var(--input-brd);font-size:13.5px;font-weight:800;color:var(--text);cursor:pointer;white-space:nowrap}
+.check-pill input{width:19px;height:19px;margin:0;accent-color:var(--accent);cursor:pointer}
 
 .lob-side{min-width:0}
 .qr-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 14px 13px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--card-brd)}
@@ -147,7 +151,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
 .qr-box svg{width:100%;height:100%;display:block}
 .qr-na{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#6a1024;font-size:12.5px;font-weight:800;line-height:1.45;padding:8px}
 .qr-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
-.room-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--card-brd);font-size:12px;font-weight:800;color:var(--sub)}
+.room-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--card-brd);font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap}
 .room-chip b{font-family:var(--font-num);font-size:17px;letter-spacing:.08em;color:var(--accent);line-height:1}
 .net-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid transparent;white-space:nowrap}
 .net-badge i{width:8px;height:8px;border-radius:50%;background:currentColor;display:block}
@@ -157,39 +161,47 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
 .net-badge.offline{color:#ffb3a8;background:rgba(200,60,40,.16);border-color:rgba(255,150,140,.3)}
 @keyframes blink{50%{opacity:.25}}
 .qr-tip{margin:0;font-size:12px;font-weight:700;color:var(--muted);line-height:1.4;text-align:center}
+.qr-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;margin-top:1px}
+.qr-btn{min-height:44px;padding:0 6px;border-radius:12px;border:1px solid var(--btn-brd);background:var(--btn-bg);color:var(--text);font-weight:800;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.qr-btn:active{transform:scale(.97)}
 
 /* ============================================================
-   RACE SCREEN
+   RACE SCREEN — full-viewport 100dvh board + slim left ranking bar
    ============================================================ */
-#race{flex:1;min-height:0;display:flex;flex-direction:column}
-.race-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:10px 16px 4px}
-.kicker{font-size:12.5px;font-weight:900;color:var(--accent);letter-spacing:.02em;line-height:1.25}
-.rh-title{margin:2px 0 0;font-family:var(--font-display);font-weight:400;font-size:21px;letter-spacing:.01em;line-height:1.15}
-.rh-right{display:flex;align-items:center;gap:6px;padding-bottom:2px}
-.count-chip{font-size:13px;font-weight:800;color:var(--sub);white-space:nowrap}
-.mini-btn{min-height:44px;padding:0 12px;border-radius:13px;border:1px solid var(--btn-brd);background:var(--btn-bg);font-size:12.5px;font-weight:800;white-space:nowrap}
+#race{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:5;display:block;overflow:hidden;background:var(--canvas-bg)}
+.race-head{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(8px, env(safe-area-inset-top)) 10px 20px;background:linear-gradient(180deg, rgba(4,2,8,.72) 0%, rgba(4,2,8,.30) 60%, rgba(0,0,0,0) 100%);pointer-events:none}
+.race-head>*{pointer-events:auto}
+.kicker{font-size:11.5px;font-weight:900;color:var(--accent);letter-spacing:.02em;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.rh-title{margin:1px 0 0;font-family:var(--font-display);font-weight:400;font-size:17px;letter-spacing:.01em;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.rh-right{display:flex;align-items:center;gap:6px}
+.count-chip{font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--card-brd);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mini-btn{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--btn-brd);background:var(--btn-bg);font-size:12px;font-weight:800;white-space:nowrap}
 .mini-btn:active{transform:scale(.96)}
 
-#podium{display:flex;flex-direction:column;gap:4px;padding:4px 12px 8px}
-.pod-row{position:relative;display:grid;grid-template-columns:24px 18px minmax(0,auto) minmax(0,1fr) auto;align-items:center;column-gap:8px;height:38px;padding:0 12px;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.16)}
-.pod-row .pod-bar{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--podium-bar);transition:width .18s linear;z-index:0;border-radius:12px}
+#podium{position:absolute;top:48px;left:7px;bottom:66px;width:136px;z-index:7;display:flex;flex-direction:column;gap:2px;padding:5px 4px;border-radius:14px;background:var(--ctl-bg);border:1px solid var(--card-brd);box-shadow:0 14px 34px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--accent-deep) transparent}
+#podium::-webkit-scrollbar{width:4px}
+#podium::-webkit-scrollbar-thumb{background:var(--accent-deep);border-radius:4px}
+.pod-row{position:relative;flex:none;display:grid;grid-template-columns:14px 8px minmax(0,1fr) auto;align-items:center;column-gap:3px;height:var(--podH,26px);padding:0 3px;border-radius:7px;overflow:hidden;background:rgba(0,0,0,.20)}
+.pod-row .pod-bar{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--podium-bar);transition:width .18s linear;z-index:0;border-radius:7px}
 .pod-row>*{position:relative;z-index:1}
-.pod-rank{font-family:var(--font-num);font-weight:700;font-size:20px;text-align:center;color:var(--sub);line-height:1}
-.pod-ball{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,var(--c1,#ffd54f) 34%,var(--c2,#f57f17) 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.25),0 2px 5px rgba(0,0,0,.4)}
-.pod-name{font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
-.pod-org{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pod-pct{font-family:var(--font-num);font-weight:700;font-size:18px;color:var(--sub);min-width:44px;text-align:right;line-height:1}
+.pod-rank{font-family:var(--font-num);font-weight:700;font-size:calc(var(--podH,26px)*.54);text-align:center;color:var(--sub);line-height:1}
+.pod-ball{width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,var(--c1,#ffd54f) 34%,var(--c2,#f57f17) 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.25),0 2px 5px rgba(0,0,0,.4)}
+.pod-name{font-size:calc(var(--podH,26px)*.46);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.pod-org{display:none}
+.pod-pct{font-family:var(--font-num);font-weight:700;font-size:calc(var(--podH,26px)*.46);color:var(--sub);min-width:24px;text-align:right;line-height:1;font-variant-numeric:tabular-nums}
 .pod-row.top{background:var(--podium-top);box-shadow:inset 0 0 0 1px var(--card-brd)}
 .pod-row.top .pod-bar{background:var(--podium-top-bar)}
 .pod-row.top .pod-rank,.pod-row.top .pod-pct{color:var(--accent2)}
 .pod-row.top .pod-name{color:#fff}
 
-#stageBox{position:relative;flex:1;min-height:0;margin:0 10px calc(10px + env(safe-area-inset-bottom));border-radius:24px;overflow:hidden;background:var(--canvas-bg);box-shadow:0 18px 44px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.07);isolation:isolate}
+#stageBox{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;overflow:hidden;background:var(--canvas-bg);isolation:isolate}
 #stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
-#stageBadge{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;padding:6px 14px;border-radius:999px;background:rgba(18,2,8,.62);border:1px solid var(--card-brd);color:var(--accent2);font-family:var(--font-num);font-weight:700;font-size:15px;letter-spacing:.06em;white-space:nowrap;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#stageBadge{position:absolute;top:50px;right:8px;z-index:4;padding:5px 12px;border-radius:999px;background:rgba(18,2,8,.62);border:1px solid var(--card-brd);color:var(--accent2);font-family:var(--font-num);font-weight:700;font-size:14px;letter-spacing:.06em;white-space:nowrap;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #stageBadge.pop{animation:badgePop .55s cubic-bezier(.2,1.4,.4,1)}
-@keyframes badgePop{0%{transform:translateX(-50%) scale(.6);opacity:0}60%{transform:translateX(-50%) scale(1.12);opacity:1}100%{transform:translateX(-50%) scale(1)}}
+@keyframes badgePop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+#stageBox.celebrating .race-head{opacity:0;pointer-events:none}
+.race-head{transition:opacity .3s ease}
 
 #countTag{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #countTag span{font-family:var(--font-heavy);font-size:clamp(78px,26vw,190px);line-height:1;color:#fff;text-shadow:0 0 30px var(--glow),0 6px 0 rgba(0,0,0,.35);animation:countPop .62s cubic-bezier(.15,1.5,.4,1) both}
@@ -284,13 +296,19 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
    ============================================================ */
 @media (min-width: 900px){
   .lobby{padding:22px 26px 30px}
-  .lob-grid{grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  .lob-grid{grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
   .lob-side{position:sticky;top:4px}
   .mode-grid{grid-template-columns:repeat(4,1fr)}
-  .race-head{padding:14px 20px 4px}
-  .rh-title{font-size:25px}
-  #podium{padding:4px 16px 10px}
-  #stageBox{margin:0 14px 14px;border-radius:26px}
+  .start-row{flex-direction:row;align-items:center;gap:10px}
+  .start-btn{flex:1}
+  .check-pill{flex:none}
+  .race-head{padding:14px 16px 24px}
+  .kicker{font-size:13px}
+  .rh-title{font-size:22px}
+  #podium{width:204px;top:56px;left:12px;bottom:74px;padding:8px 6px;gap:3px;border-radius:16px}
+  .pod-row{grid-template-columns:20px 12px minmax(0,1fr) auto;column-gap:6px;padding:0 6px}
+  .pod-pct{min-width:34px}
+  #stageBadge{top:58px;right:14px;font-size:15px;padding:6px 14px}
   .celeb-actions{gap:9px}
   .fbtn{padding:0 13px}
 }
@@ -299,8 +317,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
 @media (max-width: 380px){
   .fbtn{padding:0 8px;font-size:12px;min-width:42px}
   .fbtn .fico{font-size:13px}
-  .pod-row{grid-template-columns:20px 16px minmax(0,auto) minmax(0,1fr) auto;column-gap:6px;padding:0 9px}
-  .pod-pct{font-size:16px;min-width:38px}
+  #podium{width:126px}
+  .pod-row{grid-template-columns:14px 8px minmax(0,1fr) auto;column-gap:3px;padding:0 3px}
+  .pod-pct{font-size:calc(var(--podH,26px)*.48);min-width:24px}
 }
 @media (prefers-reduced-motion: reduce){
   #celebration .sunburst{animation:none}
@@ -377,11 +396,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
   .lob-main > section:nth-of-type(1){order:3}
   .lob-main > section:nth-of-type(2){order:4}
   .lob-main > section:nth-of-type(3){order:5}
-  .lob-main > .start-btn{order:6}
-  .lob-side .qr-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"box title" "box foot" "tip tip";column-gap:12px;row-gap:6px;align-items:center;text-align:left;padding:12px}
-  .lob-side .qr-title{grid-area:title;text-align:left}
+  .lob-main > .start-row{order:6}
+  .lob-side .qr-card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"box title" "box foot" "act act" "tip tip";column-gap:12px;row-gap:6px;align-items:center;text-align:left;padding:12px}
+  .lob-side .qr-title{grid-area:title;text-align:left;word-break:keep-all}
   .lob-side .qr-box{grid-area:box;width:min(30vw,112px);padding:6px;border-radius:14px}
   .lob-side .qr-foot{grid-area:foot;justify-content:flex-start}
+  .lob-side .qr-actions{grid-area:act}
   .lob-side .qr-tip{grid-area:tip;text-align:left;margin-top:2px}
 }
 
@@ -433,7 +453,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
           <p class="hint">한 줄에 한 명 · ‘이름, 소속’ 또는 ‘이름 · 소속’ 형식도 OK</p>
         </section>
 
-        <button class="start-btn" id="btnStartBig" type="button">🎱 팡팡 출발!</button>
+        <div class="start-row">
+          <button class="start-btn" id="btnStartBig" type="button">🎱 팡팡 출발!</button>
+          <label class="check-pill"><input id="lobbyExclude" type="checkbox" checked><span>당첨자 자동 제외</span></label>
+        </div>
       </div>
 
       
@@ -444,6 +467,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
           <div class="qr-foot">
             <span class="room-chip">방 코드 <b id="roomCodeSm">----</b></span>
             <span class="net-badge connecting" id="netBadge"><i></i><span id="netBadgeText">연결 중…</span></span>
+          </div>
+          <div class="qr-actions">
+            <button class="qr-btn" id="btnCopyLink" type="button">📋 참여 링크 복사</button>
+            <button class="qr-btn" id="btnQRTest" type="button">↗ QR 화면 테스트</button>
           </div>
           <p class="qr-tip">찍으면 바로 이름 입력 후 참가!<br>입장한 사람은 명단에 자동으로 들어와요.</p>
         </div>
@@ -461,7 +488,6 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2.5px so
       </div>
       <div class="rh-right">
         <span class="count-chip" id="countChip">16명</span>
-        <button class="mini-btn" id="btnQRHead" type="button">📱 QR</button>
       </div>
     </header>
 
@@ -724,7 +750,8 @@ const THEMES = {
    --------------------------------------------------------------------- */
 const LSK = {
   mode: 'mr2_mode', theme: 'mr2_theme', sound: 'mr2_sound', speed: 'mr2_speed', roster: 'mr2_roster',
-  round: 'mr2_round', history: 'mr2_history', room: 'mr2_room', baseUrl: 'mr2_baseurl', relay: 'mr2_relay'
+  round: 'mr2_round', history: 'mr2_history', room: 'mr2_room', baseUrl: 'mr2_baseurl', relay: 'mr2_relay',
+  exclude: 'mr2_exclude'
 };
 const LS = {
   get(k, fb) { try { const v = localStorage.getItem(k); return v == null ? fb : v; } catch (e) { return fb; } },
@@ -748,7 +775,8 @@ function loadState() {
     speed: spd === '2' ? 2 : 1,
     roster: Array.isArray(rosterRaw) && rosterRaw.length ? rosterRaw : null,
     roundNo: (rnd > 0 && rnd < 9999) ? rnd : 1,
-    history: history
+    history: history,
+    excludeWinners: LS.get(LSK.exclude, '1') !== '0'
   };
 }
 const S = loadState();
@@ -1194,12 +1222,24 @@ function computeView() {
   view.VH = ch / view.s;
   cvs.width = Math.round(cw * dpr); cvs.height = Math.round(ch * dpr);
   if (fxCanvas) { fxCanvas.width = Math.round(cw * dpr); fxCanvas.height = Math.round(ch * dpr); }
+  sizePodium();
 }
 
 /* ---------------------------------------------------------------------
    8. ROSTER / MODES / SETTINGS (lobby data)
    --------------------------------------------------------------------- */
 function winnerKey(name, org) { return String(name || '').trim() + '\u241F' + String(org || '').trim(); }
+function excludedKeys() {
+  const set = new Set();
+  for (const h of S.history) for (const w of (h.winners || [])) set.add(winnerKey(w.name, w.org));
+  return set;
+}
+/* 당첨자 자동 제외 — 1등·꼴찌 모드에서만 (점심 메뉴·순서 정하기는 전체 출전) */
+function activeRoster() {
+  if (!S.excludeWinners || S.mode === 'lunch' || S.mode === 'order') return roster.slice();
+  const ex = excludedKeys();
+  return roster.filter((p) => !ex.has(winnerKey(p.name, p.org)));
+}
 
 function normalizePlayers(list, old) {
   const oldMap = new Map((old || []).map((p) => [winnerKey(p.name, p.org), p]));
@@ -1248,8 +1288,13 @@ function updateLobbyUI() {
   document.querySelectorAll('.theme-card').forEach((b) => b.classList.toggle('on', b.dataset.theme === S.theme));
   const ta = $('rosterText');
   const n = ta ? parseRosterText(ta.value).length : roster.length;
+  const act = activeRoster().length;
   if ($('lobCount')) $('lobCount').textContent = n + '명';
-  if ($('btnStartBig')) $('btnStartBig').disabled = n === 0;
+  if ($('lobbyExclude')) $('lobbyExclude').checked = !!S.excludeWinners;
+  if ($('btnStartBig')) {
+    $('btnStartBig').disabled = n === 0;
+    $('btnStartBig').textContent = '🎱 팡팡 출발! (' + act + '명)';
+  }
   updateHallCount();
   updateSoundUI();
   updateSpeedUI();
@@ -1365,11 +1410,12 @@ function layoutMarbles() {
 }
 
 function resetRace() {
-  racers = roster.map((p) => ({ id: p.id, name: p.name, org: p.org || '', colorIdx: p.colorIdx }));
+  racers = activeRoster().map((p) => ({ id: p.id, name: p.name, org: p.org || '', colorIdx: p.colorIdx }));
   finishOrder = []; currentWinners = []; raceSaved = false;
   raceStats = freshStats();
   geom = buildCourse();
   layoutMarbles();
+  buildPodiumDom();
   fx.rings.length = 0; fx.parts.length = 0;
   confetti.length = 0;
   hideCelebration();
@@ -1407,9 +1453,11 @@ function startFromLobby() {
   if (state !== 'lobby') return;
   applyRosterFromText(true);
   if (!roster.length) { toast('참가자 명단을 먼저 입력해 주세요', 1800); return; }
+  if (!activeRoster().length) { toast('출전할 참가자가 없습니다. [당첨자 자동 제외]를 끄거나 명단을 추가해 주세요.', 2200); return; }
   Sfx.unlock();
+  document.body.classList.remove('mode-lobby'); document.body.classList.add('mode-race');
   $('lobby').hidden = true; $('race').hidden = false;
-  requestAnimationFrame(() => { computeView(); });
+  requestAnimationFrame(() => { computeView(); sizePodium(); });
   startCountdown();
 }
 function restartRace() {
@@ -1425,6 +1473,7 @@ function goLobby() {
   state = 'lobby'; paused = false;
   Sfx.bgmStop();
   hideCelebration();
+  document.body.classList.remove('mode-race'); document.body.classList.add('mode-lobby');
   $('race').hidden = true; $('lobby').hidden = false;
   resetRace();
   updateLobbyUI();
@@ -2107,15 +2156,25 @@ function toast(msg, ms) {
    11. PODIUM / STAGE BADGE
    --------------------------------------------------------------------- */
 function buildPodiumDom() {
+  /* slim left ranking bar: one row per racer (순위 · 이름 · %) */
   const p = $('podium'); if (!p) return;
   p.innerHTML = ''; podiumEls = [];
-  for (let i = 0; i < 3; i++) {
+  const n = marbles.length;
+  for (let i = 0; i < n; i++) {
     const row = document.createElement('div');
     row.className = 'pod-row' + (i === 0 ? ' top' : '');
     row.innerHTML = '<i class="pod-bar"></i><span class="pod-rank">' + (i + 1) + '</span><span class="pod-ball"></span><span class="pod-name">–</span><span class="pod-org"></span><span class="pod-pct">0%</span>';
     p.appendChild(row);
     podiumEls.push({ row, bar: row.querySelector('.pod-bar'), ball: row.querySelector('.pod-ball'), name: row.querySelector('.pod-name'), org: row.querySelector('.pod-org'), pct: row.querySelector('.pod-pct'), last: {} });
   }
+  sizePodium();
+}
+function sizePodium() {
+  const p = $('podium'); if (!p) return;
+  const n = Math.max(podiumEls.length, 1);
+  const avail = (p.clientHeight || 620) - 10 - Math.max(0, n - 1) * 2;
+  const rowH = clamp(Math.floor(avail / n), 20, 40);
+  p.style.setProperty('--podH', rowH + 'px');
 }
 function progressOf(m) {
   if (m.finished) return 1;
@@ -2587,6 +2646,39 @@ function updateQR() {
   $('roomCodeSm').textContent = room; $('roomCodeBig').textContent = room;
 }
 function saveRoom() { LS.set(LSK.room, room); LS.set(LSK.relay, relayKey); }
+/* lobby QR panel: copy join link / open the ?join= test screen in a new tab */
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const ok = !!(document.execCommand && document.execCommand('copy'));
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+function copyJoinLink() {
+  const url = joinUrl();
+  if (!url) { toast('QR 링크가 없어요. 웹 주소로 열어 주세요', 2000); return; }
+  const okMsg = () => { toast('📋 참여 링크를 복사했습니다', 1800); Sfx.ui(); };
+  if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(okMsg).catch(() => {
+      if (copyTextFallback(url)) okMsg(); else toast('복사하지 못했어요: ' + url, 3000);
+    });
+  } else if (copyTextFallback(url)) okMsg();
+  else toast('복사하지 못했어요: ' + url, 3000);
+}
+function openQRTest() {
+  const url = joinUrl();
+  if (!url) { toast('QR 링크가 없어요. 웹 주소로 열어 주세요', 2000); return; }
+  let w = null;
+  try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+  if (w) { try { w.opener = null; } catch (e) {} toast('📱 QR 화면 테스트를 새 탭에서 열었습니다', 2000); }
+  else toast('새 탭이 차단됐어요. [참여 링크 복사]로 주소를 열어 주세요', 2400);
+  Sfx.ui();
+}
 function setNetStatus(kind, text) {
   const b = $('netBadge'); if (!b) return;
   b.classList.remove('connecting', 'offline', 'online');
@@ -3004,7 +3096,8 @@ function initWebHost() {
   updateQR();
   saveRoom();
   $('qrCard').addEventListener('click', () => openModal('modalQR'));
-  $('btnQRHead').addEventListener('click', () => openModal('modalQR'));
+  const cl = $('btnCopyLink'); if (cl) cl.addEventListener('click', copyJoinLink);
+  const qt = $('btnQRTest'); if (qt) qt.addEventListener('click', openQRTest);
   Net.start();
   RNet.start();
   window.addEventListener('online', () => { if (Net && !Net.peer) Net.start(); if (RNet.openCount() === 0) RNet.restart(); });
@@ -3035,6 +3128,7 @@ function initHost() {
   updateLobbyUI();
 
   state = 'lobby';
+  document.body.classList.add('mode-lobby');
   resetRace();
   updateLobbyUI();
 
@@ -3044,6 +3138,14 @@ function initHost() {
 
   // lobby
   $('btnStartBig').addEventListener('click', () => { Sfx.unlock(); startFromLobby(); });
+  const lex = $('lobbyExclude');
+  if (lex) lex.addEventListener('change', () => {
+    S.excludeWinners = lex.checked;
+    LS.set(LSK.exclude, S.excludeWinners ? '1' : '0');
+    resetRace(); updateLobbyUI();
+    Sfx.ui();
+    toast(S.excludeWinners ? '당첨자 자동 제외 켜짐' : '당첨자 자동 제외 꺼짐', 1400);
+  });
   let rosterTimer = 0;
   $('rosterText').addEventListener('input', () => {
     updateLobbyUI();
@@ -3152,7 +3254,7 @@ function simRace(maxSec, opts) {
   hideCelebration();
   state = 'lobby'; paused = false;
   resetRace(); updateLobbyUI();
-  if (prevState !== 'lobby') { $('race').hidden = true; $('lobby').hidden = false; }
+  if (prevState !== 'lobby') { $('race').hidden = true; $('lobby').hidden = false; document.body.classList.remove('mode-race'); document.body.classList.add('mode-lobby'); }
   return res;
 }
 
@@ -3163,6 +3265,14 @@ const joinKey = IS_WEB ? (function () { try { const p = new URLSearchParams(loca
 window.__mr = {
   isWeb: IS_WEB,
   getState: () => state,
+  getLobbyInfo: () => {
+    const rooms = (() => { const e = $('qrCard'); if (!e) return null; const b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; })();
+    return { state, bodyClass: document.body.className, lobbyHidden: $('lobby').hidden, raceHidden: $('race').hidden,
+      btnStart: $('btnStartBig').textContent, exclude: $('lobbyExclude').checked,
+      active: activeRoster().length, roster: roster.length, qrVisible: !!(rooms && rooms.w > 0), qrRect: rooms,
+      net: $('netBadgeText').textContent, round: S.roundNo,
+      podiumRows: podiumEls.length, podiumFirst: podiumEls[0] ? { name: podiumEls[0].name.textContent, pct: podiumEls[0].pct.textContent } : null };
+  },
   getMode: () => S.mode,
   setMode: (m) => setMode(m, true),
   getTheme: () => S.theme,

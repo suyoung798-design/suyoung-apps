@@ -26,7 +26,7 @@ html[data-theme="navy"]{
   --title-grad: linear-gradient(180deg,#FFFBE8 0%,#FFE9A8 45%,#F5C451 72%,#D9A43A 100%);
   --pri-grad: linear-gradient(180deg,#FFE9A8 0%,#F5C451 100%);
   --kbd-bg:#F5F1E3; --kbd-ink:#1B2440;
-  --bar-bg: rgba(9,16,36,.86);
+  --bar-bg: rgba(9,16,36,.82);
   --btn-bg: rgba(24,38,74,.86); --btn-brd: rgba(245,196,81,.28);
   --menu-bg:#101C3A; --modal-bg:#0F1A36;
   --input-bg: rgba(8,14,30,.65); --input-brd: rgba(245,196,81,.28);
@@ -41,6 +41,8 @@ html[data-theme="navy"]{
   --scrim: rgba(8,13,30,.80);
   --vig: rgba(200,24,60,.55);
   --row-bg:#0D1732;
+  --sun1: rgba(245,196,81,.16); --sun2: rgba(245,196,81,0);
+  --fade: rgba(3,6,16,.74); --fadeMid: rgba(3,6,16,.30);
 }
 html[data-theme="red"]{
   --bg1:#7C1226; --bg2:#B3213C;
@@ -52,7 +54,7 @@ html[data-theme="red"]{
   --title-grad: linear-gradient(180deg,#FFFFFF 0%,#FFF0C9 45%,#FFD86B 80%,#F0B94A 100%);
   --pri-grad: linear-gradient(180deg,#FFF0C9 0%,#FFD86B 100%);
   --kbd-bg:#FFF4E6; --kbd-ink:#7C1226;
-  --bar-bg: rgba(74,8,22,.86);
+  --bar-bg: rgba(74,8,22,.82);
   --btn-bg: rgba(120,18,40,.88); --btn-brd: rgba(255,216,107,.36);
   --menu-bg:#6E1024; --modal-bg:#65101F;
   --input-bg: rgba(60,6,18,.5); --input-brd: rgba(255,216,107,.35);
@@ -67,6 +69,8 @@ html[data-theme="red"]{
   --scrim: rgba(86,12,28,.82);
   --vig: rgba(60,8,90,.55);
   --row-bg:#6F1223;
+  --sun1: rgba(255,232,180,.22); --sun2: rgba(255,232,180,0);
+  --fade: rgba(56,6,18,.74); --fadeMid: rgba(56,6,18,.30);
 }
 html[data-theme="neon"]{
   --bg1:#090320; --bg2:#1B0B40;
@@ -78,7 +82,7 @@ html[data-theme="neon"]{
   --title-grad: linear-gradient(180deg,#F2FEFF 0%,#7DF9FF 35%,#3DF2FF 58%,#B96BFF 100%);
   --pri-grad: linear-gradient(180deg,#7DF9FF 0%,#3DF2FF 55%,#7C5CFF 100%);
   --kbd-bg:#EAFBFF; --kbd-ink:#140A38;
-  --bar-bg: rgba(8,3,26,.86);
+  --bar-bg: rgba(8,3,26,.82);
   --btn-bg: rgba(28,12,72,.88); --btn-brd: rgba(61,242,255,.32);
   --menu-bg:#150A3C; --modal-bg:#120834;
   --input-bg: rgba(6,2,20,.6); --input-brd: rgba(61,242,255,.32);
@@ -93,6 +97,8 @@ html[data-theme="neon"]{
   --scrim: rgba(9,4,32,.84);
   --vig: rgba(255,40,130,.5);
   --row-bg:#0F0630;
+  --sun1: rgba(61,242,255,.14); --sun2: rgba(61,242,255,0);
+  --fade: rgba(4,2,16,.76); --fadeMid: rgba(4,2,16,.30);
 }
 html[data-theme="light"]{
   --bg1:#EAF1FB; --bg2:#D7E5F8;
@@ -104,7 +110,7 @@ html[data-theme="light"]{
   --title-grad: linear-gradient(180deg,#1E3A8A 0%,#2563EB 55%,#3B76E8 100%);
   --pri-grad: linear-gradient(180deg,#2F6FE4 0%,#1D4ED8 100%);
   --kbd-bg:#1E3A8A; --kbd-ink:#FFFFFF;
-  --bar-bg: rgba(255,255,255,.90);
+  --bar-bg: rgba(255,255,255,.86);
   --btn-bg: #FFFFFF; --btn-brd: rgba(37,99,235,.24);
   --menu-bg:#FFFFFF; --modal-bg:#FFFFFF;
   --input-bg:#F3F7FF; --input-brd: rgba(37,99,235,.25);
@@ -119,6 +125,8 @@ html[data-theme="light"]{
   --scrim: rgba(236,244,255,.88);
   --vig: rgba(225,29,72,.4);
   --row-bg:#F4F8FE;
+  --sun1: rgba(37,99,235,.12); --sun2: rgba(37,99,235,0);
+  --fade: rgba(238,245,255,.90); --fadeMid: rgba(238,245,255,.42);
 }
 
 /* ============================================================
@@ -140,176 +148,36 @@ button{font-family:inherit;color:inherit}
 input,textarea{font-family:inherit;user-select:text}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 
-.app{display:flex;width:100%;height:100vh;height:100dvh;background:linear-gradient(140deg,var(--bg1) 0%,var(--bg2) 100%)}
+/* ============================================================
+   STEP 1 · LOBBY (QR-only waiting screen)
+   ============================================================ */
+.lobby{
+  position:fixed;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  background:
+    radial-gradient(900px 520px at 50% -10%, var(--chip-bg), transparent 62%),
+    linear-gradient(150deg,var(--bg1) 0%,var(--bg2) 100%);
+  padding:max(10px, env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+}
+.lob-wrap{width:min(100%,1120px);margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.lob-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-ico{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--chip-bg);border:1px solid var(--panel-brd)}
+.brand-txt{min-width:0}
+.brand-kicker{font-family:var(--font-num);font-weight:700;letter-spacing:.14em;font-size:10.5px;color:var(--accent);line-height:1.15;white-space:nowrap}
+.brand-name{font-family:var(--font-display);font-weight:400;font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lob-tools{display:flex;align-items:center;gap:5px;flex:none;position:relative}
+.ghost-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;min-width:42px;padding:0 10px;border-radius:12px;
+  background:var(--btn-bg);border:1px solid var(--btn-brd);color:var(--text);font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;
+  transition:transform .14s ease;
+}
+.ghost-btn:hover{transform:translateY(-1px)}
+.ghost-btn:active{transform:scale(.96)}
+.ghost-btn b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--pri-grad);color:var(--accent-ink);font-family:var(--font-num);font-size:14px}
 
-/* ---------- SIDEBAR ---------- */
-.side{
-  flex:none; width:clamp(264px,21vw,316px); min-height:0;
-  display:flex; flex-direction:column; gap:10px;
-  padding:16px 12px 14px;
-  background:var(--side-bg);
-  border-right:1px solid var(--panel-brd);
-  box-shadow: inset -18px 0 40px -30px var(--accent);
-  position:relative; z-index:4;
-}
-.side-top{display:flex;flex-direction:column;gap:6px;padding:0 4px}
-.count-chip{
-  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
-  padding:5px 12px;border-radius:999px;background:var(--chip-bg);border:1px solid var(--panel-brd);
-  color:var(--sub);font-size:13px;font-weight:800;letter-spacing:.01em;
-}
-.count-chip b{color:var(--accent2);font-size:19px;font-family:var(--font-num);letter-spacing:.02em}
-.count-chip .dot{width:8px;height:8px;border-radius:50%;background:#3DDC84;box-shadow:0 0 8px #3DDC84;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
-.live-title{
-  display:flex;align-items:center;gap:8px;
-  font-family:var(--font-num);font-weight:700;letter-spacing:.09em;
-  font-size:clamp(22px,1.85vw,28px);line-height:1;
-  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 10px var(--glow));
-  white-space:nowrap;
-}
-.live-title i{flex:none;width:9px;height:9px;border-radius:50%;background:#FF4D5E;box-shadow:0 0 12px #FF4D5E;animation:pulse 1.1s ease-in-out infinite}
-.side-hint{margin:0;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.45}
-.rank-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 2px;scrollbar-width:thin;scrollbar-color:var(--accent-deep) transparent}
-.rank-scroll::-webkit-scrollbar{width:5px}
-.rank-scroll::-webkit-scrollbar-thumb{background:var(--accent-deep);border-radius:4px}
-ol.ranking{position:relative;margin:0;padding:0;list-style:none;width:100%}
-.rank-row{
-  position:absolute;left:0;right:0;top:0;height:var(--rowH,26px);
-  display:flex;align-items:center;gap:7px;padding:0 8px;border-radius:9px;
-  transition:transform .16s cubic-bezier(.22,.9,.25,1), background .35s;
-  will-change:transform;overflow:hidden;cursor:pointer;background:var(--row-bg);
-}
-.rank-row:active{background:var(--chip-bg)}
-ol.ranking.no-anim .rank-row{transition:none}
-.rank-row .no{flex:none;width:24px;text-align:center;font-weight:800;font-size:calc(var(--rowH,26px)*.62);color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--font-num)}
-.rank-row .dot{
-  flex:none;width:15px;height:15px;border-radius:50%;
-  background:radial-gradient(circle at 32% 28%, #fff 0%, var(--c1) 30%, var(--c2) 100%);
-  box-shadow:0 0 0 1.5px rgba(255,255,255,.28), 0 2px 6px rgba(0,0,0,.35);
-}
-.rank-row .nm{flex:none;max-width:54%;font-weight:800;font-size:calc(var(--rowH,26px)*.56);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
-.rank-row .og{flex:1;min-width:0;font-size:calc(var(--rowH,26px)*.46);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.rank-row .og::before{content:'· ';opacity:.7}
-.rank-row .og:empty{display:none}
-.rank-row.top1{background:var(--top-row), var(--row-bg)}
-.rank-row.top1 .no{color:var(--accent2)}
-.rank-row.top2 .no,.rank-row.top3 .no{color:var(--accent)}
-.rank-row.trail{background:var(--trail-row), var(--row-bg)}
-.rank-row.trail .no{color:var(--trail-ink)}
-.rank-row .flag{margin-left:auto;flex:none;font-size:11px;font-weight:900;letter-spacing:-.02em;color:var(--accent2);opacity:0;transition:opacity .2s}
-.rank-row.top1 .flag{opacity:1}
-.rank-row.trail .flag{opacity:1;color:var(--trail-ink)}
-.rank-row.cheered{animation:cheerPop .5s ease}
-@keyframes cheerPop{0%{transform:translateY(var(--ty,0)) scale(1)}35%{transform:translateY(var(--ty,0)) scale(1.045)}100%{transform:translateY(var(--ty,0)) scale(1)}}
-.rank-row::after{content:'';position:absolute;inset:0;border-radius:9px;pointer-events:none;opacity:0}
-.rank-row.lead-flash::after{animation:leadFlash .75s ease-out}
-@keyframes leadFlash{
-  0%{opacity:1;background:linear-gradient(90deg,rgba(255,255,255,.50),rgba(255,224,130,.28) 50%,transparent);box-shadow:inset 0 0 0 2px var(--accent2),0 0 18px var(--accent2)}
-  55%{opacity:.5}
-  100%{opacity:0;box-shadow:inset 0 0 0 0 transparent}
-}
-.side-foot{flex:none}
-.hall-btn{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;
-  padding:0 14px;border-radius:var(--r-md);background:var(--btn-bg);border:1px solid var(--btn-brd);
-  color:var(--text);font-weight:800;font-size:14px;cursor:pointer;transition:transform .14s ease, background .2s;
-}
-.hall-btn:hover{transform:translateY(-1px)}
-.hall-btn:active{transform:scale(.98)}
-.hall-btn b{
-  display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 7px;
-  border-radius:999px;background:var(--pri-grad);color:var(--accent-ink);font-family:var(--font-num);font-size:16px;
-}
-
-/* ---------- QR CARD ---------- */
-/* QR card sits at the TOP of the sidebar, right above LIVE RANKING (compact horizontal tile) */
-.qr-card{
-  flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"box cap" "box foot";
-  align-items:center;column-gap:10px;row-gap:5px;text-align:left;
-  padding:10px;border-radius:16px;border:1px solid var(--panel-brd);
-  background:#FFFFFF;color:#0B132B;cursor:pointer;
-  box-shadow:0 12px 30px rgba(0,0,0,.35), 0 0 0 4px rgba(255,255,255,.06);
-  transition:transform .18s ease, box-shadow .18s ease;
-  width:100%;
-}
-.qr-card:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(0,0,0,.42), 0 0 0 4px var(--chip-bg)}
-.qr-card:active{transform:scale(.985)}
-.qr-box{grid-area:box;width:clamp(84px, 7.4vw, 104px);aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
-.qr-box svg{width:100%;height:100%;display:block}
-.qr-box .qr-na{font-size:12px;font-weight:800;color:#7B88A3;text-align:center;padding:8px;line-height:1.45}
-.qr-cap{grid-area:cap;font-size:12.5px;font-weight:800;color:#0B132B;letter-spacing:-.02em;display:flex;align-items:center;gap:5px;justify-content:flex-start;line-height:1.25;word-break:keep-all}
-.qr-foot{grid-area:foot;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:auto}
-.room-chip{font-size:11.5px;font-weight:700;color:#5A6A8C;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.room-chip b{background:#0B132B;color:#FFE082;padding:2px 7px;border-radius:6px;letter-spacing:.12em;font-size:12px;font-family:var(--font-display)}
-.net-badge{font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;color:#1B7F4B;white-space:nowrap}
-.net-badge i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
-.net-badge.online{color:#1B7F4B}
-.net-badge.connecting{color:#B7791F}
-.net-badge.offline{color:#8A94AB}
-
-/* ---------- BOARD ---------- */
-.board{flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
-
-.head{flex:none;display:flex;align-items:center;gap:14px;padding:14px 20px 8px;min-width:0}
-.round-chip{
-  flex:none;display:inline-flex;flex-direction:column;align-items:center;gap:0;
-  padding:5px 12px 6px;border-radius:13px;background:var(--chip-bg);border:1px solid var(--panel-brd);
-  color:var(--sub);font-size:11px;letter-spacing:.14em;font-weight:800;line-height:1.15;font-family:var(--font-num);
-}
-.round-chip b{font-size:24px;color:var(--accent2);font-family:var(--font-num);letter-spacing:0;line-height:1}
-.title-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.title-wrap h1{
-  margin:0;font-family:var(--font-display);font-weight:400;letter-spacing:.005em;line-height:1.08;
-  font-size:clamp(21px,2.25vw,36px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 12px var(--glow));
-}
-.round-sub{margin-top:1px;font-size:clamp(12.5px,1.05vw,15.5px);font-weight:800;color:var(--sub);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.round-sub b{color:var(--text);font-family:var(--font-num);font-size:1.15em}
-.head-actions{flex:none;display:flex;align-items:center;gap:8px;position:relative}
-.space-hint{
-  display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;
-  background:var(--chip-bg);border:1px solid var(--panel-brd);
-  font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap;
-}
-.space-hint kbd{
-  background:var(--kbd-bg);color:var(--kbd-ink);border-radius:6px;padding:3px 8px;
-  font-weight:800;font-size:11px;letter-spacing:.08em;font-family:var(--font-num);
-  box-shadow:0 2px 0 rgba(0,0,0,.28);
-}
-.pill-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 14px;border-radius:999px;
-  background:var(--chip-bg);border:1px solid var(--panel-brd);color:var(--text);
-  font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap;
-  transition:transform .15s ease, background .2s;
-}
-.pill-btn:hover{transform:translateY(-1px);background:var(--btn-bg)}
-.pill-btn:active{transform:scale(.96)}
-
-/* ---------- MODE BAR ---------- */
-.mode-row{flex:none;display:flex;align-items:center;gap:10px;padding:2px 20px 10px;min-width:0}
-.mode-bar{
-  flex:none;display:flex;gap:4px;padding:5px;border-radius:18px;
-  background:var(--bar-bg);border:1px solid var(--panel-brd);
-  box-shadow:0 10px 26px -18px rgba(0,0,0,.6);
-}
-.mode-chip{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;
-  border-radius:13px;border:1px solid transparent;background:transparent;color:var(--muted);
-  font-family:var(--font-round);font-size:15px;font-weight:400;letter-spacing:.005em;cursor:pointer;white-space:nowrap;
-  transition:background .2s,color .2s,transform .12s,box-shadow .2s;
-}
-.mode-chip:hover{color:var(--text);background:var(--chip-bg)}
-.mode-chip:active{transform:scale(.97)}
-.mode-chip.on{background:var(--pri-grad);color:var(--accent-ink);box-shadow:0 6px 16px var(--glow)}
-.mode-chip .em{font-size:17px;line-height:1}
-.mode-desc{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-
-/* ---------- THEME POPOVER ---------- */
+/* theme popover */
 .theme-pop{
-  position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:236px;padding:10px;
+  position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:236px;padding:10px;
   background:var(--menu-bg);border:1px solid var(--panel-brd);border-radius:16px;
   box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px;
 }
@@ -324,12 +192,170 @@ ol.ranking.no-anim .rank-row{transition:none}
 .theme-opt.on{border-color:var(--panel-brd);background:var(--chip-bg)}
 .theme-opt.on .chk{opacity:1}
 
-/* ---------- STAGE ---------- */
-.stage-box{
-  position:relative;flex:1;min-height:0;margin:0 16px;border-radius:var(--r-xl);overflow:hidden;
-  border:1px solid var(--panel-brd);background:var(--bg1);
-  box-shadow:0 26px 60px -34px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.04);
+.lob-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+.lob-main{display:flex;flex-direction:column;gap:9px;min-width:0}
+.lob-side{min-width:0}
+
+.lob-hero{padding:0 2px;display:flex;flex-direction:column;gap:3px}
+.round-pill{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+  background:var(--chip-bg);border:1px solid var(--panel-brd);color:var(--sub);font-weight:800;font-size:11.5px;letter-spacing:.02em;
+  font-family:var(--font-num);white-space:nowrap;
 }
+.lob-hero h1{
+  margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(27px,7.2vw,42px);line-height:1.08;letter-spacing:.005em;word-break:keep-all;
+  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px var(--glow));
+}
+.lob-hero h1 em{font-style:normal}
+.lob-hero p{margin:0;font-size:clamp(12px,3.2vw,14px);font-weight:700;color:var(--muted);line-height:1.42;word-break:keep-all}
+
+.panel{
+  background:var(--card-bg);border:1px solid var(--panel-brd);border-radius:18px;padding:9px 11px;
+  display:flex;flex-direction:column;gap:7px;min-width:0;
+}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+.fld input[type=text],.panel input[type=text]{
+  width:100%;height:42px;padding:0 12px;border-radius:12px;background:var(--input-bg);border:1px solid var(--input-brd);
+  color:var(--text);font-size:15px;font-weight:800;outline:none;
+}
+.fld input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--chip-bg)}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mode-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 6px;
+  border-radius:12px;border:1px solid var(--btn-brd);background:var(--btn-bg);color:var(--muted);
+  font-family:var(--font-round);font-size:13.5px;font-weight:400;letter-spacing:.005em;cursor:pointer;white-space:nowrap;
+  transition:background .2s,color .2s,transform .12s,box-shadow .2s;
+}
+.mode-chip:hover{color:var(--text);background:var(--chip-bg)}
+.mode-chip:active{transform:scale(.97)}
+.mode-chip.on{background:var(--pri-grad);color:var(--accent-ink);border-color:transparent;box-shadow:0 6px 16px var(--glow)}
+.mode-chip .em{font-size:15px;line-height:1}
+.mode-desc{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4;word-break:keep-all}
+
+.start-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.start-btn{
+  flex:1 1 100%;min-height:56px;padding:0 14px;border:none;border-radius:18px;cursor:pointer;
+  background:var(--pri-grad);color:var(--accent-ink);font-family:var(--font-display);font-size:clamp(19px,5.4vw,24px);letter-spacing:.01em;font-weight:400;
+  box-shadow:0 12px 30px var(--glow), inset 0 2px 0 rgba(255,255,255,.45);transition:transform .12s ease;white-space:nowrap;
+}
+.start-btn:hover{transform:translateY(-1px)}
+.start-btn:active{transform:scale(.975)}
+.start-btn.empty{opacity:.55;filter:grayscale(.35)}
+.side-btn{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:13px;
+  background:var(--btn-bg);border:1px solid var(--btn-brd);color:var(--text);font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;
+}
+.side-btn:active{transform:scale(.97)}
+.check-pill{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:13px;
+  background:var(--input-bg);border:1px solid var(--input-brd);color:var(--text);font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap;
+}
+.check-pill input{width:19px;height:19px;margin:0;accent-color:var(--accent);cursor:pointer}
+
+.chips-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+.chips-head b{color:var(--accent2);font-family:var(--font-num);font-size:16px;line-height:1}
+.chips-head .win-info{margin-left:auto;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
+.chips{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:5px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.pchip{flex:none}
+.pchip{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 6px;border-radius:999px;
+  background:var(--chip-bg);border:1px solid var(--panel-brd);font-size:12px;font-weight:800;color:var(--text);white-space:nowrap;max-width:100%;
+}
+.pchip i{flex:none;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 28%, #fff 0%, var(--c1) 30%, var(--c2) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.chips-empty{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5}
+
+/* QR panel (lobby) */
+.qr-panel{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 12px 12px;border-radius:22px;
+  background:var(--card-bg);border:1px solid var(--card-brd);
+  box-shadow:0 22px 50px rgba(0,0,0,.42), inset 0 0 50px var(--chip-bg);text-align:center;
+}
+.qr-kicker{align-self:flex-start;font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.qr-card{
+  display:block;width:min(50vw,196px);aspect-ratio:1/1;padding:9px;border-radius:18px;background:#fff;border:none;cursor:pointer;
+  box-shadow:0 14px 34px rgba(0,0,0,.35);transition:transform .16s ease;
+}
+.qr-card:hover{transform:translateY(-2px)}
+.qr-card:active{transform:scale(.985)}
+.qr-box-big{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.qr-box-big svg{width:100%;height:100%;display:block}
+.qr-box-big .qr-na{font-size:11.5px;font-weight:800;color:#7B88A3;text-align:center;padding:8px;line-height:1.45}
+.qr-main{font-size:14px;font-weight:900;color:var(--text);letter-spacing:-.01em}
+.qr-sub{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all}
+.qr-sub b{font-family:var(--font-display);background:var(--chip-bg);border:1px solid var(--panel-brd);padding:1px 7px;border-radius:7px;letter-spacing:.12em;font-size:13px;color:var(--accent2)}
+.qr-status{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.net-badge{font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:3px 10px;border-radius:999px;border:1px solid var(--panel-brd);background:var(--chip-bg)}
+.net-badge i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.net-badge.online{color:#22C55E}
+.net-badge.connecting{color:var(--accent2)}
+.net-badge.offline{color:var(--muted)}
+.qr-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}
+.qr-btn{
+  min-height:44px;padding:0 6px;border-radius:12px;border:1px solid var(--btn-brd);background:var(--btn-bg);color:var(--text);
+  font-weight:800;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
+}
+.qr-btn:hover{transform:translateY(-1px)}
+.qr-btn:active{transform:scale(.97)}
+
+@media (max-width: 560px){
+  .lobby{padding:max(8px, env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom))}
+  .lob-wrap{gap:7px}
+  .lob-main{gap:7px}
+  .brand-ico{width:34px;height:34px;font-size:18px;border-radius:10px}
+  .brand-kicker{display:none}
+  .brand-name{font-size:15px}
+  .lob-tools{gap:4px}
+  .ghost-btn{min-height:38px;min-width:38px;padding:0 6px;border-radius:11px;font-size:12px}
+  .lob-hero{gap:2px}
+  .round-pill{padding:2px 9px;font-size:11px}
+  .lob-hero h1{font-size:clamp(25px,7vw,38px)}
+  .lob-hero p{font-size:11.5px;line-height:1.35}
+  .panel{padding:8px 10px;gap:5px;border-radius:16px}
+  .fld{gap:2px}
+  .fld>span{font-size:11px}
+  .fld input[type=text],.panel input[type=text]{height:40px;min-height:40px;font-size:14.5px}
+  .mode-chip{min-height:38px;font-size:13px}
+  .mode-desc{font-size:11px;line-height:1.3}
+  .start-row{gap:6px}
+  .start-btn{min-height:52px;font-size:19px;border-radius:16px}
+  .side-btn,.check-pill{min-height:42px;font-size:13px;padding:0 10px}
+  .chips{padding-top:0}
+  .qr-panel{padding:9px 10px 10px;gap:5px;border-radius:18px}
+  .qr-card{width:min(40vw,156px);padding:8px;border-radius:15px}
+  .qr-main{font-size:13px}
+  .qr-sub{font-size:11px;line-height:1.35}
+  .qr-btn{min-height:42px;font-size:12px}
+}
+@media (min-width: 560px){
+  .mode-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width: 900px){
+  .lobby{padding:20px 26px 28px}
+  .lob-wrap{gap:14px}
+  .lob-grid{grid-template-columns:minmax(0,1fr) 380px;gap:20px}
+  .lob-main{gap:12px}
+  .lob-side{position:sticky;top:0}
+  .lob-hero h1{font-size:44px}
+  .panel{padding:12px 14px;gap:9px}
+  .mode-chip{min-height:44px;font-size:15px}
+  .start-row{flex-wrap:nowrap}
+  .start-btn{flex:1 1 auto;min-height:60px}
+  .side-btn,.check-pill{flex:none}
+  .qr-panel{padding:16px 16px 16px;gap:8px}
+  .qr-card{width:min(100%,276px);padding:11px}
+  .chips{flex-wrap:wrap;overflow:visible}
+  .qr-main{font-size:16px}
+  .qr-sub{font-size:12.5px}
+  .qr-btn{font-size:13.5px;min-height:46px}
+}
+
+/* ============================================================
+   STEP 2 · RACE (full-viewport 100dvh tall board)
+   ============================================================ */
+.race{position:fixed;inset:0;z-index:2;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--bg1)}
+.stage-box{position:absolute;inset:0;overflow:hidden;background:var(--bg1)}
 canvas#stage,canvas#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
 canvas#stage{z-index:1;touch-action:manipulation}
 canvas#fx{z-index:3;pointer-events:none}
@@ -342,6 +368,144 @@ canvas#fx{z-index:3;pointer-events:none}
 }
 @keyframes fairy{0%,100%{opacity:.8}50%{opacity:.4}}
 
+/* ---- slim translucent top overlay ---- */
+.race-top{
+  position:absolute;top:0;left:0;right:0;z-index:16;display:flex;align-items:center;gap:7px;
+  padding:max(8px, env(safe-area-inset-top)) 9px 22px;
+  background:linear-gradient(180deg, var(--fade) 0%, var(--fadeMid) 62%, rgba(0,0,0,0) 100%);
+  pointer-events:none;
+}
+.race-top>*{pointer-events:auto}
+.rt-back{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:0 9px;border-radius:11px;
+  background:var(--btn-bg);border:1px solid var(--btn-brd);color:var(--text);font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.rt-back:active{transform:scale(.96)}
+.rt-mid{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.round-chip{
+  flex:none;display:inline-flex;flex-direction:column;align-items:center;gap:0;
+  padding:3px 8px 4px;border-radius:10px;background:var(--chip-bg);border:1px solid var(--panel-brd);
+  color:var(--sub);font-size:9px;letter-spacing:.12em;font-weight:800;line-height:1.1;font-family:var(--font-num);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.round-chip b{font-size:17px;color:var(--accent2);font-family:var(--font-num);letter-spacing:0;line-height:1}
+.title-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.title-wrap h1{
+  margin:0;font-family:var(--font-display);font-weight:400;letter-spacing:.005em;line-height:1.08;
+  font-size:clamp(15px,4.2vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px var(--glow));
+}
+.round-sub{margin:0;font-size:clamp(10.5px,2.8vw,13.5px);font-weight:800;color:var(--sub);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.round-sub b{color:var(--text);font-family:var(--font-num);font-size:1.15em}
+.rt-actions{flex:none;display:flex;align-items:center;gap:5px}
+.space-hint{
+  display:none;align-items:center;gap:6px;min-height:36px;padding:0 10px 0 5px;border-radius:999px;
+  background:var(--chip-bg);border:1px solid var(--panel-brd);font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.space-hint kbd{background:var(--kbd-bg);color:var(--kbd-ink);border-radius:5px;padding:2px 6px;font-weight:800;font-size:10px;letter-spacing:.06em;font-family:var(--font-num);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+@media (min-width:900px){ .space-hint{display:inline-flex} }
+
+/* ---- left slim translucent LIVE RANKING bar ---- */
+.side{
+  position:absolute;top:52px;left:7px;bottom:64px;width:136px;z-index:15;min-height:0;
+  display:flex;flex-direction:column;gap:5px;padding:7px 5px 6px;border-radius:14px;
+  background:var(--bar-bg);border:1px solid var(--panel-brd);
+  box-shadow:0 14px 34px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:hidden;
+}
+.side-top{flex:none;display:flex;flex-direction:column;gap:2px;padding:0 3px}
+.count-chip{
+  display:inline-flex;align-items:center;gap:4px;align-self:flex-start;
+  padding:2px 8px;border-radius:999px;background:var(--chip-bg);border:1px solid var(--panel-brd);
+  color:var(--sub);font-size:10.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;
+}
+.count-chip b{color:var(--accent2);font-size:15px;font-family:var(--font-num);letter-spacing:.02em;line-height:1}
+.count-chip .dot{width:6px;height:6px;border-radius:50%;background:#3DDC84;box-shadow:0 0 6px #3DDC84;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.live-title{
+  display:flex;align-items:center;gap:5px;
+  font-family:var(--font-num);font-weight:700;letter-spacing:.05em;font-size:13px;line-height:1.05;
+  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 8px var(--glow));white-space:nowrap;
+}
+.live-title i{flex:none;width:6px;height:6px;border-radius:50%;background:#FF4D5E;box-shadow:0 0 8px #FF4D5E;animation:pulse 1.1s ease-in-out infinite}
+.side-hint{display:none}
+.rank-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 1px;scrollbar-width:thin;scrollbar-color:var(--accent-deep) transparent}
+.rank-scroll::-webkit-scrollbar{width:4px}
+.rank-scroll::-webkit-scrollbar-thumb{background:var(--accent-deep);border-radius:4px}
+ol.ranking{position:relative;margin:0;padding:0;list-style:none;width:100%}
+.rank-row{
+  position:absolute;left:0;right:0;top:0;height:var(--rowH,26px);
+  display:flex;align-items:center;gap:4px;padding:0 4px;border-radius:7px;
+  transition:transform .14s cubic-bezier(.22,.9,.25,1), background .35s;
+  will-change:transform;overflow:hidden;cursor:pointer;background:var(--row-bg);
+}
+.rank-row:active{background:var(--chip-bg)}
+ol.ranking.no-anim .rank-row{transition:none}
+.rank-row .no{flex:none;width:16px;text-align:center;font-weight:800;font-size:calc(var(--rowH,26px)*.56);color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--font-num)}
+.rank-row .dot{
+  flex:none;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%, #fff 0%, var(--c1) 30%, var(--c2) 100%);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.22), 0 2px 5px rgba(0,0,0,.35);
+}
+.rank-row .nm{flex:1;min-width:0;font-weight:800;font-size:calc(var(--rowH,26px)*.52);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.rank-row .og,.rank-row .flag{display:none}
+.rank-row .pct{flex:none;min-width:30px;text-align:right;font-family:var(--font-num);font-weight:700;font-size:calc(var(--rowH,26px)*.5);color:var(--sub);font-variant-numeric:tabular-nums;line-height:1}
+.rank-row.top1{background:var(--top-row), var(--row-bg);box-shadow:inset 0 0 0 1px var(--card-brd)}
+.rank-row.top1 .no{color:var(--accent2)}
+.rank-row.top1 .pct{color:var(--accent2)}
+.rank-row.top2 .no,.rank-row.top3 .no{color:var(--accent)}
+.rank-row.trail{background:var(--trail-row), var(--row-bg)}
+.rank-row.trail .no,.rank-row.trail .pct{color:var(--trail-ink)}
+.rank-row.cheered{animation:cheerPop .5s ease}
+@keyframes cheerPop{0%{transform:translateY(var(--ty,0)) scale(1)}35%{transform:translateY(var(--ty,0)) scale(1.045)}100%{transform:translateY(var(--ty,0)) scale(1)}}
+.rank-row::after{content:'';position:absolute;inset:0;border-radius:7px;pointer-events:none;opacity:0}
+.rank-row.lead-flash::after{animation:leadFlash .75s ease-out}
+@keyframes leadFlash{
+  0%{opacity:1;background:linear-gradient(90deg,rgba(255,255,255,.50),rgba(255,224,130,.28) 50%,transparent);box-shadow:inset 0 0 0 2px var(--accent2),0 0 18px var(--accent2)}
+  55%{opacity:.5}
+  100%{opacity:0;box-shadow:inset 0 0 0 0 transparent}
+}
+@media (min-width: 900px){
+  .side{width:204px;top:60px;left:12px;bottom:72px;padding:9px 7px 8px;gap:7px;border-radius:16px}
+  .side-top{padding:0 4px;gap:3px}
+  .count-chip{font-size:12px;padding:3px 10px}
+  .count-chip b{font-size:18px}
+  .live-title{font-size:16px;letter-spacing:.07em}
+  .rank-row{gap:6px;padding:0 6px}
+  .rank-row .no{width:22px}
+  .rank-row .dot{width:12px;height:12px}
+  .rank-row .pct{min-width:38px}
+}
+
+/* ---- slim translucent bottom controls ---- */
+.controls{
+  position:absolute;left:0;right:0;bottom:0;z-index:16;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+  padding:22px 8px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg, var(--fade) 0%, var(--fadeMid) 58%, rgba(0,0,0,0) 100%);
+  pointer-events:none;
+}
+.controls>*{pointer-events:auto}
+.ctl{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 11px;border-radius:12px;
+  background:var(--btn-bg);border:1px solid var(--btn-brd);color:var(--text);
+  font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:transform .14s ease, box-shadow .2s ease, background .2s, opacity .2s;
+}
+.ctl .ico{font-size:14px;line-height:1}
+.ctl:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.ctl:active{transform:scale(.96)}
+.ctl.primary{background:var(--pri-grad);color:var(--accent-ink);border-color:transparent;font-weight:900;padding:0 18px;box-shadow:0 6px 20px var(--glow)}
+.ctl.next{background:var(--pri-grad);color:var(--accent-ink);border-color:transparent;font-weight:900}
+.ctl:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.ctl.off{opacity:.78}
+.stage-box.celebrating .controls,.stage-box.celebrating .race-top{opacity:0;pointer-events:none}
+.controls,.race-top{transition:opacity .3s ease}
+
 /* slow-motion tension vignette + tag */
 .slow-vig{
   position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s ease;
@@ -350,7 +514,7 @@ canvas#fx{z-index:3;pointer-events:none}
 .stage-box.slowmo .slow-vig{opacity:1;animation:vigPulse .62s ease-in-out infinite}
 @keyframes vigPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
 .slow-tag{
-  position:absolute;left:50%;top:12px;z-index:5;transform:translateX(-50%) scale(.9);opacity:0;pointer-events:none;
+  position:absolute;left:50%;top:64px;z-index:6;transform:translateX(-50%) scale(.9);opacity:0;pointer-events:none;
   padding:8px 18px;border-radius:999px;background:var(--card-bg);border:2px solid #FF6B8B;color:#FFE1E8;
   font-family:var(--font-round);font-size:16px;white-space:nowrap;letter-spacing:.01em;
   box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 24px rgba(255,80,120,.45);
@@ -359,38 +523,25 @@ canvas#fx{z-index:3;pointer-events:none}
 .stage-box.slowmo .slow-tag{opacity:1;transform:translateX(-50%) scale(1);animation:tagThump .62s ease-in-out infinite}
 @keyframes tagThump{0%,100%{transform:translateX(-50%) scale(1)}15%{transform:translateX(-50%) scale(1.07)}30%{transform:translateX(-50%) scale(1)}45%{transform:translateX(-50%) scale(1.05)}}
 
-/* ---------- CONTROLS ---------- */
-.controls{
-  flex:none;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
-  padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+/* ---------- CELEBRATION (fullscreen sunburst) ---------- */
+.celebration{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.celebration .sunburst{
+  position:absolute;left:50%;top:48%;width:230vmax;height:230vmax;margin-left:-115vmax;margin-top:-115vmax;
+  background:repeating-conic-gradient(from 0deg at 50% 50%, var(--sun1) 0deg 7.5deg, var(--sun2) 7.5deg 15deg);
+  animation:sunspin 26s linear infinite;pointer-events:none;opacity:0;transition:opacity .35s ease;
 }
-.ctl{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:var(--r-md);
-  background:var(--btn-bg);border:1px solid var(--btn-brd);color:var(--text);
-  font-weight:800;font-size:14.5px;cursor:pointer;white-space:nowrap;
-  transition:transform .14s ease, box-shadow .2s ease, background .2s, opacity .2s;
-}
-.ctl .ico{font-size:16px;line-height:1}
-.ctl:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.3)}
-.ctl:active{transform:scale(.96)}
-.ctl.primary{background:var(--pri-grad);color:var(--accent-ink);border-color:transparent;font-weight:900;padding:0 24px;box-shadow:0 6px 20px var(--glow)}
-.ctl.primary:hover{box-shadow:0 10px 26px var(--glow)}
-.ctl.next{background:var(--pri-grad);color:var(--accent-ink);border-color:transparent;font-weight:900}
-.ctl:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
-.ctl.off{opacity:.78}
-
-/* ---------- CELEBRATION ---------- */
-.celebration{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:auto}
+.celebration.show .sunburst{opacity:1}
+@keyframes sunspin{to{transform:rotate(360deg)}}
 .celebration .flash{
   position:absolute;inset:0;opacity:0;pointer-events:none;
   background:radial-gradient(circle at 50% 46%, #FFFFFF 0%, #FFF3C4 28%, var(--glow) 55%, rgba(255,255,255,0) 80%);
 }
 .celebration.show .flash{animation:flashFade .9s ease-out forwards}
 @keyframes flashFade{0%{opacity:1}55%{opacity:.55}100%{opacity:0}}
-.celeb-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin:auto;padding:14px 20px;max-width:100%}
+.celeb-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;margin:auto;padding:14px 16px;max-width:100%}
 .pang{
   font-family:var(--font-display);font-weight:400;line-height:.95;letter-spacing:-.01em;
-  font-size:clamp(58px,8.8vw,132px);transform-origin:50% 55%;
+  font-size:clamp(64px,12vw,168px);transform-origin:50% 55%;
   background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:8px var(--pang-stroke);paint-order:stroke fill;
   filter:drop-shadow(0 6px 0 rgba(0,0,0,.28)) drop-shadow(0 0 34px var(--glow));
@@ -425,7 +576,7 @@ canvas#fx{z-index:3;pointer-events:none}
 }
 .wc-name{
   font-family:var(--font-display);font-weight:400;line-height:1.12;letter-spacing:-.005em;
-  font-size:clamp(44px,6.2vw,96px);
+  font-size:clamp(46px,6.4vw,100px);
   background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 18px var(--glow));
   word-break:keep-all;
@@ -452,7 +603,7 @@ canvas#fx{z-index:3;pointer-events:none}
 .wc-ord-org{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wc-actions{margin-top:14px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
 .wc-btn{
-  min-height:44px;padding:0 18px;border-radius:999px;font-weight:800;font-size:14.5px;
+  min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;font-size:14px;
   border:1px solid var(--panel-brd);background:var(--chip-bg);color:var(--text);cursor:pointer;
   transition:transform .14s ease, box-shadow .2s;
 }
@@ -462,10 +613,10 @@ canvas#fx{z-index:3;pointer-events:none}
 
 /* ---------- TOAST ---------- */
 .toast{
-  position:absolute;top:14px;left:50%;transform:translateX(-50%) translateY(-10px);
+  position:fixed;top:max(14px, env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-10px);
   background:var(--menu-bg);color:var(--text);border:1px solid var(--panel-brd);
-  padding:9px 20px;border-radius:999px;font-weight:800;font-size:14px;
-  opacity:0;transition:opacity .25s ease, transform .25s ease;z-index:32;pointer-events:none;
+  padding:9px 20px;border-radius:999px;font-weight:800;font-size:13.5px;
+  opacity:0;transition:opacity .25s ease, transform .25s ease;z-index:90;pointer-events:none;
   box-shadow:0 14px 40px rgba(0,0,0,.45);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -483,7 +634,7 @@ canvas#fx{z-index:3;pointer-events:none}
   box-shadow:0 34px 90px rgba(0,0,0,.6);color:var(--text);user-select:text;
 }
 .m-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.m-head h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.01em;font-family:var(--font-round);font-weight:400}
+.m-head h2{margin:0;font-size:21px;font-weight:400;letter-spacing:-.01em;font-family:var(--font-round)}
 .m-close{width:44px;height:44px;border-radius:50%;border:1px solid var(--panel-brd);background:var(--chip-bg);color:var(--text);font-size:16px;cursor:pointer;font-weight:900}
 .m-close:hover{background:var(--btn-bg)}
 .m-desc{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:var(--muted);font-weight:600}
@@ -512,17 +663,17 @@ textarea#rosterText:focus,.fld input:focus{border-color:var(--accent);box-shadow
 .btn.danger-ghost{background:transparent;border-color:rgba(255,110,110,.5);color:#FF8E8E}
 .btn.chip{min-height:44px;padding:0 14px;border-radius:999px;font-size:13.5px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:6px}
-.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
-.fld>span{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:.02em}
-.fld>span small{font-weight:600;color:var(--muted);font-size:11.5px}
-.fld input[type=text],.fld input:not([type]){
+.fgrid .fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fgrid .fld>span{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+.fgrid .fld>span small{font-weight:600;color:var(--muted);font-size:11.5px}
+.fgrid .fld input[type=text],.fgrid .fld input:not([type]){
   width:100%;min-height:46px;padding:0 13px;border-radius:12px;background:var(--input-bg);border:1px solid var(--input-brd);
   color:var(--text);font-size:15px;font-weight:700;outline:none;
 }
-.fld.full{grid-column:1 / -1}
-.fld.check{flex-direction:row;align-items:center;gap:9px;grid-column:1 / -1;cursor:pointer;padding:4px 0;min-height:44px}
-.fld.check input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
-.fld.check span{font-size:14px;font-weight:800;color:var(--text)}
+.fgrid .fld.full{grid-column:1 / -1}
+.fgrid .fld.check{flex-direction:row;align-items:center;gap:9px;grid-column:1 / -1;cursor:pointer;padding:4px 0;min-height:44px}
+.fgrid .fld.check input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+.fgrid .fld.check span{font-size:14px;font-weight:800;color:var(--text)}
 .stepper{display:flex;align-items:center;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--input-brd);background:var(--input-bg);width:100%}
 .stepper button{width:46px;height:46px;border:none;background:var(--chip-bg);color:var(--text);font-size:20px;font-weight:900;cursor:pointer}
 .stepper button:hover{background:var(--btn-bg)}
@@ -566,7 +717,7 @@ textarea#copyText:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ch
    MOBILE JOIN VIEW
    ============================================================ */
 .join-view{
-  position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;
+  position:fixed;inset:0;z-index:70;overflow-y:auto;overflow-x:hidden;
   background:
     radial-gradient(900px 480px at 50% -8%, var(--chip-bg), transparent 62%),
     radial-gradient(500px 380px at 100% 100%, rgba(100,140,255,.12), transparent 70%),
@@ -583,8 +734,8 @@ textarea#copyText:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ch
 .jv-brand-ico{font-size:17px;letter-spacing:0;line-height:1}
 .jv-brand-t{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 8px var(--glow))}
 .jv-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
-.jv-chips .room-chip{background:#fff;color:#0B132B;padding:4px 9px;border-radius:999px;border:1px solid rgba(11,19,43,.12)}
-.jv-chips .room-chip b{background:#0B132B;color:#FFE082}
+.jv-chips .room-chip{background:#fff;color:#0B132B;padding:4px 9px;border-radius:999px;border:1px solid rgba(11,19,43,.12);font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.jv-chips .room-chip b{background:#0B132B;color:#FFE082;padding:2px 7px;border-radius:6px;letter-spacing:.12em;font-size:12px;font-family:var(--font-display)}
 .jv-chips .net-badge{background:var(--chip-bg);border:1px solid var(--panel-brd);padding:4px 11px;border-radius:999px;font-size:11.5px;color:var(--sub)}
 .jv-chips .net-badge.online{color:#3DDC84}
 .jv-chips .net-badge.error{color:#FF8E8E}
@@ -605,6 +756,7 @@ textarea#copyText:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ch
   background:var(--card-bg);border:1px solid var(--panel-brd);
   box-shadow:0 22px 50px rgba(0,0,0,.42), inset 0 0 50px var(--chip-bg);
 }
+.jv-form .fld{gap:6px}
 .jv-form .fld>span{font-size:13px;color:var(--sub)}
 .jv-form .fld>span em{color:#FF6B6B;font-style:normal}
 .jv-form .fld>span small{color:var(--muted);font-weight:600}
@@ -692,56 +844,15 @@ textarea#copyText:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ch
 .done-again{margin-top:14px;padding:11px 20px;border-radius:14px;border:1px solid var(--panel-brd);background:var(--chip-bg);color:var(--text);font-weight:800;font-size:14px;cursor:pointer}
 .done-again:hover{background:var(--btn-bg)}
 
-
 /* ============================================================
-   RESPONSIVE
+   RESPONSIVE (race overlays on narrow portrait)
    ============================================================ */
-@media (max-width: 1180px){
-  .mode-chip{padding:0 11px;font-size:14px}
-  .mode-desc{font-size:12.5px}
-  .ctl{padding:0 13px;font-size:13.5px}
-}
-
-/* ---------- PORTRAIT / NARROW — stacked: head → modes → stage → controls → ranking ---------- */
-@media (max-width: 960px), (orientation: portrait){
-  html,body{height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
-  body{-webkit-text-size-adjust:100%}
-  .app{flex-direction:column;width:100%;height:auto;min-height:100vh;min-height:100dvh;overflow-x:hidden}
-  .board{order:1;flex:none;width:100%;overflow:visible}
-  .head{padding:12px 14px 6px;gap:10px}
-  .round-chip{padding:4px 9px 5px;border-radius:11px}
-  .round-chip b{font-size:20px}
-  .title-wrap h1{font-size:clamp(19px,5.6vw,26px)}
-  .round-sub{font-size:12.5px}
-  .space-hint{display:none}
-  .pill-btn{padding:0 12px;font-size:13px}
-  .mode-row{flex-direction:column;align-items:stretch;gap:6px;padding:2px 12px 8px}
-  .mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;padding:6px;border-radius:18px}
-  .mode-chip{padding:0 8px;font-size:14.5px;min-height:46px}
-  .mode-desc{text-align:center;white-space:normal;font-size:12.5px;line-height:1.4}
-  .stage-box{flex:none;height:clamp(360px, 56vh, 560px);margin:0 12px;border-radius:20px}
-  .controls{padding:10px 12px 12px;gap:6px}
-  .ctl{min-height:48px;padding:0 13px;font-size:13.5px;gap:5px}
-  .ctl .ico{font-size:15px}
-  .ctl.primary{padding:0 22px}
-  .side{
-    order:2;width:100%;height:auto;flex:none;gap:10px;
-    padding:16px 14px calc(26px + env(safe-area-inset-bottom));
-    border-right:none;border-top:1px solid var(--panel-brd);box-shadow:none;
-  }
-  .side-top{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 2px}
-  .side-hint{flex-basis:100%}
-  .live-title{font-size:clamp(20px,5.4vw,26px)}
-  .rank-scroll{flex:none;overflow:visible}
-  .hall-btn{min-height:52px;font-size:15px}
-  .qr-card{padding:10px 12px;column-gap:12px;row-gap:6px}
-  .qr-box{width:min(27vw,116px)}
-  .qr-cap{font-size:14px}
-  .qr-foot{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
-  .theme-pop{width:min(236px, calc(100vw - 24px))}
-  .toast{font-size:13.5px}
+@media (max-width: 560px){
+  .fgrid{grid-template-columns:1fr}
+  .modal{padding:18px 16px 16px;border-radius:18px}
+  .m-head h2{font-size:19px}
   .celeb-inner{width:100%;max-width:100%;padding:8px 6px;gap:0}
-  .pang{font-size:clamp(50px,18vw,110px);-webkit-text-stroke:5px var(--pang-stroke)}
+  .pang{font-size:clamp(54px,17vw,110px);-webkit-text-stroke:5px var(--pang-stroke)}
   .celebration.is-order .pang{font-size:clamp(34px,12vw,64px)}
   .winner-card{
     min-width:0;width:min(100%,440px);max-width:calc(100% - 8px);margin-top:0;
@@ -750,7 +861,7 @@ textarea#copyText:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ch
   }
   .wc-kicker{font-size:15px}
   .wc-prize{margin-top:2px;font-size:11.5px}
-  .wc-name{font-size:clamp(34px,11.5vw,70px)}
+  .wc-name{font-size:clamp(38px,13vw,78px)}
   .wc-org{font-size:clamp(13px,3.7vw,18px);margin-top:2px}
   .wc-actions{margin-top:10px;gap:6px}
   .wc-btn{min-height:44px;padding:0 13px;font-size:13.5px}
@@ -761,56 +872,33 @@ textarea#copyText:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ch
   .winner-card.order{width:calc(100% - 8px);max-width:calc(100% - 8px);padding:12px 10px}
   .wc-ord{grid-template-columns:1fr;max-height:40vh}
   .celebration.is-order .winner-card .wc-ord{max-height:none}
-  .slow-tag{font-size:14px;padding:7px 14px}
-}
-@media (max-width: 560px){
-  .fgrid{grid-template-columns:1fr}
-  .modal{padding:18px 16px 16px;border-radius:18px}
-  .m-head h2{font-size:19px}
+  .slow-tag{font-size:14px;padding:7px 14px;top:56px}
+  .toast{font-size:13px}
 }
 @media (prefers-reduced-motion: reduce){
-  .jv-ball,.done-ring,.fairy-lights,.pulse-dot,.live-title i,.stage-box.slowmo .slow-vig,.stage-box.slowmo .slow-tag{animation:none}
+  .jv-ball,.done-ring,.fairy-lights,.pulse-dot,.live-title i,.stage-box.slowmo .slow-vig,.stage-box.slowmo .slow-tag,.celebration .sunburst{animation:none}
 }
 </style>
 </head>
-<body>
+<body class="mode-lobby">
+<div id="app">
 
-<div class="app" id="app" hidden>
-
-  <!-- ============================ SIDEBAR ============================ -->
-  <aside class="side" aria-label="실시간 순위">
-    <div class="side-top">
-      <div class="count-chip"><span class="dot"></span>참가 <b id="countNum">0</b>명</div>
-      <div class="live-title"><i></i>LIVE RANKING</div>
-      <p class="side-hint" id="sideHint">구슬이나 순위표를 탭하면 응원이 터져요!</p>
-    </div>
-    <button class="qr-card" id="qrCard" type="button" title="QR 크게 보기">
-      <div class="qr-box" id="qrSmall"></div>
-      <div class="qr-cap">📱 QR로 참여하면 바로 입장!</div>
-      <div class="qr-foot">
-        <span class="room-chip">방 코드 <b id="roomCodeSm">----</b></span>
-        <span class="net-badge connecting" id="netBadge"><i></i><span id="netBadgeText">연결 중…</span></span>
+<!-- ================================================================
+     STEP 1 · LOBBY — QR-only waiting screen (no game board)
+     ================================================================ -->
+<section class="lobby" id="lobby" aria-label="대기 화면">
+  <div class="lob-wrap">
+    <header class="lob-head">
+      <div class="brand">
+        <span class="brand-ico">🎆</span>
+        <div class="brand-txt">
+          <div class="brand-kicker">LUCKY DRAW · PINBALL RACE</div>
+          <div class="brand-name">럭키드로우 핀볼 추첨기</div>
+        </div>
       </div>
-    </button>
-    <div class="rank-scroll" id="rankScroll">
-      <ol class="ranking" id="ranking"></ol>
-    </div>
-    <div class="side-foot">
-      <button class="hall-btn" id="btnHall" type="button"><span>🏆 명예의 전당</span><b id="hallCount">0</b></button>
-    </div>
-  </aside>
-
-  <!-- ============================= BOARD ============================= -->
-  <main class="board" id="board">
-    <header class="head">
-      <div class="round-chip"><span>ROUND</span><b id="roundNoEl">1</b></div>
-      <div class="title-wrap">
-        <h1 id="eventTitleEl">행사 MC 럭키드로우</h1>
-        <div class="round-sub" id="roundSubEl"></div>
-      </div>
-      <div class="head-actions">
-        <div class="space-hint" id="spaceHint"><kbd>SPACE</kbd><span id="spaceHintText">키로 시작</span></div>
-        <button class="pill-btn" id="themeBtn" type="button" aria-haspopup="true" aria-expanded="false">🎨 테마</button>
+      <div class="lob-tools">
+        <button class="ghost-btn" id="btnSoundLobby" type="button" aria-label="소리 켜기 끄기"><span id="soundIcoLobby">🔊</span></button>
+        <button class="ghost-btn" id="themeBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="테마">🎨</button>
         <div class="theme-pop" id="themePop" hidden>
           <div class="pop-title">THEME</div>
           <button class="theme-opt" type="button" data-theme="navy"><span class="sw" style="background:linear-gradient(135deg,#0B132B 45%,#F5C451 46%)"></span>🎆 신년 네이비·골드<span class="chk">✓</span></button>
@@ -818,58 +906,134 @@ textarea#copyText:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ch
           <button class="theme-opt" type="button" data-theme="neon"><span class="sw" style="background:linear-gradient(135deg,#1B0B40 45%,#3DF2FF 46%)"></span>🕹️ 네온 아케이드<span class="chk">✓</span></button>
           <button class="theme-opt" type="button" data-theme="light"><span class="sw" style="background:linear-gradient(135deg,#EAF1FB 45%,#2563EB 46%)"></span>🏫 밝은 클래스룸<span class="chk">✓</span></button>
         </div>
+        <button class="ghost-btn" id="btnHall" type="button" aria-label="명예의 전당">🏆 <b id="hallCount">0</b></button>
+        <button class="ghost-btn" id="btnSettings" type="button" aria-label="설정">⚙</button>
       </div>
     </header>
 
-    <nav class="mode-row" aria-label="진행 모드">
-      <div class="mode-bar" id="modeBar" role="tablist" aria-label="진행 모드 선택">
-        <button class="mode-chip" type="button" role="tab" data-mode="first"><span class="em">🏆</span>1등 당첨</button>
-        <button class="mode-chip" type="button" role="tab" data-mode="last"><span class="em">☕</span>꼴찌 당첨</button>
-        <button class="mode-chip" type="button" role="tab" data-mode="lunch"><span class="em">🍱</span>점심 메뉴</button>
-        <button class="mode-chip" type="button" role="tab" data-mode="order"><span class="em">🎯</span>순서 정하기</button>
-      </div>
-      <div class="mode-desc" id="modeDesc"></div>
-    </nav>
+    <div class="lob-grid">
+      <div class="lob-main">
+        <div class="lob-hero">
+          <span class="round-pill" id="lobbyRoundPill">ROUND 1 · 1번째 행운상</span>
+          <h1>럭키드로우 <em>행운상 추첨</em></h1>
+          <p>로그인 없이 QR만 찍으면 내 구슬이 레이스에 바로 합류합니다.</p>
+        </div>
 
-    <div class="stage-box" id="stageBox">
-      <canvas id="stage" aria-label="럭키드로우 레이스 화면"></canvas>
-      <div class="fairy-lights" aria-hidden="true"></div>
-      <canvas id="fx"></canvas>
-      <div class="slow-vig" id="slowVig" aria-hidden="true"></div>
-      <div class="slow-tag" id="slowTag">💓 두근… 두근… 결승 직전!</div>
-
-      <div class="celebration" id="celebration" hidden>
-        <div class="flash" id="flashLayer"></div>
-        <div class="celeb-inner">
-          <div class="pang" id="pangText">팡~!!</div>
-          <div class="winner-card" id="winnerCard">
-            <div class="wc-kicker" id="wcKicker">🎉 축하합니다 · 당첨자 발표 🎉</div>
-            <div class="wc-prize" id="wcPrize"></div>
-            <div class="wc-list" id="wcList"></div>
-            <div class="wc-ord" id="wcOrd" hidden></div>
-            <div class="wc-actions">
-              <button class="wc-btn primary" id="wcNext" type="button">다음 라운드 →</button>
-              <button class="wc-btn" id="wcCopy" type="button">📋 결과 복사</button>
-              <button class="wc-btn" id="wcSave" type="button">🖼 이미지 저장</button>
-              <button class="wc-btn" id="wcReplay" type="button">같은 명단으로 다시</button>
+        <section class="panel" aria-label="추첨 설정">
+          <label class="fld"><span>이번 라운드 경품명</span><input id="lobbyRoundName" type="text" maxlength="24" autocomplete="off" placeholder="예) 1번째 행운상"></label>
+          <div class="fld"><span>추첨 방식</span>
+            <div class="mode-grid" id="modeBar" role="tablist" aria-label="진행 모드 선택">
+              <button class="mode-chip" type="button" role="tab" data-mode="first"><span class="em">🏆</span>1등 당첨</button>
+              <button class="mode-chip" type="button" role="tab" data-mode="last"><span class="em">☕</span>꼴찌 당첨</button>
+              <button class="mode-chip" type="button" role="tab" data-mode="lunch"><span class="em">🍱</span>점심 메뉴</button>
+              <button class="mode-chip" type="button" role="tab" data-mode="order"><span class="em">🎯</span>순서 정하기</button>
             </div>
           </div>
+          <div class="mode-desc" id="modeDesc"></div>
+        </section>
+
+        <div class="start-row">
+          <button class="start-btn" id="btnStartBig" type="button">▶ 1번째 추첨 시작 (21명)</button>
+          <button class="side-btn" id="btnRoster" type="button">👥 명단 관리</button>
+          <label class="check-pill"><input id="lobbyExclude" type="checkbox" checked><span>당첨자 자동 제외</span></label>
         </div>
+
+        <section class="panel" aria-label="출전 대기 구슬">
+          <div class="chips-head"><span>출전 대기 구슬 <b id="lobbyChipCount">0명</b></span><span class="win-info" id="lobbyWinInfo">누적 당첨 0명</span></div>
+          <div class="chips" id="lobbyChips"></div>
+        </section>
       </div>
 
-      <div class="toast" id="toast"></div>
+      <aside class="lob-side" aria-label="QR 실시간 참여">
+        <div class="qr-panel">
+          <div class="qr-kicker">📱 QR 스캔 즉시 이름 입력 가능</div>
+          <button class="qr-card" id="qrCard" type="button" title="QR 크게 보기" aria-label="QR 크게 보기">
+            <div class="qr-box-big" id="qrSmall"></div>
+          </button>
+          <div class="qr-main">스마트폰 카메라로 QR을 스캔하세요</div>
+          <div class="qr-sub">로그인 없이 이름만 입력하면 실시간으로 합류 · 방 코드 <b id="roomCodeSm">----</b></div>
+          <div class="qr-status">
+            <span class="net-badge connecting" id="netBadge"><i></i><span id="netBadgeText">연결 중…</span></span>
+          </div>
+          <div class="qr-btns">
+            <button class="qr-btn" id="btnCopyLink" type="button">📋 참여 링크 복사</button>
+            <button class="qr-btn" id="btnQRTest" type="button">↗ QR 화면 테스트</button>
+          </div>
+        </div>
+      </aside>
     </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     STEP 2 · RACE — fullscreen 100dvh board + slim left LIVE RANKING
+     ================================================================ -->
+<section class="race" id="race" hidden aria-label="레이스 화면">
+  <div class="stage-box" id="stageBox">
+    <canvas id="stage" aria-label="럭키드로우 레이스 화면"></canvas>
+    <div class="fairy-lights" aria-hidden="true"></div>
+    <canvas id="fx"></canvas>
+    <div class="slow-vig" id="slowVig" aria-hidden="true"></div>
+    <div class="slow-tag" id="slowTag">💓 두근… 두근… 결승 직전!</div>
+
+    <header class="race-top">
+      <button class="rt-back" id="btnLobbyTop" type="button">← 대기(QR)</button>
+      <div class="rt-mid">
+        <div class="round-chip"><span>ROUND</span><b id="roundNoEl">1</b></div>
+        <div class="title-wrap">
+          <h1 id="eventTitleEl">행사 MC 럭키드로우</h1>
+          <div class="round-sub" id="roundSubEl"></div>
+        </div>
+      </div>
+      <div class="rt-actions">
+        <div class="space-hint" id="spaceHint"><kbd>SPACE</kbd><span id="spaceHintText">키로 시작</span></div>
+        <button class="rt-back" id="btnFs" type="button">⛶ 전체화면</button>
+      </div>
+    </header>
+
+    <aside class="side" aria-label="실시간 순위">
+      <div class="side-top">
+        <div class="count-chip"><span class="dot"></span>참가 <b id="countNum">0</b>명</div>
+        <div class="live-title"><i></i>LIVE RANKING</div>
+        <p class="side-hint" id="sideHint">구슬이나 순위표를 탭하면 응원이 터져요!</p>
+      </div>
+      <div class="rank-scroll" id="rankScroll">
+        <ol class="ranking" id="ranking"></ol>
+      </div>
+    </aside>
 
     <div class="controls" id="controls">
-      <button class="ctl" id="btnRoster" type="button"><span class="ico">👥</span><span>명단</span></button>
       <button class="ctl primary" id="btnStart" type="button"><span class="ico" id="startIco">▶</span><span id="startLabel">시작</span></button>
       <button class="ctl next" id="btnNext" type="button" hidden><span class="ico">🎉</span><span>다음 라운드</span></button>
       <button class="ctl" id="btnAgain" type="button"><span class="ico">↺</span><span>다시</span></button>
-      <button class="ctl" id="btnSettings" type="button"><span class="ico">⚙</span><span>설정</span></button>
       <button class="ctl" id="btnSound" type="button"><span class="ico" id="soundIco">🔊</span><span id="soundLabel">효과음 켬</span></button>
+      <button class="ctl" id="btnLobby" type="button"><span class="ico">🏠</span><span>대기(QR)</span></button>
     </div>
-  </main>
-</div>
+
+    <div class="celebration" id="celebration" hidden>
+      <div class="sunburst" aria-hidden="true"></div>
+      <div class="flash" id="flashLayer"></div>
+      <div class="celeb-inner">
+        <div class="pang" id="pangText">당첨~!!</div>
+        <div class="winner-card" id="winnerCard">
+          <div class="wc-kicker" id="wcKicker">🎉 축하합니다 · 당첨자 발표 🎉</div>
+          <div class="wc-prize" id="wcPrize"></div>
+          <div class="wc-list" id="wcList"></div>
+          <div class="wc-ord" id="wcOrd" hidden></div>
+          <div class="wc-actions">
+            <button class="wc-btn primary" id="wcNext" type="button">다음 라운드 →</button>
+            <button class="wc-btn" id="wcReplay" type="button">🏠 대기 화면(QR)으로</button>
+            <button class="wc-btn" id="wcCopy" type="button">📋 결과 복사</button>
+            <button class="wc-btn" id="wcSave" type="button">🖼 이미지 저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div><!-- /#app -->
+
+<div class="toast" id="toast" role="status"></div>
 
 <!-- ============================ MODALS ============================ -->
 <div class="modal-back" id="modalRoster" hidden>
@@ -1227,6 +1391,7 @@ let stars = [];
 let celebrateAt = 0;
 let hostInited = false;
 let joinMode = false;
+let screen = 'lobby';   // 'lobby' (STEP 1 · QR 전용 대기 화면) | 'race' (STEP 2 · 세로 풀스크린 레이스)
 let room = S.room;
 /* relay channel secret (in QR URL as &k=) — 14 chars base32 so the room topic cannot be guessed */
 function genRelayKey() {
@@ -1951,6 +2116,7 @@ function resetRace() {
   refreshHeader();
   rebuildRanking();
   applyRanking(true);
+  updateLobbyUI();
 }
 
 /* ---------------------------------------------------------------------
@@ -1987,6 +2153,8 @@ function refreshHeader() {
   $('countNum').textContent = (state === 'celebrate' ? racers.length : activeRoster().length);
   updateStartButton();
   updateHint();
+  const lrp = $('lobbyRoundPill');
+  if (lrp) lrp.textContent = 'ROUND ' + (S.roundNo || 1) + ' · ' + (S.roundName || '');
 }
 function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -2010,8 +2178,130 @@ function updateHint() {
   else if (state === 'celebrate') t.textContent = '키로 다음 라운드';
 }
 
+/* ---------------------------------------------------------------------
+   8b. LOBBY (STEP 1 · QR-only waiting screen) UI
+   --------------------------------------------------------------------- */
+function updateLobbyUI() {
+  const active = activeRoster();
+  const lrp = $('lobbyRoundPill');
+  if (lrp) lrp.textContent = 'ROUND ' + (S.roundNo || 1) + ' · ' + (S.roundName || '');
+  const rnIn = $('lobbyRoundName');
+  if (rnIn && document.activeElement !== rnIn) rnIn.value = S.roundName || '';
+  const ex = $('lobbyExclude');
+  if (ex) ex.checked = !!S.excludeWinners;
+  const sb = $('btnStartBig');
+  if (sb) {
+    sb.textContent = '▶ ' + (S.roundNo || 1) + '번째 추첨 시작 (' + active.length + '명)';
+    sb.classList.toggle('empty', active.length === 0);
+  }
+  const cc = $('lobbyChipCount'); if (cc) cc.textContent = active.length + '명';
+  const wi = $('lobbyWinInfo');
+  if (wi) {
+    let w = 0; for (const h of S.history) w += (h.winners || []).length;
+    wi.textContent = '누적 당첨 ' + w + '명' + ((S.mode === 'first' || S.mode === 'last') ? (S.excludeWinners ? ' · 자동 제외 켬' : ' · 자동 제외 꺼짐') : '');
+  }
+  const chips = $('lobbyChips');
+  if (chips) {
+    if (!active.length) {
+      chips.innerHTML = '<div class="chips-empty">' + (roster.length
+        ? '출전할 참가자가 없습니다. [당첨자 자동 제외]를 끄거나 [명단 관리]에서 참가자를 추가하세요.'
+        : '아직 입장한 참가자가 없습니다. QR로 참여하거나 [명단 관리]에서 추가하세요.') + '</div>';
+    } else {
+      let html = '';
+      for (const p of active) {
+        const col = PAL[((p.colorIdx % PAL.length) + PAL.length) % PAL.length];
+        html += '<span class="pchip"><i style="--c1:' + col.c1 + ';--c2:' + col.c2 + '"></i>' + escHtml(p.name) + '</span>';
+      }
+      chips.innerHTML = html;
+    }
+  }
+  updateHallCount();
+}
+
+function setScreen(name) {
+  screen = name === 'race' ? 'race' : 'lobby';
+  document.body.classList.toggle('mode-lobby', screen === 'lobby');
+  document.body.classList.toggle('mode-race', screen === 'race');
+  const lob = $('lobby'), rc = $('race');
+  if (lob) lob.hidden = screen !== 'lobby';
+  if (rc) rc.hidden = screen !== 'race';
+  if (screen === 'lobby' && lob) { try { lob.scrollTop = 0; } catch (e) {} }
+}
+function showLobby() {
+  setScreen('lobby');
+  if (state !== 'idle') resetRace();
+  refreshHeader();
+  updateLobbyUI();
+}
+function startFromLobby() {
+  if (screen !== 'lobby' || state !== 'idle') return;
+  if (!activeRoster().length) {
+    toast(roster.length
+      ? '출전할 참가자가 없습니다. [당첨자 자동 제외]를 끄거나 명단을 추가해 주세요.'
+      : '참가자가 없습니다. QR로 참여하거나 [명단 관리]에서 추가해 주세요.', 2600);
+    return;
+  }
+  Sfx.unlock();
+  resetRace();
+  setScreen('race');
+  computeView();
+  startCountdown();
+}
+function goLobby() {
+  Sfx.bgmStop();
+  if (state !== 'idle') resetRace();
+  hideCelebration();
+  showLobby();
+  Sfx.ui();
+}
+function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        const p = el.requestFullscreen();
+        if (p && p.catch) p.catch(() => toast('이 브라우저에서는 전체화면을 지원하지 않아요', 1800));
+      } else toast('이 브라우저에서는 전체화면을 지원하지 않아요', 1800);
+    } else if (document.exitFullscreen) document.exitFullscreen();
+  } catch (e) { toast('전체화면을 전환하지 못했어요', 1800); }
+}
+/* lobby QR panel: copy join link / open the ?join= test screen in a new tab */
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const ok = !!(document.execCommand && document.execCommand('copy'));
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+function copyJoinLink() {
+  const url = joinUrl();
+  if (!url) { toast('QR 링크가 없어요. 웹 주소로 열어 주세요', 2200); return; }
+  const okMsg = () => { toast('📋 참여 링크를 복사했습니다', 2000); Sfx.ui(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(okMsg).catch(() => {
+      if (copyTextFallback(url)) okMsg(); else toast('복사하지 못했어요: ' + url, 3200);
+    });
+  } else if (copyTextFallback(url)) okMsg();
+  else toast('복사하지 못했어요: ' + url, 3200);
+}
+function openQRTest() {
+  const url = joinUrl();
+  if (!url) { toast('QR 링크가 없어요. 웹 주소로 열어 주세요', 2200); return; }
+  let w = null;
+  try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+  if (w) { try { w.opener = null; } catch (e) {} toast('📱 QR 화면 테스트를 새 탭에서 열었습니다', 2200); }
+  else toast('새 탭이 차단됐어요. [참여 링크 복사]로 주소를 열어 주세요', 2600);
+  Sfx.ui();
+}
+
 let rankItems = new Map();
 let lastOrderKey = '';
+let rankHold = false;   // QA only: freeze ranking re-order ticks for a clean capture
 
 function rebuildRanking() {
   const ol = $('ranking');
@@ -2023,7 +2313,7 @@ function rebuildRanking() {
     const li = document.createElement('li');
     li.className = 'rank-row'; li.dataset.id = rc.id;
     const col = PAL[((rc.colorIdx % PAL.length) + PAL.length) % PAL.length];
-    li.innerHTML = '<span class="no"></span><span class="dot" style="--c1:' + col.c1 + ';--c2:' + col.c2 + '"></span><span class="nm"></span><span class="og"></span><span class="flag">' + flagText + '</span>';
+    li.innerHTML = '<span class="no"></span><span class="dot" style="--c1:' + col.c1 + ';--c2:' + col.c2 + '"></span><span class="nm"></span><span class="og"></span><span class="pct">0%</span><span class="flag">' + flagText + '</span>';
     li.querySelector('.nm').textContent = rc.name;
     li.querySelector('.og').textContent = rc.org || '';
     li.title = rc.name + ' 응원하기';
@@ -2037,12 +2327,12 @@ function rebuildRanking() {
 
 const STACK_MQ = window.matchMedia ? window.matchMedia('(max-width: 960px), (orientation: portrait)') : null;
 function sizeRanking() {
+  /* slim left LIVE RANKING bar (race screen overlay): fit all rows into the bar height */
   const sc = $('rankScroll'), ol = $('ranking');
   if (!sc || !ol) return;
   const n = Math.max(racers.length, 1);
-  let rowH;
-  if (STACK_MQ && STACK_MQ.matches) rowH = clamp(Math.floor(760 / n), 34, 48);
-  else { const avail = sc.clientHeight || 420; rowH = clamp(Math.floor(avail / n), 22, 34); }
+  const avail = sc.clientHeight || 480;
+  const rowH = clamp(Math.floor((avail - 2) / n), 20, 40);
   ol.style.setProperty('--rowH', rowH + 'px');
   ol.style.height = (Math.max(racers.length, 0) * rowH) + 'px';
 }
@@ -2092,6 +2382,16 @@ function applyRanking(instant) {
     li.classList.toggle('trail', isTrail);
     const fl = li.querySelector('.flag');
     if (fl.textContent !== (isTrail ? '꼴찌' : '1위')) fl.textContent = isTrail ? '꼴찌' : '1위';
+    const pctEl = li.querySelector('.pct');
+    if (pctEl) {
+      const mm = marbleById.get(id);
+      let pctTxt = '0%';
+      if (mm) {
+        if (mm.finished) pctTxt = '도착';
+        else if (geom) pctTxt = Math.floor(clamp((mm.y - geom.startY) / (geom.finishY - geom.startY), 0, 1) * 100) + '%';
+      }
+      if (pctEl.textContent !== pctTxt) pctEl.textContent = pctTxt;
+    }
   });
 }
 
@@ -2120,7 +2420,7 @@ function releaseMarbles() {
 }
 
 function primaryAction() {
-  if (state === 'idle') startCountdown();
+  if (state === 'idle') { if (screen === 'lobby') startFromLobby(); else startCountdown(); }
   else if (state === 'racing') { state = 'paused'; Sfx.bgmHold(true); updateStartButton(); updateHint(); Sfx.ui(); }
   else if (state === 'paused') { state = 'racing'; acc = 0; Sfx.bgmHold(false); updateStartButton(); updateHint(); Sfx.ui(); }
   else if (state === 'celebrate') { if (!$('celebration').hidden) nextRound(); else $('celebration').hidden = false; }
@@ -2146,6 +2446,7 @@ function buildWinnerCard() {
   $('wcKicker').textContent = meta.kicker;
   const card = $('winnerCard'), list = $('wcList'), ord = $('wcOrd');
   const isOrd = S.mode === 'order';
+  const pangEl = $('pangText'); if (pangEl) pangEl.textContent = isOrd ? '순서 발표~!!' : '당첨~!!';
   card.classList.toggle('order', isOrd);
   const celEl = $('celebration'); if (celEl) celEl.classList.toggle('is-order', isOrd);
   ord.hidden = !isOrd;
@@ -2197,6 +2498,7 @@ function triggerCelebration() {
   const sb = $('stageBox'); if (sb) sb.classList.remove('slowmo');
   celebrateAt = nowMs();
   lastRace.winAt = celebrateAt;
+  if (sb) sb.classList.add('celebrating');
   Sfx.bgmStop();
   buildWinnerCard();
   if (!simActive) recordResult();
@@ -2210,6 +2512,7 @@ function triggerCelebration() {
 function hideCelebration() {
   const cel = $('celebration');
   if (cel) { cel.hidden = true; cel.classList.remove('show'); }
+  const sb = $('stageBox'); if (sb) sb.classList.remove('celebrating');
 }
 
 function bumpRoundName(name) {
@@ -2224,14 +2527,21 @@ function nextRound() {
   if (S.mode === 'first' || S.mode === 'last') S.roundName = bumpRoundName(S.roundName);
   saveRound();
   resetRace();
+  showLobby();
   Sfx.ui();
   if (racers.length) toast('ROUND ' + S.roundNo + ' · ' + S.roundName + (S.excludeWinners && (S.mode === 'first' || S.mode === 'last') ? ' (당첨자 제외)' : ''));
   else toast('모든 참가자가 당첨되었습니다! [명단]에서 새 참가자를 넣어 주세요.');
 }
 
+/* race-screen '다시' → restart the same roster right away inside the race screen */
 function replayRace() {
-  resetRace(); Sfx.ui();
-  toast('같은 명단으로 다시 준비했습니다');
+  if (screen !== 'race') { startFromLobby(); return; }
+  Sfx.unlock();
+  resetRace();
+  computeView();
+  startCountdown();
+  Sfx.ui();
+  toast('같은 명단으로 다시 출발!', 1300);
 }
 
 /* ---------------------------------------------------------------------
@@ -3447,7 +3757,7 @@ function frame(now) {
         if (!last || Math.hypot(m.x - last.x, m.y - last.y) > m.r * 0.35) { t.push({ x: m.x, y: m.y }); if (t.length > 18) t.shift(); }
       }
       rankTimer += dt;
-      if (rankTimer > 0.26) { rankTimer = 0; applyRanking(false); }
+      if (rankTimer > 0.32 && !rankHold) { rankTimer = 0; applyRanking(false); }
       if (!bgmFinalSent) {
         const lm = leaderOfRace();
         if (lm) {
@@ -3501,6 +3811,7 @@ function toggleMute() {
   $('soundIco').textContent = S.muted ? '🔇' : '🔊';
   $('soundLabel').textContent = S.muted ? '효과음 끔' : '효과음 켬';
   $('btnSound').classList.toggle('off', S.muted);
+  const sil = $('soundIcoLobby'); if (sil) sil.textContent = S.muted ? '🔇' : '🔊';
   if (!S.muted) { Sfx.unlock(); Sfx.ui(); }
   if (S.muted) Sfx.bgmHold(true);
   else if (state === 'racing') Sfx.bgmHold(false);
@@ -3630,6 +3941,7 @@ function saveSettingsModal() {
   closeModal('modalSettings');
   updateQR();
   if (state === 'idle') resetRace(); else refreshHeader();
+  updateLobbyUI();
   toast('설정이 저장되었습니다');
   if (Net && Net.broadcastCount) Net.broadcastCount();
 }
@@ -4400,6 +4712,7 @@ function initHost() {
   $('soundIco').textContent = S.muted ? '🔇' : '🔊';
   $('soundLabel').textContent = S.muted ? '효과음 끔' : '효과음 켬';
   $('btnSound').classList.toggle('off', S.muted);
+  const sil0 = $('soundIcoLobby'); if (sil0) sil0.textContent = S.muted ? '🔇' : '🔊';
 
   if (S.roster) roster = normalizePlayers(S.roster);
   else roster = SAMPLE_EVENT.map((r, i) => ({ id: uid(), name: r[0], org: r[1], colorIdx: i % PAL.length }));
@@ -4413,11 +4726,16 @@ function initHost() {
   computeView();
   resetRace();
   updateQR();
+  showLobby();   // STEP 1 · QR-only lobby screen (race board hidden until 시작)
 
   // resize
   if (window.ResizeObserver) new ResizeObserver(() => { computeView(); }).observe(stageBox);
   window.addEventListener('resize', () => computeView());
   if (STACK_MQ && STACK_MQ.addEventListener) STACK_MQ.addEventListener('change', () => { sizeRanking(); applyRanking(true); });
+  document.addEventListener('fullscreenchange', () => {
+    const fb = $('btnFs'); if (fb) fb.textContent = document.fullscreenElement ? '⛶ 전체화면 끄기' : '⛶ 전체화면';
+    computeView();
+  });
 
   // controls
   $('btnStart').addEventListener('click', () => { Sfx.unlock(); primaryAction(); });
@@ -4426,13 +4744,31 @@ function initHost() {
   $('btnRoster').addEventListener('click', openRosterModal);
   $('btnSettings').addEventListener('click', openSettingsModal);
   $('btnSound').addEventListener('click', toggleMute);
+  $('btnSoundLobby').addEventListener('click', toggleMute);
   $('btnHall').addEventListener('click', openHallModal);
   $('qrCard').addEventListener('click', () => openModal('modalQR'));
+  $('btnStartBig').addEventListener('click', () => { Sfx.unlock(); startFromLobby(); });
+  $('btnLobbyTop').addEventListener('click', goLobby);
+  $('btnLobby').addEventListener('click', goLobby);
+  $('btnFs').addEventListener('click', toggleFullscreen);
+  $('btnCopyLink').addEventListener('click', copyJoinLink);
+  $('btnQRTest').addEventListener('click', openQRTest);
+  $('lobbyExclude').addEventListener('change', () => {
+    S.excludeWinners = $('lobbyExclude').checked;
+    LS.set(LSK.exclude, S.excludeWinners ? '1' : '0');
+    resetRace();
+    toast(S.excludeWinners ? '당첨자 자동 제외 켜짐' : '당첨자 자동 제외 꺼짐', 1800);
+  });
+  $('lobbyRoundName').addEventListener('input', () => {
+    S.roundName = $('lobbyRoundName').value.slice(0, 24);
+    saveRound();
+    refreshHeader();
+  });
   $('themeBtn').addEventListener('click', (e) => { e.stopPropagation(); if ($('themePop').hidden) openThemePop(); else closeThemePop(); });
   document.querySelectorAll('.theme-opt').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.theme)));
   document.addEventListener('pointerdown', (e) => { if (!$('themePop').hidden && !e.target.closest('#themePop,#themeBtn')) closeThemePop(); });
   $('wcNext').addEventListener('click', () => nextRound());
-  $('wcReplay').addEventListener('click', () => replayRace());
+  $('wcReplay').addEventListener('click', () => goLobby());
   $('wcCopy').addEventListener('click', () => { copyResult(); });
   $('btnCopyAgain').addEventListener('click', () => { copyResult(true); });
   $('wcSave').addEventListener('click', () => { saveResultImage(); });
@@ -4530,6 +4866,26 @@ else {
 /* debug / automation hook (internal QA only) */
 window.__lucky = {
   getState: () => state,
+  getScreen: () => screen,
+  snapRanking: (hold) => { rankHold = hold !== false; const ol = $('ranking'); if (ol) ol.classList.add('no-anim'); applyRanking(true); },
+  resumeRanking: () => { rankHold = false; },
+  goLobby: () => goLobby(),
+  startFromLobby: () => startFromLobby(),
+  getLobbyInfo: () => {
+    const chips = document.querySelectorAll('#lobbyChips .pchip');
+    const names = [...chips].map((e) => e.textContent);
+    return {
+      screen, bodyClass: document.body.className,
+      lobbyHidden: $('lobby').hidden, raceHidden: $('race').hidden,
+      qrVisible: !!($('qrCard') && $('qrCard').getClientRects().length),
+      qrRect: (() => { const r = $('qrCard').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })(),
+      btnStart: $('btnStartBig').textContent, exclude: $('lobbyExclude').checked,
+      chipCount: chips.length, chipNames: names, chipLabel: $('lobbyChipCount').textContent,
+      winInfo: $('lobbyWinInfo').textContent, roundPill: $('lobbyRoundPill').textContent,
+      roundNameInput: $('lobbyRoundName').value, net: $('netBadgeText').textContent,
+      active: activeRoster().length, roster: roster.length
+    };
+  },
   getMode: () => S.mode,
   setMode: (m) => { if (MODES.indexOf(m) >= 0) setMode(m, true); },
   getRoom: () => room,
