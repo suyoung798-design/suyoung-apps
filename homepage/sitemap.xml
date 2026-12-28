@@ -2,8 +2,36 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/</loc>
-    <lastmod>2026-12-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/course-01.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/course-02.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/course-03.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/course-04.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/course-05.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/course-06.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/courses.html</loc>
+  </url>
+  <url>
+    <loc>https://suyoung798-design.github.io/suyoung-apps/homepage/activities.html</loc>
   </url>
 </urlset>
