@@ -1914,3 +1914,15 @@ details.certs summary{cursor:pointer;font-weight:700}
 .about-quote{margin:26px clamp(12px,calc(50vw - 140px),40px) 16px;padding-left:22px}
 .about-quote>span{display:block}
 }
+
+/* Keep the gold inquiry links static, including on cached homepage markup. */
+.connector .hero-actions .btn.btn-primary[href="inquiry.html"],
+#contact .btn[href="inquiry.html"] {
+  animation: none !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+}
+.connector .hero-actions .btn.btn-primary[href="inquiry.html"] {
+  background-image: linear-gradient(110deg,#ffe6a1,#e6b953) !important;
+}
+#contact .btn[href="inquiry.html"] { background-image: none !important; }
