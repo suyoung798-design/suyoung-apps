@@ -10,8 +10,8 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var req = JSON.parse(e.postData.contents || '{}');
-    if (req.action === 'uploadPhoto') {
-      return json_({ ok: true, url: savePhoto_(req.dataUrl) });
+    if (req.action === 'uploadPhoto' || req.action === 'uploadFile') {
+      return json_({ ok: true, url: savePhoto_(req.dataUrl, req.fileName) });
     }
     if (req.action === 'getState') {
       return json_({ ok: true, state: readState_() });
@@ -47,13 +47,17 @@ function readState_() {
 function writeState_(state) {
   dataFile_().setContent(JSON.stringify(state));
 }
-function savePhoto_(dataUrl) {
-  var m = String(dataUrl || '').match(/^data:(image\/\w+);base64,(.+)$/);
+function savePhoto_(dataUrl, fileName) {
+  var m = String(dataUrl || '').match(/^data:([\w.+-]+\/[\w.+-]+);base64,(.+)$/);
   if (!m) return '';
   var folders = DriveApp.getFoldersByName(PHOTO_FOLDER);
   var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(PHOTO_FOLDER);
-  var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], 'board-' + Date.now() + '.jpg');
+  var name = fileName || ('board-' + Date.now() + '.jpg');
+  var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name);
   var file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1000';
+  if (m[1].indexOf('image/') === 0) {
+    return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1000';
+  }
+  return 'https://drive.google.com/file/d/' + file.getId() + '/view';
 }
