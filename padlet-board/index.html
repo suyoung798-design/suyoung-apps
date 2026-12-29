@@ -97,6 +97,8 @@ a{color:#1565c0;word-break:break-all}
 /* 게시 버튼 */
 #fab{position:fixed;right:24px;bottom:26px;z-index:30;background:#e91e63;color:#fff;font-weight:800;font-size:18px;border-radius:999px;padding:16px 26px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 #fab:hover{background:#d81b60}
+#secFab{position:fixed;right:24px;bottom:96px;z-index:30;background:#fff;color:#222;font-weight:800;font-size:16px;border:2px dashed rgba(0,0,0,.35);border-radius:999px;padding:13px 20px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+#secFab:hover{background:#fff8d6}
 /* 오른쪽 패널 */
 .panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .25s;overflow:auto;padding:22px}
 .panel.open{transform:none}
@@ -196,6 +198,7 @@ a{color:#1565c0;word-break:break-all}
 <div id="notice" class="notice" style="display:none"></div>
 <main class="wrap" id="main"></main>
 <button id="fab" style="display:none">+ 게시</button>
+<button id="secFab" style="display:none" onclick="addSection()">+ 섹션 추가</button>
 
 <div class="composer" id="composer">
   <div class="chead"><b id="composerTitle">새 게시물</b>
@@ -285,20 +288,26 @@ function afterLoad(){
   const postId=params.get('post');
   if(postId&&board())openPostView(postId);
 }
-async function save(){
+let saveChain=Promise.resolve();
+function save(){
   localStorage.setItem('padlet-boards-v1',JSON.stringify(state));
-  if(!api)return;
-  try{
-    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',state})});
-    const j=await r.json();
-    if(j&&j.state){const cur=currentId;state=j.state;migrate();currentId=cur;render();}
-  }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
+  if(!api)return Promise.resolve();
+  // 저장을 한 줄로 세워, 먼저 보낸 옛 상태가 나중 상태를 덮지 않게 한다.
+  // 서버 응답으로 화면 상태를 교체하지 않는다(방금 만든 섹션이 사라지는 원인).
+  saveChain=saveChain.then(async()=>{
+    try{
+      const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',state})});
+      const j=await r.json();
+      if(!j||j.ok===false)throw new Error('save');
+    }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
+  });
+  return saveChain;
 }
 const board=()=>state.boards.find(b=>b.id===currentId&&!b.trashed);
 const baseUrl=()=>location.origin+location.pathname;
 const boardLink=b=>baseUrl()+'?b='+b.id+(api?'&api='+encodeURIComponent(api):'');
 const postLink=(b,p)=>boardLink(b)+'&post='+p.id;
-function templateOf(b){return{kind:'board-template',version:3,title:b.title,desc:b.desc,bg:b.bg,format:b.format,sections:[],cards:[]};}
+function templateOf(b){return{kind:'board-template',version:3,title:b.title,desc:b.desc,bg:b.bg,format:b.format,sections:(b.sections||[]).map(x=>({title:x.title||''})),cards:[]};}
 function templateLink(b){
   const s=btoa(unescape(encodeURIComponent(JSON.stringify(templateOf(b))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return baseUrl()+'?tpl='+s;
@@ -406,6 +415,7 @@ function render(){
   const fab=$('fab');
   fab.style.display=canWrite(b)?'':'none';
   fab.textContent='+ 게시';fab.onclick=()=>openComposer();
+  $('secFab').style.display=canWrite(b)?'':'none';
   renderBoardBody();
 }
 function toggleSearch(){
@@ -446,7 +456,7 @@ function renderHome(){
   $('byline').textContent='';$('pageTitle').textContent='우리 게시판';$('boardDesc').textContent='';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">⚙ 저장 연결</button>
     <div class="profile">${esc((myName()||'나').slice(0,1))}</div>`;
-  $('fab').style.display='none';
+  $('fab').style.display='none';$('secFab').style.display='none';
   let boards=state.boards.filter(x=>homeFilter==='trash'?x.trashed:!x.trashed);
   if(homeFilter==='fav')boards=boards.filter(x=>x.fav);
   if(homeFilter==='mine')boards=boards.filter(x=>x.mine!==false);
@@ -511,7 +521,7 @@ function renderCreate(){
   document.body.style.background='#fdf6c9';
   $('byline').textContent='';$('pageTitle').textContent='게시판 만들기';$('boardDesc').textContent='형식을 골라주세요.';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="createMode=false;render()">✕ 닫기</button>`;
-  $('fab').style.display='none';
+  $('fab').style.display='none';$('secFab').style.display='none';
   $('main').innerHTML=`<div class="fmt-grid">${FORMATS.map(([k,name,desc])=>`
     <button class="fmt" onclick="openCreatePanel('${k}')">
       <div class="prev">${fmtPreview(k)}</div><b>${name}</b><p>${desc}</p>
@@ -549,12 +559,16 @@ function openBoard(id){currentId=id;searchQ='';const b=board();if(b)history.repl
 function goHome(){currentId='';searchQ='';createMode=false;closeComposer();history.replaceState(null,'',baseUrl()+(api?'?api='+encodeURIComponent(api):'')+(isOwner()?(api?'&':'?')+'owner=1':''));render();}
 
 /* ---------- 섹션 ---------- */
-async function addSection(){
+function addSection(){
   const b=board();if(!b)return;
+  if(b.format!=='columns')b.format='columns';
+  b.sections=b.sections||[];
   const sec={id:uid(),title:''};b.sections.push(sec);
-  await save();render();
+  b.updatedAt=Date.now();
+  render();
   const el=$('sections');if(el)el.scrollLeft=el.scrollWidth;
   const inp=$('secname-'+sec.id);if(inp)inp.focus();
+  save();
 }
 async function renameSectionTo(id,title){
   const s=board().sections.find(x=>x.id===id);if(!s)return;
@@ -955,7 +969,7 @@ function openShare(){
     <div class="linkbox">${esc(link)}</div>
     <div class="row" style="margin-top:8px"><button class="bigbtn" style="margin:0" onclick="copyText(boardLink(board()))">보드 링크 복사</button></div></div>
   <div class="field"><label>자동 복제 링크 (템플릿)</label>
-    <p class="small">제목·설명·배경색·형식만 담겨요. 실제 카드·댓글·좋아요는 공유되지 않고, 받은 사람은 자기 게시판을 새로 만들어요.</p>
+    <p class="small">제목·설명·배경색·형식·섹션 이름만 담겨요. 실제 카드·댓글·좋아요는 공유되지 않고, 받은 사람은 자기 게시판을 새로 만들어요.</p>
     <div class="linkbox">${esc(templateLink(b))}</div>
     <div class="row" style="margin-top:8px">
       <button onclick="copyText(templateLink(board()))">템플릿 링크 복사</button>
@@ -1000,7 +1014,7 @@ function openTemplatePreview(t){
 async function useTemplate(){
   const t=window._tpl;
   const b={id:uid(),title:t.title||'',desc:t.desc||'',bg:t.bg||BG[0],format:t.format||'wall',
-    permission:'writer',ownerName:myName()||'김수영',createdAt:Date.now(),updatedAt:Date.now(),sections:[],posts:[]};
+    permission:'writer',ownerName:myName()||'김수영',createdAt:Date.now(),updatedAt:Date.now(),sections:(t.sections||[]).map(x=>({id:uid(),title:x.title||''})),posts:[]};
   state.boards.unshift(b);localStorage.setItem('board-owner','1');
   closePanel();await save();openBoard(b.id);
 }
