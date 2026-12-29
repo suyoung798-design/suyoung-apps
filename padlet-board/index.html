@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 게시판 - 카드 붙이기</title>
+<meta name="description" content="패들렛처럼 카드를 붙이는 게시판. 게시판마다 공유 링크가 생기고, 템플릿만 따로 공유·다운로드·복사할 수 있어요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="우리 게시판 - 카드 붙이기">
+<meta property="og:description" content="카드를 붙이고, 게시판 링크와 템플릿 링크를 공유하세요.">
+<meta property="og:image" content="https://drive.google.com/thumbnail?id=1oYx69mL_8S-0CYgfVgr8V0wQiGX7hl1W&sz=w1200">
+<meta property="og:url" content="https://suyoung798-design.github.io/suyoung-apps/padlet-board/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffd166">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#28283c;background:#fff7e0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+button.primary{background:#ff6b6b;color:#fff;font-weight:700}
+input,textarea,select{font:inherit;width:100%;padding:11px;border:1px solid #ddd;border-radius:12px;background:#fff}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 1px 8px rgba(0,0,0,.08)}
+header h1{font-size:22px;margin:0;flex:1;min-width:160px}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 110px}
+.notice{background:#fff3cd;border:1px solid #ffe08a;padding:12px 14px;border-radius:14px;margin-bottom:14px;line-height:1.5}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.board-card{border-radius:20px;padding:20px;min-height:170px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px}
+.board-card h3{margin:0;font-size:21px}.board-card p{margin:0;color:#555;line-height:1.45;flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.card{border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.13);overflow:hidden}
+.card img{width:100%;border-radius:12px;display:block;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:19px}.card p{white-space:pre-wrap;line-height:1.55;margin:0 0 10px}
+.meta{color:#777;font-size:13px}.comment{background:rgba(255,255,255,.65);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px}
+#fab{position:fixed;right:22px;bottom:24px;width:68px;height:68px;border-radius:50%;background:#ff6b6b;color:#fff;font-size:38px;line-height:1;box-shadow:0 8px 22px rgba(0,0,0,.28);z-index:30}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.modal.open{display:flex}.sheet{background:#fff;width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:22px}}
+.sheet h2{margin:0 0 14px}.field{margin-bottom:12px}.field label{display:block;font-weight:700;margin-bottom:6px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.sel{border-color:#28283c}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tpl{border-radius:16px;padding:14px;text-align:left;min-height:96px}
+.tpl.sel{outline:3px solid #28283c}
+.linkbox{background:#f4f4f8;border-radius:12px;padding:10px;word-break:break-all;font-size:13px;line-height:1.5}
+.small{font-size:13px;color:#666;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <button id="homeBtn" style="display:none">← 게시판 목록</button>
+  <h1 id="pageTitle">우리 게시판</h1>
+  <input id="search" placeholder="카드 검색" style="width:170px;display:none">
+  <select id="sort" style="width:130px;display:none">
+    <option value="new">최신순</option><option value="old">오래된순</option><option value="like">좋아요순</option>
+  </select>
+  <button id="shareBtn" style="display:none">공유</button>
+  <button id="settingBtn" style="display:none">⚙ 설정</button>
+  <button id="newBoardBtn" class="primary">+ 새 게시판</button>
+</header>
+<main class="wrap">
+  <div id="notice" class="notice" style="display:none"></div>
+  <p id="boardDesc" style="font-size:17px;line-height:1.6"></p>
+  <div id="boardList" class="boards"></div>
+  <div id="wall" class="wall" style="display:none"></div>
+  <p id="empty" class="small" style="display:none;font-size:16px">아직 카드가 없어요. 오른쪽 아래 + 버튼을 눌러 첫 카드를 붙여보세요.</p>
+</main>
+<button id="fab" title="카드 붙이기" style="display:none">+</button>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let api=params.get('api')||localStorage.getItem('board-api')||'';
+if(params.get('api'))localStorage.setItem('board-api',api);
+if(params.get('owner')==='1')localStorage.setItem('board-owner','1');
+const isOwner=()=>localStorage.getItem('board-owner')==='1';
+let state={boards:[]};
+let currentId=params.get('b')||'';
+const BG=['#fff7e0','#ffe5ec','#e0f7fa','#e8f5e9','#ede7f6','#fff3e0','#e3f2fd','#fce4ec','#f1f8e9'];
+const CARD=['#ffffff','#fff0f6','#e6faf0','#e8f4ff','#fff6db','#f3eaff','#ffe9e0'];
+const TEMPLATES=[
+ {name:'빈 게시판',title:'새 게시판',desc:'카드를 붙여보세요.',bg:BG[0],cards:[]},
+ {name:'수업 질문',title:'수업 질문 게시판',desc:'궁금한 점을 카드로 붙여주세요.',bg:BG[2],cards:[{title:'예시 질문',body:'여기에 질문을 적어주세요.',color:CARD[3]}]},
+ {name:'아이디어 모으기',title:'아이디어 게시판',desc:'떠오르는 아이디어를 자유롭게 붙여주세요.',bg:BG[1],cards:[{title:'예시 아이디어',body:'이렇게 적으면 돼요.',color:CARD[1]}]},
+ {name:'작품 전시',title:'작품 전시 게시판',desc:'사진과 함께 작품을 올려주세요.',bg:BG[4],cards:[{title:'예시 작품',body:'사진을 첨부해 올려보세요.',color:CARD[0]}]},
+ {name:'칭찬 게시판',title:'칭찬 게시판',desc:'서로 칭찬 카드를 붙여주세요.',bg:BG[5],cards:[{title:'예시 칭찬',body:'오늘 정말 잘했어요!',color:CARD[4]}]},
+ {name:'할 일 정리',title:'할 일 게시판',desc:'할 일을 카드로 붙이고 끝나면 좋아요를 눌러주세요.',bg:BG[3],cards:[{title:'예시 할 일',body:'첫 번째 할 일',color:CARD[2]}]}
+];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function notice(msg){const n=$('notice');n.style.display=msg?'block':'none';n.innerHTML=msg||'';}
+async function load(){
+  if(api){
+    try{
+      const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'getState'})});
+      const j=await r.json();
+      if(j&&j.state){state=j.state;notice('');afterLoad();return;}
+      throw new Error('bad');
+    }catch(e){notice('저장 연결에 닿지 않았어요. 이 기기에만 임시로 저장하면서 쓸 수 있어요. 연결 주소를 확인해주세요.');}
+  }else{
+    notice('아직 저장 연결 전이에요. 지금은 이 기기에만 저장돼요. 처음 한 번 Apps Script 배포를 하고 아래 설정에서 연결 주소를 넣으면, 링크 받은 사람과 같이 쓸 수 있어요. <button onclick="openConnect()">연결 주소 넣기</button>');
+  }
+  try{state=JSON.parse(localStorage.getItem('padlet-boards-v1')||'{"boards":[]}');}catch(e){state={boards:[]};}
+  afterLoad();
+}
+function afterLoad(){
+  const tpl=params.get('tpl');
+  if(tpl){try{const t=JSON.parse(decodeURIComponent(escape(atob(tpl.replace(/-/g,'+').replace(/_/g,'/')))));openTemplatePreview(t);render();return;}catch(e){}}
+  render();
+}
+async function save(action,payload){
+  localStorage.setItem('padlet-boards-v1',JSON.stringify(state));
+  if(!api)return;
+  try{
+    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,state},payload||{}))});
+    const j=await r.json();
+    if(j&&j.state){state=j.state;render();}
+  }catch(e){notice('저장 연결에 닿지 않아 이 기기에만 저장했어요. 연결 주소를 확인해주세요.');}
+}
+const board=()=>state.boards.find(b=>b.id===currentId);
+function baseUrl(){return location.origin+location.pathname;}
+function boardLink(b){return baseUrl()+'?b='+b.id+(api?'&api='+encodeURIComponent(api):'');}
+function templateOf(b){
+  return {kind:'board-template',version:1,title:b.title,desc:b.desc,bg:b.bg,
+    cards:(b.posts||[]).filter(p=>p.example).map(p=>({title:p.title,body:p.body,color:p.color,link:p.link||''}))};
+}
+function templateLink(b){
+  const s=btoa(unescape(encodeURIComponent(JSON.stringify(templateOf(b))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return baseUrl()+'?tpl='+s;
+}
+async function copyText(t,msg){
+  try{await navigator.clipboard.writeText(t);alert(msg||'링크를 복사했어요.');}
+  catch(e){prompt('아래 링크를 복사하세요.',t);}
+}
+function render(){
+  const b=board();
+  $('boardList').style.display=b?'none':'grid';
+  $('wall').style.display=b?'grid':'none';
+  $('fab').style.display=b?'block':'none';
+  $('homeBtn').style.display=b?'block':'none';
+  $('search').style.display=b?'block':'none';
+  $('sort').style.display=b?'block':'none';
+  $('shareBtn').style.display=b?'block':'none';
+  $('settingBtn').style.display=(b&&isOwner())?'block':'none';
+  $('newBoardBtn').style.display=b?'none':'block';
+  if(!b){
+    document.body.style.background='#fff7e0';
+    $('pageTitle').textContent='우리 게시판';
+    $('boardDesc').textContent='게시판을 고르거나 새로 만들어보세요. 만든 게시판은 계속 저장되어 남아 있어요.';
+    $('empty').style.display='none';
+    $('boardList').innerHTML=state.boards.map(x=>`
+      <div class="board-card" style="background:${esc(x.bg)}">
+        <h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
+        <div class="meta">카드 ${(x.posts||[]).length}개</div>
+        <div class="row">
+          <button class="primary" onclick="openBoard('${x.id}')">열기</button>
+          <button onclick="copyText(boardLinkById('${x.id}'),'게시판 공유 링크를 복사했어요.')">게시판 링크 복사</button>
+          <button onclick="copyText(templateLinkById('${x.id}'),'템플릿 공유 링크를 복사했어요.')">템플릿 링크 복사</button>
+          <button onclick="copyBoard('${x.id}')">복사</button>
+          <button onclick="downloadTemplate('${x.id}')">템플릿 다운로드</button>
+        </div>
+      </div>`).join('')||'<p class="small" style="font-size:16px">아직 게시판이 없어요. + 새 게시판을 눌러 템플릿을 골라 만들어보세요.</p>';
+    return;
+  }
+  document.body.style.background=b.bg;
+  $('pageTitle').textContent=b.title;
+  $('boardDesc').textContent=b.desc||'';
+  const q=$('search').value.trim();
+  let posts=[...(b.posts||[])];
+  if(q)posts=posts.filter(p=>(p.title+p.body+p.name).includes(q));
+  const s=$('sort').value;
+  posts.sort((a,c)=>s==='old'?a.at-c.at:s==='like'?(c.likes||0)-(a.likes||0):c.at-a.at);
+  $('empty').style.display=posts.length?'none':'block';
+  $('wall').innerHTML=posts.map(p=>`
+    <article class="card" style="background:${esc(p.color||'#fff')}">
+      ${p.img?`<img src="${esc(p.img)}" alt="">`:''}
+      <h3>${esc(p.title)}</h3>
+      ${p.body?`<p>${esc(p.body)}</p>`:''}
+      ${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></p>`:''}
+      <div class="meta">${esc(p.name||'익명')} · ${new Date(p.at).toLocaleString('ko-KR')}${p.example?' · 예시 카드':''}</div>
+      <div class="row" style="margin-top:10px">
+        <button onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
+        <button onclick="openComments('${p.id}')">댓글 ${(p.comments||[]).length}</button>
+        <button onclick="openPostForm('${p.id}')">수정</button>
+        <button onclick="deletePost('${p.id}')">삭제</button>
+      </div>
+      ${(p.comments||[]).map(c=>`<div class="comment"><b>${esc(c.name||'익명')}</b> ${esc(c.text)}</div>`).join('')}
+    </article>`).join('');
+}
+const boardLinkById=id=>boardLink(state.boards.find(b=>b.id===id));
+const templateLinkById=id=>templateLink(state.boards.find(b=>b.id===id));
+function openBoard(id){currentId=id;history.replaceState(null,'',boardLink(board())+(isOwner()?'&owner=1':''));render();}
+$('homeBtn').onclick=()=>{currentId='';history.replaceState(null,'',baseUrl()+(api?'?api='+encodeURIComponent(api):'')+(isOwner()?(api?'&':'?')+'owner=1':''));render();};
+$('search').oninput=render;$('sort').onchange=render;
+function openModal(html){$('sheet').innerHTML=html;$('modal').classList.add('open');}
+function closeModal(){$('modal').classList.remove('open');}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function swatches(colors,sel,name){
+  return `<div class="swatches">${colors.map(c=>`<button type="button" class="sw ${c===sel?'sel':''}" data-${name}="${c}" style="background:${c}" onclick="pickSw(this,'${name}')"></button>`).join('')}</div>`;
+}
+function pickSw(el,name){el.parentElement.querySelectorAll('.sw').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+const picked=name=>document.querySelector(`.sw.sel[data-${name}]`)?.dataset[name];
+
+let selTpl=0;
+$('newBoardBtn').onclick=()=>{
+  selTpl=0;
+  openModal(`<h2>새 게시판 만들기</h2>
+  <div class="field"><label>템플릿 고르기</label>
+  <div class="tpl-grid">${TEMPLATES.map((t,i)=>`<button class="tpl ${i===0?'sel':''}" style="background:${t.bg}" onclick="selTpl=${i};document.querySelectorAll('.tpl').forEach((x,j)=>x.classList.toggle('sel',j===${i}));document.getElementById('nbTitle').value=TEMPLATES[${i}].title;document.getElementById('nbDesc').value=TEMPLATES[${i}].desc"><b>${t.name}</b><br><span class="small">${t.desc}</span></button>`).join('')}</div></div>
+  <div class="field"><label>게시판 제목</label><input id="nbTitle" value="${TEMPLATES[0].title}"></div>
+  <div class="field"><label>안내문</label><textarea id="nbDesc" rows="2">${TEMPLATES[0].desc}</textarea></div>
+  <div class="field"><label>배경색</label>${swatches(BG,BG[0],'bg')}</div>
+  <label class="row" style="margin-bottom:14px"><input type="checkbox" id="nbExample" checked style="width:auto"> 예시 카드도 함께 넣기</label>
+  <div class="row"><button class="primary" onclick="createBoard()">게시판 만들기</button>
+  <button onclick="document.getElementById('tplFile').click()">템플릿 파일 가져오기</button>
+  <input type="file" id="tplFile" accept=".json,application/json" style="display:none" onchange="importTemplate(this)">
+  <button onclick="closeModal()">닫기</button></div>
+  <p class="small">만들면 이 게시판만의 공유 링크가 자동으로 생겨요.</p>`);
+};
+function boardFromTemplate(t,title,desc,bg,withExample){
+  const b={id:uid(),title:title||t.title,desc:desc??t.desc,bg:bg||t.bg,createdAt:Date.now(),posts:[]};
+  if(withExample)(t.cards||[]).forEach(c=>b.posts.push({id:uid(),title:c.title,body:c.body||'',name:'예시',color:c.color||CARD[0],link:c.link||'',img:'',likes:0,comments:[],at:Date.now(),example:true}));
+  return b;
+}
+async function createBoard(){
+  const t=TEMPLATES[selTpl];
+  const b=boardFromTemplate(t,$('nbTitle').value.trim(),$('nbDesc').value.trim(),picked('bg')||t.bg,$('nbExample').checked);
+  state.boards.unshift(b);localStorage.setItem('board-owner','1');
+  closeModal();await save('createBoard');openBoard(b.id);
+  openShare();
+}
+async function importTemplate(input){
+  const f=input.files[0];if(!f)return;
+  try{
+    const t=JSON.parse(await f.text());
+    if(t.kind!=='board-template')throw new Error('bad');
+    openTemplatePreview(t);
+  }catch(e){alert('템플릿 파일이 아니에요.');}
+}
+function openTemplatePreview(t){
+  window._tpl=t;
+  openModal(`<h2>템플릿을 받았어요</h2>
+  <div class="board-card" style="background:${esc(t.bg)};min-height:0">
+    <h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
+    <div class="meta">예시 카드 ${(t.cards||[]).length}개 · 원본 게시판의 실제 카드·댓글·좋아요는 들어 있지 않아요.</div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" onclick="useTemplate()">내 게시판으로 복사해 만들기</button>
+    <button onclick="downloadTemplateData(window._tpl)">템플릿 다운로드</button>
+    <button onclick="closeModal()">닫기</button>
+  </div>`);
+}
+async function useTemplate(){
+  const b=boardFromTemplate(window._tpl,null,null,null,true);
+  state.boards.unshift(b);localStorage.setItem('board-owner','1');
+  closeModal();await save('createBoard');openBoard(b.id);openShare();
+}
+async function copyBoard(id){
+  const src=state.boards.find(b=>b.id===id);if(!src)return;
+  const copy=JSON.parse(JSON.stringify(src));
+  copy.id=uid();copy.title=src.title+' 복사본';copy.createdAt=Date.now();
+  copy.posts=(copy.posts||[]).map(p=>({...p,id:uid()}));
+  state.boards.unshift(copy);await save('createBoard');render();
+  alert('게시판을 복사했어요. 복사본에도 새 공유 링크가 생겼어요.');
+}
+function downloadTemplateData(t){
+  const blob=new Blob([JSON.stringify(t,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(t.title||'게시판')+'-템플릿.json';a.click();URL.revokeObjectURL(a.href);
+}
+function downloadTemplate(id){downloadTemplateData(templateOf(state.boards.find(b=>b.id===id)));}
+function openShare(){
+  const b=board();if(!b)return;
+  openModal(`<h2>공유하기</h2>
+  <div class="field"><label>게시판 공유 링크</label>
+  <p class="small">이 링크를 받은 사람은 이 게시판에 들어와 카드를 붙일 수 있어요. 기관에 보낼 때는 이 링크를 쓰세요.</p>
+  <div class="linkbox">${esc(boardLink(b))}</div>
+  <div class="row" style="margin-top:8px"><button class="primary" onclick="copyText(boardLink(board()),'게시판 공유 링크를 복사했어요.')">게시판 링크 복사</button></div></div>
+  <div class="field"><label>템플릿 공유 링크</label>
+  <p class="small">제목·안내문·배경색·예시 카드만 담겨요. 실제 카드·댓글·좋아요는 공유되지 않고, 받은 사람은 자기 게시판을 새로 만들어요.</p>
+  <div class="linkbox">${esc(templateLink(b))}</div>
+  <div class="row" style="margin-top:8px">
+    <button onclick="copyText(templateLink(board()),'템플릿 공유 링크를 복사했어요.')">템플릿 링크 복사</button>
+    <button onclick="downloadTemplate(board().id)">템플릿 다운로드</button>
+    <button onclick="copyBoard(board().id);closeModal()">이 게시판 복사</button>
+  </div></div>
+  <button onclick="closeModal()">닫기</button>`);
+}
+$('shareBtn').onclick=openShare;
+
+let editPostId='';
+$('fab').onclick=()=>openPostForm('');
+function openPostForm(id){
+  editPostId=id;
+  const p=id?board().posts.find(x=>x.id===id):null;
+  openModal(`<h2>${p?'카드 수정':'카드 붙이기'}</h2>
+  <div class="field"><label>제목</label><input id="pTitle" value="${esc(p?.title||'')}"></div>
+  <div class="field"><label>내용</label><textarea id="pBody" rows="4">${esc(p?.body||'')}</textarea></div>
+  <div class="field"><label>이름</label><input id="pName" value="${esc(p?.name||localStorage.getItem('board-name')||'')}" placeholder="이름을 적어주세요"></div>
+  <div class="field"><label>링크 (선택)</label><input id="pLink" value="${esc(p?.link||'')}" placeholder="https://"></div>
+  <div class="field"><label>사진 (선택)</label><input type="file" id="pPhoto" accept="image/*">
+  ${p?.img?`<img src="${esc(p.img)}" style="width:100%;border-radius:12px;margin-top:8px">`:''}</div>
+  <div class="field"><label>카드 색상</label>${swatches(CARD,p?.color||CARD[0],'card')}</div>
+  <label class="row" style="margin-bottom:14px"><input type="checkbox" id="pExample" ${p?.example?'checked':''} style="width:auto"> 예시 카드로 표시 (템플릿 공유에 포함)</label>
+  <div class="row"><button class="primary" onclick="savePost()">붙이기</button><button onclick="closeModal()">닫기</button></div>`);
+}
+function readPhoto(file){
+  return new Promise(res=>{
+    if(!file)return res('');
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const scale=Math.min(1,1000/img.width);
+      const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.82));
+    };
+    img.onerror=()=>res('');img.src=url;
+  });
+}
+async function savePost(){
+  const b=board();if(!b)return;
+  const title=$('pTitle').value.trim();if(!title){alert('제목을 적어주세요.');return;}
+  const name=$('pName').value.trim();localStorage.setItem('board-name',name);
+  const photo=await readPhoto($('pPhoto').files[0]);
+  let img=photo;
+  if(photo&&api){
+    try{
+      const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'uploadPhoto',dataUrl:photo})});
+      const j=await r.json();if(j&&j.url)img=j.url;
+    }catch(e){}
+  }
+  if(editPostId){
+    const p=b.posts.find(x=>x.id===editPostId);
+    Object.assign(p,{title,body:$('pBody').value.trim(),name,link:$('pLink').value.trim(),color:picked('card')||CARD[0],example:$('pExample').checked});
+    if(img)p.img=img;
+  }else{
+    b.posts.push({id:uid(),title,body:$('pBody').value.trim(),name,link:$('pLink').value.trim(),img,color:picked('card')||CARD[0],likes:0,comments:[],at:Date.now(),example:$('pExample').checked});
+  }
+  closeModal();await save('savePost');render();
+}
+async function deletePost(id){
+  if(!confirm('이 카드를 지울까요?'))return;
+  const b=board();b.posts=b.posts.filter(p=>p.id!==id);
+  await save('deletePost');render();
+}
+async function likePost(id){
+  const p=board().posts.find(x=>x.id===id);
+  const key='liked-'+id;
+  if(localStorage.getItem(key)){p.likes=Math.max(0,(p.likes||0)-1);localStorage.removeItem(key);}
+  else{p.likes=(p.likes||0)+1;localStorage.setItem(key,'1');}
+  await save('like');render();
+}
+function openComments(id){
+  window._commentPost=id;
+  openModal(`<h2>댓글 달기</h2>
+  <div class="field"><label>이름</label><input id="cName" value="${esc(localStorage.getItem('board-name')||'')}"></div>
+  <div class="field"><label>댓글</label><textarea id="cText" rows="3"></textarea></div>
+  <div class="row"><button class="primary" onclick="addComment()">댓글 달기</button><button onclick="closeModal()">닫기</button></div>`);
+}
+async function addComment(){
+  const p=board().posts.find(x=>x.id===window._commentPost);
+  const text=$('cText').value.trim();if(!text)return;
+  const name=$('cName').value.trim();localStorage.setItem('board-name',name);
+  p.comments=p.comments||[];p.comments.push({name,text,at:Date.now()});
+  closeModal();await save('comment');render();
+}
+function openConnect(){
+  openModal(`<h2>저장 연결</h2>
+  <p class="small">처음 한 번 Apps Script 배포 후 받은 Web app URL을 여기에 붙여넣으세요. 한 번 넣으면 이 기기에서는 계속 기억해요.</p>
+  <div class="field"><label>연결 주소</label><input id="apiInput" value="${esc(api)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <div class="row"><button class="primary" onclick="saveApi()">연결하기</button><button onclick="closeModal()">닫기</button></div>`);
+}
+function saveApi(){
+  api=$('apiInput').value.trim();localStorage.setItem('board-api',api);localStorage.setItem('board-owner','1');
+  closeModal();load();
+}
+$('settingBtn').onclick=()=>{
+  const b=board();if(!b)return;
+  openModal(`<h2>게시판 설정</h2>
+  <div class="field"><label>제목</label><input id="sTitle" value="${esc(b.title)}"></div>
+  <div class="field"><label>안내문</label><textarea id="sDesc" rows="2">${esc(b.desc)}</textarea></div>
+  <div class="field"><label>배경색</label>${swatches(BG,b.bg,'bg')}</div>
+  <div class="row">
+    <button class="primary" onclick="saveSetting()">저장</button>
+    <button onclick="openConnect()">저장 연결 주소</button>
+    <button onclick="copyBoard(board().id);closeModal()">게시판 복사</button>
+    <button onclick="downloadTemplate(board().id)">템플릿 다운로드</button>
+    <button style="color:#c00" onclick="deleteBoard()">게시판 삭제</button>
+    <button onclick="closeModal()">닫기</button>
+  </div>
+  <p class="small">설정은 주인 링크로 열었을 때만 보여요. 참가자에게는 게시판 공유 링크만 보내세요.</p>`);
+};
+async function saveSetting(){
+  const b=board();
+  b.title=$('sTitle').value.trim();b.desc=$('sDesc').value.trim();b.bg=picked('bg')||b.bg;
+  closeModal();await save('updateBoard');render();
+}
+async function deleteBoard(){
+  if(!confirm('이 게시판과 카드가 모두 지워져요. 정말 삭제할까요?'))return;
+  state.boards=state.boards.filter(b=>b.id!==currentId);currentId='';
+  closeModal();await save('deleteBoard');render();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();
+</script>
+</body>
+</html>
