@@ -768,6 +768,58 @@ async function savePost(){
   closeComposer();await save();render();
 }
 
+
+/* ---------- 게시물 다운로드 ---------- */
+function safeFileName(name){
+  return (String(name||'게시물').replace(/[\\/:*?"<>|]/g,'').trim()||'게시물').slice(0,80);
+}
+function extOf(name,fallback){
+  const m=String(name||'').match(/\.([A-Za-z0-9]{1,8})(?:\?|#|$)/);
+  return m?'.'+m[1].toLowerCase():fallback;
+}
+function triggerDownload(blob,fileName){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=fileName;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function downloadUrlAs(url,fileName){
+  if(String(url).startsWith('data:')){
+    const res=await fetch(url);triggerDownload(await res.blob(),fileName);return true;
+  }
+  try{
+    const res=await fetch(url);
+    if(!res.ok)throw new Error('fetch failed');
+    triggerDownload(await res.blob(),fileName);return true;
+  }catch(e){
+    const a=document.createElement('a');
+    a.href=url;a.download=fileName;a.target='_blank';a.rel='noopener';
+    document.body.appendChild(a);a.click();a.remove();
+    return false;
+  }
+}
+async function downloadPost(id){
+  const b=board(),p=b&&b.posts.find(x=>x.id===id);
+  if(!p){toast('게시물을 찾지 못했어요');return;}
+  const base=safeFileName(p.title);
+  try{
+    if(p.file){
+      const isPdf=/\.pdf($|\?)/i.test(p.file)||String(p.file).startsWith('data:application/pdf');
+      await downloadUrlAs(p.file,base+extOf(p.fileName,isPdf?'.pdf':''));
+    }else if(p.img){
+      let ext=extOf(p.fileName,'');
+      if(!ext){const m=String(p.img).match(/^data:image\/([a-z0-9.+-]+)/i);ext=m?'.'+(m[1]==='jpeg'?'jpg':m[1]):extOf(p.img,'.png');}
+      await downloadUrlAs(p.img,base+ext);
+    }else{
+      const lines=[p.title||'게시물',''];
+      if(p.body)lines.push(p.body,'');
+      if(p.link)lines.push('링크: '+p.link);
+      triggerDownload(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),base+'.txt');
+    }
+    toast('게시물을 다운로드했어요');
+  }catch(e){toast('다운로드하지 못했어요. 다시 눌러주세요.');}
+}
+
 /* ---------- 카드 메뉴 ---------- */
 function openCardMenu(id){
   const b=board(),p=b.posts.find(x=>x.id===id);
@@ -776,6 +828,7 @@ function openCardMenu(id){
     <button onclick="closePanel();openPostView('${id}')">게시물 열기</button>
     <button onclick="window.open(postLink(board(),board().posts.find(x=>x.id==='${id}')),'_blank')">새 탭에서 게시물 열기</button>
     <button onclick="copyText(postLink(board(),board().posts.find(x=>x.id==='${id}')))">게시물 링크 복사</button>
+    <button onclick="downloadPost('${id}')">⬇ 게시물 다운로드</button>
     <button onclick="closePanel();openSlideshow('${id}')">이 게시물부터 슬라이드쇼 시작</button>
   </div>
   <div class="field" style="margin-top:10px"><label>카드 색상</label>
@@ -866,6 +919,7 @@ function openPostView(id){
       ${p.body?`<p style="white-space:pre-wrap;line-height:1.6">${linkify(p.body)}</p>`:''}
     </div>
     <div class="ov-side">
+      <button class="pillbtn" style="width:100%;margin-bottom:10px" onclick="downloadPost('${p.id}')">⬇ 게시물 다운로드</button>
       <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}').then(()=>openPostView('${p.id}'))">♥ ${p.likes||0}</button>
       <h3>댓글 ${(p.comments||[]).length}</h3>
       ${(p.comments||[]).map(c=>`<div class="comment"><b>${esc(c.name||'익명')}</b> ${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
