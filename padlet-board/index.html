@@ -4,115 +4,234 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>우리 게시판 - 카드 붙이기</title>
-<meta name="description" content="패들렛처럼 섹션에 카드를 붙이는 게시판. 게시판마다 공유 링크가 생기고, 템플릿만 따로 공유·다운로드·복사할 수 있어요.">
+<meta name="description" content="패들렛처럼 담벼락·컬럼에 카드를 붙이는 게시판. 게시판마다 공유 링크가 생기고, 템플릿만 따로 공유·다운로드·복사할 수 있어요.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="우리 게시판 - 카드 붙이기">
-<meta property="og:description" content="섹션에 카드를 붙이고, 게시판 링크와 템플릿 링크를 공유하세요.">
+<meta property="og:description" content="담벼락에 카드를 붙이고, 게시판 링크와 템플릿 링크를 공유하세요.">
 <meta property="og:image" content="https://drive.google.com/thumbnail?id=1oYx69mL_8S-0CYgfVgr8V0wQiGX7hl1W&sz=w1200">
 <meta property="og:url" content="https://suyoung798-design.github.io/suyoung-apps/padlet-board/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#cfe7fb">
+<meta name="theme-color" content="#f7e94a">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1f2a44;background:#cfe7fb}
-button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:9px 16px;background:rgba(255,255,255,.75);color:#1f2a44}
-button:hover{background:#fff}
-button.primary{background:#ffb703;color:#1f2a44;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-input,textarea,select{font:inherit;width:100%;padding:11px;border:1px solid #d5dbe7;border-radius:12px;background:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#222;background:#f7e94a}
+button{font:inherit;cursor:pointer;border:0;background:rgba(0,0,0,.06);border-radius:10px;padding:8px 13px;color:#222}
+button:hover{background:rgba(0,0,0,.12)}
+input,textarea,select{font:inherit}
 a{color:#1565c0;word-break:break-all}
+::-webkit-scrollbar{width:0;height:0}*{scrollbar-width:none}
 /* 상단 */
-.topbar{padding:18px 22px 6px;display:flex;gap:14px;align-items:flex-start}
-.topbar .titles{flex:1;min-width:0}
-.topbar h1{margin:0;font-size:30px;line-height:1.25}
-.topbar .desc{margin:6px 0 0;font-size:15px;color:#33507e;line-height:1.5}
-.topbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.wrap{padding:14px 22px 120px}
-.notice{position:fixed;left:14px;bottom:14px;z-index:25;background:rgba(255,248,219,.92);border:1px solid #ffe08a;padding:6px 10px;border-radius:999px;font-size:12px;line-height:1.4;max-width:min(420px,calc(100vw - 120px))}
-.notice button{margin-left:8px;background:#ffb703;font-weight:700}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:flex-start;gap:12px;padding:14px 20px 8px}
+.brand{font-weight:900;font-size:19px;opacity:.55;cursor:pointer}
+.titles{flex:1;min-width:0;padding-top:26px}
+.titles .byline{font-size:13px;opacity:.65}
+.titles h1{margin:2px 0 0;font-size:27px;line-height:1.25}
+.titles .desc{margin:4px 0 0;font-size:14px;opacity:.75}
+.topbtns{display:flex;gap:7px;align-items:center}
+.iconbtn{width:40px;height:40px;border-radius:50%;padding:0;font-size:17px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.07)}
+.pillbtn{border-radius:999px;font-weight:700;background:rgba(0,0,0,.07)}
+.profile{width:38px;height:38px;border-radius:50%;background:#ffb703;font-weight:800;display:flex;align-items:center;justify-content:center}
+#searchBox{display:none;border:0;border-radius:999px;padding:10px 16px;width:200px;background:rgba(255,255,255,.85)}
+.wrap{padding:10px 22px 130px}
+.notice{position:fixed;left:14px;bottom:14px;z-index:25;background:rgba(255,248,219,.95);border:1px solid #e5cf7a;padding:6px 10px;border-radius:999px;font-size:12px;max-width:min(430px,calc(100vw - 190px))}
+.notice button{margin-left:8px;background:#ffb703;font-weight:700;border-radius:999px}
 /* 목록 */
-.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.board-card{border-radius:20px;padding:20px;min-height:180px;box-shadow:0 4px 16px rgba(31,42,68,.15);display:flex;flex-direction:column;gap:8px;background:#fff}
-.board-card h3{margin:0;font-size:21px}.board-card p{margin:0;color:#4a5a78;line-height:1.45;flex:1}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.meta{color:#7a879e;font-size:13px}
-/* 섹션(열) */
-.sections{display:flex;gap:18px;align-items:flex-start;overflow-x:auto;padding:8px 2px 30px;scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none}
-.sections::-webkit-scrollbar{display:none;width:0;height:0}
+.home{display:flex;gap:26px;align-items:flex-start}
+.sidebar{flex:0 0 190px;display:flex;flex-direction:column;gap:4px;padding-top:6px}
+.sidebar button{text-align:left;background:transparent;padding:11px 14px;border-radius:12px;font-size:15px}
+.sidebar button.on{background:rgba(0,0,0,.1);font-weight:800}
+.sidebar .sep{border-top:1px solid rgba(0,0,0,.15);margin:10px 4px}
+.boards{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.board-card{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.15);cursor:pointer;text-align:left;padding:0}
+.board-card .thumb{height:130px;position:relative}
+.board-card .thumb .mini{position:absolute;background:#fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:6px 8px;font-size:11px;max-width:46%}
+.board-card .info{padding:13px 15px}
+.board-card h3{margin:0 0 4px;font-size:17px}
+.board-card .meta{font-size:13px;color:#777}
+.create-tile{border-radius:18px;border:2px dashed rgba(0,0,0,.3);background:rgba(255,255,255,.35);min-height:215px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:800}
+.create-tile .plus{width:56px;height:56px;border-radius:50%;background:#e91e63;color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center}
+.fav{float:right;background:transparent;font-size:17px;padding:2px}
+/* 담벼락 */
+.wall{columns:320px;column-gap:18px}
+.wall .card{break-inside:avoid}
+/* 컬럼 */
+.sections{display:flex;gap:18px;align-items:flex-start;overflow-x:auto;padding:8px 2px 30px;scroll-snap-type:x proximity}
 .section{flex:0 0 320px;width:320px;scroll-snap-align:start}
-.sec-head{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.55);border-radius:12px;padding:12px 14px;margin-bottom:14px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sec-head{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.55);border-radius:12px;padding:10px 12px;margin-bottom:14px;cursor:grab;user-select:none;-webkit-user-select:none}
 .sec-head:active{cursor:grabbing}
-.sec-head h2{margin:0;font-size:19px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sec-plus{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(255,255,255,.75);font-size:22px;line-height:1;color:#33507e}
-.sec-plus:hover{background:#fff}
+.sec-name{flex:1;min-width:0;border:0;background:transparent;font-size:18px;font-weight:800;padding:2px 4px;border-radius:8px}
+.sec-name:focus{background:#fff;outline:2px solid #ffb703}
+.sec-plus{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(255,255,255,.8);font-size:22px;line-height:1}
 .section.dragging{opacity:.85;z-index:5;position:relative}
-.section.dragging .sec-head{box-shadow:0 10px 24px rgba(31,42,68,.3);background:rgba(255,255,255,.9)}
-.add-section{flex:0 0 auto;background:rgba(255,255,255,.7);font-weight:700;margin-top:2px}
+.ghost-sec{flex:0 0 240px;border:2px dashed rgba(0,0,0,.3);border-radius:14px;background:rgba(255,255,255,.3);padding:22px;font-weight:800;font-size:16px}
 /* 카드 */
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 3px 12px rgba(31,42,68,.13);overflow:hidden}
-.card .author{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-.avatar{width:34px;height:34px;border-radius:50%;background:#ffb703;color:#1f2a44;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.card{background:#fff;border-radius:14px;padding:15px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;position:relative}
+.card.dragging{opacity:.6;outline:3px solid #e91e63}
+.card .num{position:absolute;top:8px;left:8px;background:#e91e63;color:#fff;font-weight:800;border-radius:50%;width:26px;height:26px;display:none;align-items:center;justify-content:center;z-index:3}
+.card.dragging .num{display:flex}
+.author{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#ffb703;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .author .who{flex:1;min-width:0}.author .who b{display:block;font-size:14px}
-.author .who span{font-size:12px;color:#7a879e}
-.card .dots{background:transparent;padding:2px 8px;font-size:18px}
-.card h3{margin:0 0 8px;font-size:18px;line-height:1.35}
+.author .who span{font-size:12px;color:#888}
+.dots{background:transparent;padding:2px 8px;font-size:18px}
+.card h3{margin:0 0 8px;font-size:17px;line-height:1.35}
 .card p{white-space:pre-wrap;line-height:1.55;margin:0 0 10px;font-size:15px}
 .card img.photo{width:100%;border-radius:10px;display:block;margin-bottom:10px}
-.linkprev{display:block;background:#f2f6fb;border-radius:10px;padding:12px;margin-bottom:10px;text-decoration:none;color:#1f2a44}
-.linkprev .dom{font-size:13px;color:#7a879e}
-.linkprev .lt{font-weight:700;margin-top:2px;word-break:break-all}
-.pdfprev{display:flex;align-items:center;gap:10px;background:#eef3fb;border-radius:10px;padding:14px;margin-bottom:10px;text-decoration:none;color:#1f2a44}
+.linkprev{display:block;background:#f4f4f4;border-radius:10px;overflow:hidden;margin-bottom:10px;text-decoration:none;color:#222}
+.linkprev img{width:100%;display:block;max-height:200px;object-fit:cover}
+.linkprev .lp{padding:10px 12px}.linkprev .dom{font-size:12px;color:#888}
+.linkprev .lt{font-weight:700;margin-top:2px}
+.linkprev .ld{font-size:13px;color:#666;margin-top:3px;line-height:1.45}
+.pdfprev{display:flex;align-items:center;gap:10px;background:#f4f4f4;border-radius:10px;padding:14px;margin-bottom:10px;text-decoration:none;color:#222}
 .pdfbadge{background:#d32f2f;color:#fff;font-weight:800;border-radius:6px;padding:4px 8px;font-size:13px}
-.cardfoot{display:flex;align-items:center;gap:14px;border-top:1px solid #eef1f6;padding-top:10px}
+.pinbadge{font-size:12px;background:#fff3cd;border-radius:999px;padding:2px 8px;font-weight:700}
+.cardfoot{display:flex;align-items:center;gap:14px;border-top:1px solid #eee;padding-top:9px}
 .react{background:transparent;padding:2px 4px;font-size:15px}
 .react.liked{color:#e91e63;font-weight:800}
+.meta{color:#888;font-size:13px}
 .comment{font-size:14px;margin-top:8px;line-height:1.5}
 .comment-add{display:flex;gap:8px;margin-top:10px}
-.comment-add input{flex:1;padding:9px 12px;border-radius:999px}
-.comment-add button{background:#eef3fb;font-weight:700}
-/* 오른쪽 아래 노란 게시 버튼 */
-#fab{position:fixed;right:24px;bottom:26px;z-index:30;background:#c400e6;color:#fff;font-weight:800;font-size:30px;line-height:1;border-radius:50%;width:64px;height:64px;padding:0;box-shadow:0 10px 24px rgba(31,42,68,.3)}
-#fab.wide{width:auto;height:auto;border-radius:999px;font-size:18px;padding:15px 24px}
-.sec-name{flex:1;min-width:0;border:0;background:transparent;font-size:19px;font-weight:800;padding:2px 4px;border-radius:8px}
-.sec-name:focus{background:#fff;outline:2px solid #ffb703}
-/* 모달 */
-.modal{position:fixed;inset:0;background:rgba(20,30,55,.5);display:none;align-items:flex-end;justify-content:center;z-index:40}
-.modal.open{display:flex}.sheet{background:#fff;width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
-@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:22px}}
-.sheet h2{margin:0 0 14px}.field{margin-bottom:12px}.field label{display:block;font-weight:700;margin-bottom:6px}
-.swatches{display:flex;gap:8px;flex-wrap:wrap}.sw{width:38px;height:38px;border-radius:50%;border:3px solid #d5dbe7;padding:0}
-.sw.sel{border-color:#1f2a44}
-.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tpl{border-radius:16px;padding:14px;text-align:left;min-height:96px}
-.tpl.sel{outline:3px solid #1f2a44}
-.linkbox{background:#f2f6fb;border-radius:12px;padding:10px;word-break:break-all;font-size:13px;line-height:1.5}
-.small{font-size:13px;color:#5b6b8c;line-height:1.5}
-.menu-list{display:flex;flex-direction:column;gap:8px}
-.menu-list button{text-align:left;background:#f2f6fb;padding:13px 16px;border-radius:12px;font-weight:700}
-.slide-card{max-width:520px;margin:0 auto}
-@media(max-width:640px){
- .topbar{flex-direction:column;padding:14px 16px 4px}.topbar h1{font-size:24px}
- .topbtns{justify-content:flex-start}.wrap{padding:12px 14px 120px}
- .section{flex-basis:86vw;width:86vw}
- #fab{right:16px;bottom:18px}
+.comment-add input{flex:1;padding:9px 12px;border:1px solid #ddd;border-radius:999px;min-width:0}
+.comment-add button{background:#f0f0f0;font-weight:700;border-radius:999px}
+/* 게시 버튼 */
+#fab{position:fixed;right:24px;bottom:26px;z-index:30;background:#e91e63;color:#fff;font-weight:800;font-size:18px;border-radius:999px;padding:16px 26px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+#fab:hover{background:#d81b60}
+/* 오른쪽 패널 */
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .25s;overflow:auto;padding:22px}
+.panel.open{transform:none}
+.panel h2{margin:0 34px 16px 0;font-size:21px}
+.panel .x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;padding:0;font-size:16px}
+.field{margin-bottom:14px}.field label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}
+.field input[type=text],.field textarea,.field select{width:100%;padding:11px;border:1px solid #ddd;border-radius:12px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #ddd;padding:0}
+.sw.sel{border-color:#222}
+.bigbtn{width:100%;padding:14px;border-radius:12px;font-weight:800;font-size:16px;background:#222;color:#fff;margin-top:6px}
+.bigbtn:disabled{background:#ccc}
+.danger{color:#c00;background:#fdecec}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;color:#666;line-height:1.55}
+.linkbox{background:#f4f4f4;border-radius:12px;padding:10px;word-break:break-all;font-size:12.5px;line-height:1.5}
+.share-icons{display:flex;gap:16px;margin:6px 0 18px}
+.share-icons button{background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;padding:4px}
+.share-icons .ic{width:52px;height:52px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.menu-list{display:flex;flex-direction:column;gap:2px}
+.menu-list button{text-align:left;background:transparent;padding:12px 10px;border-radius:10px;font-size:15px}
+.menu-list button:hover{background:#f4f4f4}
+.color-dots{display:flex;gap:10px;padding:10px}
+.color-dots button{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid rgba(0,0,0,.15)}
+/* 형식 고르기 */
+.fmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:980px}
+.fmt{background:#fff;border-radius:16px;padding:16px;text-align:left;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.fmt .prev{height:110px;border-radius:10px;background:#fdf6c9;position:relative;overflow:hidden;margin-bottom:12px}
+.fmt b{font-size:17px}.fmt p{margin:5px 0 0;color:#666;font-size:13.5px;line-height:1.5}
+.mini-card{position:absolute;background:#fff;border-radius:5px;box-shadow:0 1px 5px rgba(0,0,0,.2)}
+/* 작성 창 */
+.composer{position:fixed;right:22px;bottom:96px;z-index:45;width:min(430px,calc(100vw - 24px));background:#fff;border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.35);padding:16px;display:none}
+.composer.open{display:block}
+.composer .chead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.composer .chead b{flex:1}
+.post-btn{background:#e91e63;color:#fff;font-weight:800;border-radius:999px;padding:9px 20px}
+.post-btn:disabled{background:#f3b8cf}
+#cTitle{width:100%;border:0;font-size:19px;font-weight:800;padding:6px 2px;outline:none}
+#cBody{width:100%;border:0;resize:vertical;min-height:64px;padding:6px 2px;outline:none;line-height:1.55}
+.attach-row{display:flex;gap:4px;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:8px 0;margin:8px 0}
+.attach-row button{background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 8px;flex:1}
+.attach-row .ai{font-size:21px}
+.attach-hint{font-size:13px;color:#888;margin:4px 0 8px}
+#cAttachPrev img{width:100%;border-radius:10px;display:block}
+.uploading{font-size:13px;color:#e91e63;font-weight:700;padding:8px 0}
+.linkpanel{display:none;gap:8px;margin:8px 0}
+.linkpanel.open{display:flex}
+.linkpanel input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;min-width:0}
+.linkpanel button{background:#222;color:#fff;font-weight:700}
+/* 전체 화면 보기·슬라이드쇼 */
+.overlay{position:fixed;inset:0;background:rgba(20,20,20,.88);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.ov-box{background:#fff;border-radius:18px;max-width:960px;width:100%;max-height:92vh;overflow:auto;display:flex;position:relative}
+.ov-main{flex:1;padding:24px;min-width:0}
+.ov-side{flex:0 0 300px;border-left:1px solid #eee;padding:20px;overflow:auto}
+.ov-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;padding:0;z-index:2}
+.ov-nav{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;font-size:20px;z-index:2;background:rgba(255,255,255,.9)}
+.slide-box{background:transparent;max-width:640px;width:100%}
+.slide-box .card{margin:0}
+.slide-count{color:#fff;text-align:center;margin-top:14px;font-weight:700}
+
+/* QR */
+.qr-hero{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden}
+.qr-hero .qr-card{position:absolute;top:26px;right:26px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}
+.qr-hero .qr-card img{width:min(300px,62vw);height:auto;display:block}
+.qr-hero .qr-foot{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.55);padding:26px 34px}
+.qr-hero .qr-foot .who{font-size:15px;opacity:.7}
+.qr-hero .qr-foot h2{margin:4px 0 6px;font-size:clamp(26px,4.5vw,44px);color:#f59e00;line-height:1.2}
+.qr-hero .qr-foot p{margin:0;font-size:clamp(15px,2vw,20px);line-height:1.5}
+.qr-hero .qr-actions{position:absolute;left:26px;top:26px;display:flex;gap:8px}
+#qrBox img{width:min(280px,100%);height:auto;background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+@media(max-width:760px){.qr-hero .qr-card{top:64px;right:16px;padding:10px}.qr-hero .qr-foot{padding:18px}}
+/* 토스트 */
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;border-radius:12px;padding:13px 20px;z-index:80;display:flex;gap:16px;align-items:center;transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 30px)}
+#toast.show{transform:translateX(-50%)}
+#toast button{background:transparent;color:#ffd54f;font-weight:800;padding:2px}
+@media(max-width:760px){
+ .home{flex-direction:column}.sidebar{flex-direction:row;flex-wrap:wrap;flex:none}
+ .wrap{padding:8px 14px 130px}.titles{padding-top:8px}.titles h1{font-size:22px}
+ .brand{display:none}.section{flex-basis:86vw;width:86vw}
+ .ov-box{flex-direction:column}.ov-side{flex:none;border-left:0;border-top:1px solid #eee}
+ .composer{right:12px;bottom:92px}
+ .topbtns .pillbtn span{display:none}
 }
 </style>
 </head>
 <body>
 <div class="topbar">
+  <div class="brand" id="brand" onclick="goHome()">우리게시판</div>
   <div class="titles">
+    <div class="byline" id="byline"></div>
     <h1 id="pageTitle">우리 게시판</h1>
     <p class="desc" id="boardDesc"></p>
   </div>
   <div class="topbtns" id="topBtns"></div>
 </div>
 <div id="notice" class="notice" style="display:none"></div>
-<main class="wrap">
-  <div id="boardList" class="boards"></div>
-  <div id="sections" class="sections" style="display:none"></div>
-</main>
-<button id="fab">+</button>
-<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<main class="wrap" id="main"></main>
+<button id="fab" style="display:none">+ 게시</button>
+
+<div class="composer" id="composer">
+  <div class="chead"><b id="composerTitle">새 게시물</b>
+    <button class="post-btn" id="postBtn" onclick="savePost()" disabled>게시</button>
+    <button class="iconbtn" onclick="closeComposer()" title="닫기">✕</button></div>
+  <input id="cTitle" placeholder="제목" oninput="document.getElementById('postBtn').disabled=!this.value.trim()">
+  <div id="cAttachPrev"></div>
+  <div class="attach-hint">다음 항목을 추가하세요: 이미지, 비디오, 오디오, 링크 또는 파일</div>
+  <div class="attach-row">
+    <button onclick="pickFile(false)"><span class="ai">⬆️</span>업로드</button>
+    <button onclick="pickFile(true)"><span class="ai">📷</span>카메라</button>
+    <button onclick="pickFile(false,'image/*')"><span class="ai">🖼️</span>이미지</button>
+    <button onclick="toggleLinkPanel()"><span class="ai">🔗</span>링크</button>
+    <button onclick="askName()"><span class="ai">👤</span>사람</button>
+    <button onclick="toast('업로드·카메라·이미지·링크를 쓸 수 있어요')"><span class="ai">⋯</span>모든 도구</button>
+  </div>
+  <div class="linkpanel" id="linkPanel">
+    <input id="cLinkInput" placeholder="여기에 링크 붙여넣기 또는 직접 입력" onkeydown="if(event.key==='Enter')attachLink()">
+    <button onclick="attachLink()">추가</button>
+  </div>
+  <input type="file" id="cFile" style="display:none" onchange="fileChosen(this)">
+  <textarea id="cBody" placeholder="아름다운 내용을 적어보세요..."></textarea>
+  <div class="row"><span class="small">이름</span>
+    <input id="cName" placeholder="이름을 적어주세요" style="flex:1;padding:8px 11px;border:1px solid #ddd;border-radius:10px;min-width:0">
+    <select id="cSection" style="display:none;padding:8px;border:1px solid #ddd;border-radius:10px"></select>
+  </div>
+</div>
+
+<div class="panel" id="panel"></div>
+<div class="overlay" id="overlay"></div>
+<div id="toast"></div>
+
+<script>
+/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license. 앱 안에서 QR을 만들어 링크를 외부로 보내지 않는다. */
+var qrcode=function(){var i=function(r,t){var u=r,a=y[t],c=null,h=0,n=null,f=[],s={},g=function(r,t){c=function(r){for(var t=new Array(r),e=0;e<r;e+=1){t[e]=new Array(r);for(var n=0;n<r;n+=1)t[e][n]=null}return t}(h=4*u+17),e(0,0),e(h-7,0),e(0,h-7),i(),o(),v(r,t),7<=u&&l(r),null==n&&(n=w(u,a,f)),d(n,t)},e=function(r,t){for(var e=-1;e<=7;e+=1)if(!(r+e<=-1||h<=r+e))for(var n=-1;n<=7;n+=1)t+n<=-1||h<=t+n||(c[r+e][t+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var r=8;r<h-8;r+=1)null==c[r][6]&&(c[r][6]=r%2==0);for(var t=8;t<h-8;t+=1)null==c[6][t]&&(c[6][t]=t%2==0)},i=function(){for(var r=p.getPatternPosition(u),t=0;t<r.length;t+=1)for(var e=0;e<r.length;e+=1){var n=r[t],o=r[e];if(null==c[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)c[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},l=function(r){for(var t=p.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!r&&1==(t>>e&1);c[Math.floor(e/3)][e%3+h-8-3]=n}for(e=0;e<18;e+=1){n=!r&&1==(t>>e&1);c[e%3+h-8-3][Math.floor(e/3)]=n}},v=function(r,t){for(var e=a<<3|t,n=p.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!r&&1==(n>>o&1);o<6?c[o][8]=i:o<8?c[o+1][8]=i:c[h-15+o][8]=i}for(o=0;o<15;o+=1){i=!r&&1==(n>>o&1);o<8?c[8][h-o-1]=i:o<9?c[8][15-o-1+1]=i:c[8][15-o-1]=i}c[h-8][8]=!r},d=function(r,t){for(var e=-1,n=h-1,o=7,i=0,a=p.getMaskFunction(t),u=h-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==c[n][u-f]){var g=!1;i<r.length&&(g=1==(r[i]>>>o&1)),a(n,u-f)&&(g=!g),c[n][u-f]=g,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||h<=n){n-=e,e=-e;break}}},w=function(r,t,e){for(var n=k.getRSBlocks(r,t),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),p.getLengthInBits(a.getMode(),r)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(r,t){for(var e=0,n=0,o=0,i=new Array(t.length),a=new Array(t.length),u=0;u<t.length;u+=1){var f=t[u].dataCount,g=t[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,g),i[u]=new Array(f);for(var c=0;c<i[u].length;c+=1)i[u][c]=255&r.getBuffer()[c+e];e+=f;var h=p.getErrorCorrectPolynomial(g),l=B(i[u],h.getLength()-1).mod(h);for(a[u]=new Array(h.getLength()-1),c=0;c<a[u].length;c+=1){var s=c+l.getLength()-a[u].length;a[u][c]=0<=s?l.getAt(s):0}}var v=0;for(c=0;c<t.length;c+=1)v+=t[c].totalCount;var d=new Array(v),w=0;for(c=0;c<n;c+=1)for(u=0;u<t.length;u+=1)c<i[u].length&&(d[w]=i[u][c],w+=1);for(c=0;c<o;c+=1)for(u=0;u<t.length;u+=1)c<a[u].length&&(d[w]=a[u][c],w+=1);return d}(o,n)};s.addData=function(r,t){var e=null;switch(t=t||"Byte"){case"Numeric":e=b(r);break;case"Alphanumeric":e=m(r);break;case"Byte":e=L(r);break;case"Kanji":e=D(r);break;default:throw"mode:"+t}f.push(e),n=null},s.isDark=function(r,t){if(r<0||h<=r||t<0||h<=t)throw r+","+t;return c[r][t]},s.getModuleCount=function(){return h},s.make=function(){if(u<1){for(var r=1;r<40;r++){for(var t=k.getRSBlocks(r,a),e=M(),n=0;n<f.length;n++){var o=f[n];e.put(o.getMode(),4),e.put(o.getLength(),p.getLengthInBits(o.getMode(),r)),o.write(e)}var i=0;for(n=0;n<t.length;n++)i+=t[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=r}g(!1,function(){for(var r=0,t=0,e=0;e<8;e+=1){g(!0,e);var n=p.getLostPoint(s);(0==e||n<r)&&(r=n,t=e)}return t}())},s.createTableTag=function(r,t){r=r||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(t=void 0===t?4*r:t)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+r+"px;",e+=" height: "+r+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(r,t){var e={};"object"==typeof r&&(r=(e=r).cellSize,t=e.margin),r=r||2,t=void 0===t?4*r:t;var n,o,i,a,u=s.getModuleCount()*r+2*t,f="";for(a="l"+r+",0 0,"+r+" -"+r+",0 0,-"+r+"z ",f+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',f+=e.scalable?"":' width="'+u+'px" height="'+u+'px"',f+=' viewBox="0 0 '+u+" "+u+'" ',f+=' preserveAspectRatio="xMinYMin meet">',f+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',f+='<path d="',o=0;o<s.getModuleCount();o+=1)for(i=o*r+t,n=0;n<s.getModuleCount();n+=1)s.isDark(o,n)&&(f+="M"+(n*r+t)+","+i+a);return f+='" stroke="transparent" fill="black"/>',f+="</svg>"},s.createDataURL=function(o,r){o=o||2,r=void 0===r?4*o:r;var t=s.getModuleCount()*o+2*r,i=r,a=t-r;return I(t,t,function(r,t){if(i<=r&&r<a&&i<=t&&t<a){var e=Math.floor((r-i)/o),n=Math.floor((t-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(r,t,e){r=r||2,t=void 0===t?4*r:t;var n=s.getModuleCount()*r+2*t,o="";return o+="<img",o+=' src="',o+=s.createDataURL(r,t),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=e,o+='"'),o+="/>"};return s.createASCII=function(r,t){if((r=r||1)<2)return function(r){r=void 0===r?2:r;var t,e,n,o,i,a=1*s.getModuleCount()+2*r,u=r,f=a-r,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},c={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(t=0;t<a;t+=2){for(n=Math.floor((t-u)/1),o=Math.floor((t+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=t&&t<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=t+1&&t+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=r<1&&f<=t+1?c[i]:g[i];h+="\n"}return a%2&&0<r?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(t);r-=1,t=void 0===t?2*r:t;var e,n,o,i,a=s.getModuleCount()*r+2*t,u=t,f=a-t,g=Array(r+1).join("██"),c=Array(r+1).join("  "),h="",l="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/r),l="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/r))&&(i=0),l+=i?g:c;for(o=0;o<r;o+=1)h+=l+"\n"}return h.substring(0,h.length-1)},s.renderTo2dContext=function(r,t){t=t||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)r.fillStyle=s.isDark(n,o)?"black":"white",r.fillRect(n*t,o*t,t,t)},s};i.stringToBytes=(i.stringToBytesFuncs={default:function(r){for(var t=[],e=0;e<r.length;e+=1){var n=r.charCodeAt(e);t.push(255&n)}return t}}).default,i.createStringToBytes=function(u,f){var i=function(){for(var t=x(u),r=function(){var r=t.read();if(-1==r)throw"eof";return r},e=0,n={};;){var o=t.read();if(-1==o)break;var i=r(),a=r()<<8|r();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(r){for(var t=[],e=0;e<r.length;e+=1){var n=r.charCodeAt(e);if(n<128)t.push(n);else{var o=i[r.charAt(e)];"number"==typeof o?(255&o)==o?t.push(o):(t.push(o>>>8),t.push(255&o)):t.push(a)}}return t}};var t,r,e,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},n=0,g=1,c=2,h=3,l=4,s=5,v=6,d=7,p=(t=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=function(r){for(var t=0;0!=r;)t+=1,r>>>=1;return t},(r={}).getBCHTypeInfo=function(r){for(var t=r<<10;0<=e(t)-e(1335);)t^=1335<<e(t)-e(1335);return 21522^(r<<10|t)},r.getBCHTypeNumber=function(r){for(var t=r<<12;0<=e(t)-e(7973);)t^=7973<<e(t)-e(7973);return r<<12|t},r.getPatternPosition=function(r){return t[r-1]},r.getMaskFunction=function(r){switch(r){case n:return function(r,t){return(r+t)%2==0};case g:return function(r,t){return r%2==0};case c:return function(r,t){return t%3==0};case h:return function(r,t){return(r+t)%3==0};case l:return function(r,t){return(Math.floor(r/2)+Math.floor(t/3))%2==0};case s:return function(r,t){return r*t%2+r*t%3==0};case v:return function(r,t){return(r*t%2+r*t%3)%2==0};case d:return function(r,t){return(r*t%3+(r+t)%2)%2==0};default:throw"bad maskPattern:"+r}},r.getErrorCorrectPolynomial=function(r){for(var t=B([1],0),e=0;e<r;e+=1)t=t.multiply(B([1,w.gexp(e)],0));return t},r.getLengthInBits=function(r,t){if(1<=t&&t<10)switch(r){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+r}else if(t<27)switch(r){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+r}else{if(!(t<41))throw"type:"+t;switch(r){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+r}}},r.getLostPoint=function(r){for(var t=r.getModuleCount(),e=0,n=0;n<t;n+=1)for(var o=0;o<t;o+=1){for(var i=0,a=r.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||t<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||t<=o+f||0==u&&0==f||a==r.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<t-1;n+=1)for(o=0;o<t-1;o+=1){var g=0;r.isDark(n,o)&&(g+=1),r.isDark(n+1,o)&&(g+=1),r.isDark(n,o+1)&&(g+=1),r.isDark(n+1,o+1)&&(g+=1),0!=g&&4!=g||(e+=3)}for(n=0;n<t;n+=1)for(o=0;o<t-6;o+=1)r.isDark(n,o)&&!r.isDark(n,o+1)&&r.isDark(n,o+2)&&r.isDark(n,o+3)&&r.isDark(n,o+4)&&!r.isDark(n,o+5)&&r.isDark(n,o+6)&&(e+=40);for(o=0;o<t;o+=1)for(n=0;n<t-6;n+=1)r.isDark(n,o)&&!r.isDark(n+1,o)&&r.isDark(n+2,o)&&r.isDark(n+3,o)&&r.isDark(n+4,o)&&!r.isDark(n+5,o)&&r.isDark(n+6,o)&&(e+=40);var c=0;for(o=0;o<t;o+=1)for(n=0;n<t;n+=1)r.isDark(n,o)&&(c+=1);return e+=Math.abs(100*c/t/t-50)/5*10},r),w=function(){for(var t=new Array(256),e=new Array(256),r=0;r<8;r+=1)t[r]=1<<r;for(r=8;r<256;r+=1)t[r]=t[r-4]^t[r-5]^t[r-6]^t[r-8];for(r=0;r<255;r+=1)e[t[r]]=r;var n={glog:function(r){if(r<1)throw"glog("+r+")";return e[r]},gexp:function(r){for(;r<0;)r+=255;for(;256<=r;)r-=255;return t[r]}};return n}();function B(n,o){if(void 0===n.length)throw n.length+"/"+o;var t=function(){for(var r=0;r<n.length&&0==n[r];)r+=1;for(var t=new Array(n.length-r+o),e=0;e<n.length-r;e+=1)t[e]=n[e+r];return t}(),i={getAt:function(r){return t[r]},getLength:function(){return t.length},multiply:function(r){for(var t=new Array(i.getLength()+r.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<r.getLength();n+=1)t[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(r.getAt(n)));return B(t,0)},mod:function(r){if(i.getLength()-r.getLength()<0)return i;for(var t=w.glog(i.getAt(0))-w.glog(r.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<r.getLength();n+=1)e[n]^=w.gexp(w.glog(r.getAt(n))+t);return B(e,0).mod(r)}};return i}var C,A,k=(C=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(r,t){var e=function(r,t){switch(t){case y.L:return C[4*(r-1)+0];case y.M:return C[4*(r-1)+1];case y.Q:return C[4*(r-1)+2];case y.H:return C[4*(r-1)+3];default:return}}(r,t);if(void 0===e)throw"bad rs block @ typeNumber:"+r+"/errorCorrectionLevel:"+t;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],g=e[3*u+1],c=e[3*u+2],h=0;h<f;h+=1)a.push((n=c,o=void 0,(o={}).totalCount=g,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(r){var t=Math.floor(r/8);return 1==(e[t]>>>7-r%8&1)},put:function(r,t){for(var e=0;e<t;e+=1)o.putBit(1==(r>>>t-e-1&1))},getLengthInBits:function(){return n},putBit:function(r){var t=Math.floor(n/8);e.length<=t&&e.push(0),r&&(e[t]|=128>>>n%8),n+=1}};return o},b=function(r){var t=a,n=r,e={getMode:function(){return t},getLength:function(r){return n.length},write:function(r){for(var t=n,e=0;e+2<t.length;)r.put(o(t.substring(e,e+3)),10),e+=3;e<t.length&&(t.length-e==1?r.put(o(t.substring(e,e+1)),4):t.length-e==2&&r.put(o(t.substring(e,e+2)),7))}},o=function(r){for(var t=0,e=0;e<r.length;e+=1)t=10*t+i(r.charAt(e));return t},i=function(r){if("0"<=r&&r<="9")return r.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+r};return e},m=function(r){var t=u,n=r,e={getMode:function(){return t},getLength:function(r){return n.length},write:function(r){for(var t=n,e=0;e+1<t.length;)r.put(45*o(t.charAt(e))+o(t.charAt(e+1)),11),e+=2;e<t.length&&r.put(o(t.charAt(e)),6)}},o=function(r){if("0"<=r&&r<="9")return r.charCodeAt(0)-"0".charCodeAt(0);if("A"<=r&&r<="Z")return r.charCodeAt(0)-"A".charCodeAt(0)+10;switch(r){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+r}};return e},L=function(r){var t=o,e=i.stringToBytes(r),n={getMode:function(){return t},getLength:function(r){return e.length},write:function(r){for(var t=0;t<e.length;t+=1)r.put(e[t],8)}};return n},D=function(r){var t=f,n=i.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(r,t){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),e={getMode:function(){return t},getLength:function(r){return~~(o.length/2)},write:function(r){for(var t=o,e=0;e+1<t.length;){var n=(255&t[e])<<8|255&t[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),r.put(n,13),e+=2}if(e<t.length)throw"illegal char at "+(e+1)}};return e},S=function(){var e=[],o={writeByte:function(r){e.push(255&r)},writeShort:function(r){o.writeByte(r),o.writeByte(r>>>8)},writeBytes:function(r,t,e){t=t||0,e=e||r.length;for(var n=0;n<e;n+=1)o.writeByte(r[n+t])},writeString:function(r){for(var t=0;t<r.length;t+=1)o.writeByte(r.charCodeAt(t))},toByteArray:function(){return e},toString:function(){var r="";r+="[";for(var t=0;t<e.length;t+=1)0<t&&(r+=","),r+=e[t];return r+="]"}};return o},x=function(r){var e=r,n=0,o=0,i=0,t={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var r=e.charAt(n);if(n+=1,"="==r)return i=0,-1;r.match(/^\s$/)||(o=o<<6|a(r.charCodeAt(0)),i+=6)}var t=o>>>i-8&255;return i-=8,t}},a=function(r){if(65<=r&&r<=90)return r-65;if(97<=r&&r<=122)return r-97+26;if(48<=r&&r<=57)return r-48+52;if(43==r)return 62;if(47==r)return 63;throw"c:"+r};return t},I=function(r,t,e){for(var n,o,i,a,v,u,f,d,g=(i=n=r,a=o=t,v=new Array(n*o),u={setPixel:function(r,t,e){v[t*i+r]=e},write:function(r){r.writeString("GIF87a"),r.writeShort(i),r.writeShort(a),r.writeByte(128),r.writeByte(0),r.writeByte(0),r.writeByte(0),r.writeByte(0),r.writeByte(0),r.writeByte(255),r.writeByte(255),r.writeByte(255),r.writeString(","),r.writeShort(0),r.writeShort(0),r.writeShort(i),r.writeShort(a),r.writeByte(0);var t=f(2);r.writeByte(2);for(var e=0;255<t.length-e;)r.writeByte(255),r.writeBytes(t,e,255),e+=255;r.writeByte(t.length-e),r.writeBytes(t,e,t.length-e),r.writeByte(0),r.writeString(";")}},f=function(r){for(var t=1<<r,e=1+(1<<r),n=r+1,o=d(),i=0;i<t;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(t)),o.add(String.fromCharCode(e));var a,u,f,g=S(),c=(a=g,f=u=0,{write:function(r,t){if(r>>>t!=0)throw"length over";for(;8<=u+t;)a.writeByte(255&(r<<u|f)),t-=8-u,r>>>=8-u,u=f=0;f|=r<<u,u+=t},flush:function(){0<u&&a.writeByte(f)}});c.write(t,n);var h=0,l=String.fromCharCode(v[h]);for(h+=1;h<v.length;){var s=String.fromCharCode(v[h]);h+=1,o.contains(l+s)?l+=s:(c.write(o.indexOf(l),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(l+s)),l=s)}return c.write(o.indexOf(l),n),c.write(e,n),c.flush(),g.toByteArray()},d=function(){var t={},e=0,n={add:function(r){if(n.contains(r))throw"dup key:"+r;t[r]=e,e+=1},size:function(){return e},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return n},u),c=0;c<t;c+=1)for(var h=0;h<r;h+=1)g.setPixel(h,c,e(h,c));var l=S();g.write(l);for(var s,w,y,p,B,C,A,k=(y=w=s=0,p="",C=function(r){p+=String.fromCharCode(A(63&r))},A=function(r){if(r<0);else{if(r<26)return 65+r;if(r<52)return r-26+97;if(r<62)return r-52+48;if(62==r)return 43;if(63==r)return 47}throw"n:"+r},(B={}).writeByte=function(r){for(s=s<<8|255&r,w+=8,y+=1;6<=w;)C(s>>>w-6),w-=6},B.flush=function(){if(0<w&&(C(s<<6-w),w=s=0),y%3!=0)for(var r=3-y%3,t=0;t<r;t+=1)p+="="},B.toString=function(){return p},B),M=l.toByteArray(),b=0;b<M.length;b+=1)k.writeByte(M[b]);return k.flush(),"data:image/gif;base64,"+k};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(r){return function(r){for(var t=[],e=0;e<r.length;e++){var n=r.charCodeAt(e);n<128?t.push(n):n<2048?t.push(192|n>>6,128|63&n):n<55296||57344<=n?t.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&r.charCodeAt(e)),t.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return t}(r)},function(r){"function"==typeof define&&define.amd?define([],r):"object"==typeof exports&&(module.exports=r())}(function(){return qrcode});
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -120,21 +239,31 @@ let api=params.get('api')||localStorage.getItem('board-api')||'';
 if(params.get('api'))localStorage.setItem('board-api',api);
 if(params.get('owner')==='1')localStorage.setItem('board-owner','1');
 const isOwner=()=>localStorage.getItem('board-owner')==='1';
-let state={boards:[]};
+const myName=()=>localStorage.getItem('board-name')||'';
+let state={boards:[],folders:[]};
 let currentId=params.get('b')||'';
-let searchQ='';
-const BG=['#f7e94a','#cfe7fb','#ffe5ec','#e0f7fa','#e8f5e9','#ede7f6','#fff3e0','#fff7e0','#fce4ec','#f1f8e9'];
-const CARD=['#ffffff','#fff0f6','#e6faf0','#e8f4ff','#fff6db','#f3eaff','#ffe9e0'];
+let searchQ='',homeFilter='recent',createMode=false,newFormat='wall';
+const BG=['#f7e94a','#cfe7fb','#ffe5ec','#d7f5e3','#ede7f6','#fff3e0','#ffffff','#dfe7ef'];
+const CARD_COLORS=[['보라','#e9dcff'],['빨강','#ffd9d9'],['노랑','#fff3bf'],['초록','#d3f9d8'],['파랑','#d0ebff'],['흰색','#ffffff']];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TEMPLATES=[{name:'빈 게시판',title:'',desc:'',bg:BG[0],sections:[],cards:[]}];
 function notice(msg){const n=$('notice');n.style.display=msg?'block':'none';n.innerHTML=msg||'';}
+let toastTimer=null;
+function toast(msg,actionLabel,actionFn){
+  const t=$('toast');
+  t.innerHTML=`<span>${esc(msg)}</span>`+(actionLabel?`<button id="toastBtn">${esc(actionLabel)}</button>`:'');
+  t.classList.add('show');
+  if(actionLabel)$('toastBtn').onclick=()=>{hideToast();actionFn&&actionFn();};
+  clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,4200);
+}
+function hideToast(){$('toast').classList.remove('show');}
 function migrate(){
+  state.folders=state.folders||[];
   (state.boards||[]).forEach(b=>{
-    b.sections=b.sections||[];
-    b.posts=(b.posts||[]).filter(p=>!p.example);
-    if(b.posts.length&&!b.sections.length)b.sections=[{id:uid(),title:''}];
-    b.posts.forEach(p=>{if(!p.sectionId||!b.sections.find(s=>s.id===p.sectionId))p.sectionId=b.sections[0].id;});
+    b.sections=b.sections||[];b.posts=(b.posts||[]).filter(p=>!p.example);
+    b.format=b.format||(b.sections.length?'columns':'wall');
+    b.permission=b.permission||'writer';
+    b.posts.forEach((p,i)=>{if(p.ord==null)p.ord=p.at||i;if(!p.sectionId&&b.sections[0])p.sectionId=b.sections[0].id;});
   });
 }
 async function load(){
@@ -145,9 +274,7 @@ async function load(){
       if(j&&j.state){state=j.state;migrate();notice('');afterLoad();return;}
       throw new Error('bad');
     }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
-  }else{
-    notice('저장 연결 전 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');
-  }
+  }else notice('저장 연결 전 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');
   try{state=JSON.parse(localStorage.getItem('padlet-boards-v1')||'{"boards":[]}');}catch(e){state={boards:[]};}
   migrate();afterLoad();
 }
@@ -155,6 +282,8 @@ function afterLoad(){
   const tpl=params.get('tpl');
   if(tpl){try{const t=JSON.parse(decodeURIComponent(escape(atob(tpl.replace(/-/g,'+').replace(/_/g,'/')))));render();openTemplatePreview(t);return;}catch(e){}}
   render();
+  const postId=params.get('post');
+  if(postId&&board())openPostView(postId);
 }
 async function save(){
   localStorage.setItem('padlet-boards-v1',JSON.stringify(state));
@@ -162,46 +291,59 @@ async function save(){
   try{
     const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',state})});
     const j=await r.json();
-    if(j&&j.state){state=j.state;migrate();render();}
+    if(j&&j.state){const cur=currentId;state=j.state;migrate();currentId=cur;render();}
   }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
 }
-const board=()=>state.boards.find(b=>b.id===currentId);
-function baseUrl(){return location.origin+location.pathname;}
-function boardLink(b){return baseUrl()+'?b='+b.id+(api?'&api='+encodeURIComponent(api):'');}
-function templateOf(b){
-  const secTitle=id=>(b.sections.find(s=>s.id===id)||{}).title||'';
-  return {kind:'board-template',version:2,title:b.title,desc:b.desc,bg:b.bg,sections:[],cards:[]};
-}
+const board=()=>state.boards.find(b=>b.id===currentId&&!b.trashed);
+const baseUrl=()=>location.origin+location.pathname;
+const boardLink=b=>baseUrl()+'?b='+b.id+(api?'&api='+encodeURIComponent(api):'');
+const postLink=(b,p)=>boardLink(b)+'&post='+p.id;
+function templateOf(b){return{kind:'board-template',version:3,title:b.title,desc:b.desc,bg:b.bg,format:b.format,sections:[],cards:[]};}
 function templateLink(b){
   const s=btoa(unescape(encodeURIComponent(JSON.stringify(templateOf(b))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return baseUrl()+'?tpl='+s;
 }
 async function copyText(t,msg){
-  try{await navigator.clipboard.writeText(t);alert(msg||'링크를 복사했어요.');}
+  try{await navigator.clipboard.writeText(t);toast(msg||'링크가 클립보드에 복사됨');}
   catch(e){prompt('아래 링크를 복사하세요.',t);}
 }
 function relTime(at){
+  if(!at)return'';
   const d=Date.now()-at,m=Math.floor(d/60000);
-  if(m<1)return '방금 전';if(m<60)return m+'분 전';
+  if(m<1)return'방금 전';if(m<60)return m+'분 전';
   const h=Math.floor(m/60);if(h<24)return h+'시간 전';
   const day=Math.floor(h/24);if(day<30)return day+'일 전';
   const mo=Math.floor(day/30);if(mo<12)return mo+'개월 전';
   return Math.floor(mo/12)+'년 전';
 }
-function domainOf(link){try{return new URL(link).hostname.replace(/^www\./,'');}catch(e){return link;}}
-function linkify(text){
-  return esc(text).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const domainOf=link=>{try{return new URL(link).hostname.replace(/^www\./,'');}catch(e){return link;}};
+const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const sortedPosts=b=>[...(b.posts||[])].sort((a,c)=>(c.pinned?1:0)-(a.pinned?1:0)||a.ord-c.ord);
+const canWrite=b=>isOwner()||b.permission!=='reader';
+
+/* ---------- 카드 ---------- */
+function attachHtml(p){
+  const isPdf=p.file&&(/\.pdf($|\?)/i.test(p.file)||String(p.file).startsWith('data:application/pdf'));
+  let h='';
+  if(p.img)h+=`<img class="photo" src="${esc(p.img)}" alt="">`;
+  if(isPdf)h+=`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge">PDF</span><span>${esc(p.fileName||'파일 열기')}</span></a>`;
+  else if(p.file)h+=`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge" style="background:#555">파일</span><span>${esc(p.fileName||'파일 열기')}</span></a>`;
+  if(p.link)h+=`<a class="linkprev" href="${esc(p.link)}" target="_blank" rel="noopener">
+    ${p.linkImg?`<img src="${esc(p.linkImg)}" alt="" onerror="this.remove()">`:''}
+    <div class="lp"><div class="dom">${esc(domainOf(p.link))}</div>
+    <div class="lt">${esc(p.linkTitle||p.link)}</div>
+    ${p.linkDesc?`<div class="ld">${esc(p.linkDesc)}</div>`:''}</div></a>`;
+  return h;
 }
 function cardHtml(p){
   const name=p.name||'익명';
-  const isPdf=p.file&&(/\.pdf($|\?)/i.test(p.file)||String(p.file).startsWith('data:application/pdf'));
-  return `<article class="card" style="background:${esc(p.color||'#fff')}">
+  return `<article class="card" data-postid="${p.id}" style="background:${esc(p.color||'#fff')}" draggable="true">
+    <div class="num"></div>
     <div class="author"><div class="avatar">${esc(name.slice(0,1))}</div>
-      <div class="who"><b>${esc(name)}</b><span>${relTime(p.at)}${p.example?' · 예시 카드':''}</span></div>
-      <button class="dots" onclick="openCardMenu('${p.id}')" title="카드 메뉴">⋮</button></div>
-    ${p.img?`<img class="photo" src="${esc(p.img)}" alt="">`:''}
-    ${isPdf?`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge">PDF</span><span>${esc(p.fileName||'파일 열기')}</span></a>`:''}
-    ${p.link?`<a class="linkprev" href="${esc(p.link)}" target="_blank" rel="noopener"><div class="dom">${esc(domainOf(p.link))}</div><div class="lt">${esc(p.link)}</div></a>`:''}
+      <div class="who"><b>${esc(name)}</b><span>${relTime(p.at)}</span></div>
+      ${p.pinned?'<span class="pinbadge">📌 고정</span>':''}
+      <button class="dots" onclick="openCardMenu('${p.id}')" title="게시물 메뉴">⋮</button></div>
+    ${attachHtml(p)}
     <h3>${esc(p.title)}</h3>
     ${p.body?`<p>${linkify(p.body)}</p>`:''}
     <div class="cardfoot">
@@ -215,79 +357,227 @@ function cardHtml(p){
     </div>
   </article>`;
 }
+function attachCardDrag(container){
+  let dragEl=null;
+  container.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('dragstart',e=>{
+      if(e.target.closest('input,textarea,button,a')){e.preventDefault();return;}
+      dragEl=card;card.classList.add('dragging');renumber(container);
+    });
+    card.addEventListener('dragend',async()=>{
+      card.classList.remove('dragging');
+      const b=board();if(!b||!dragEl)return;
+      const order=[...container.querySelectorAll('.card')].map(el=>el.dataset.postid);
+      order.forEach((id,i)=>{const p=b.posts.find(x=>x.id===id);if(p)p.ord=i;});
+      dragEl=null;await save();render();
+    });
+    card.addEventListener('dragover',e=>{
+      if(!dragEl||dragEl===card)return;
+      e.preventDefault();
+      const r=card.getBoundingClientRect();
+      const after=(e.clientY-r.top)>r.height/2;
+      container.insertBefore(dragEl,after?card.nextSibling:card);
+      renumber(container);
+    });
+  });
+}
+function renumber(container){
+  [...container.querySelectorAll('.card')].forEach((el,i)=>{const n=el.querySelector('.num');if(n)n.textContent=i+1;});
+}
+
+/* ---------- 화면 ---------- */
 function render(){
+  if(createMode)return renderCreate();
   const b=board();
-  const fab=$('fab');
-  if(!b){
-    document.body.style.background='#cfe7fb';
-    $('pageTitle').textContent='우리 게시판';$('pageTitle').style.display='';
-    $('boardDesc').textContent='';$('boardDesc').style.display='none';
-    $('topBtns').innerHTML=`<button onclick="openConnect()">⚙ 저장 연결</button>`;
-    $('boardList').style.display='grid';$('sections').style.display='none';
-    fab.textContent='+ 새 게시판';fab.className='wide';fab.onclick=openNewBoard;
-    $('boardList').innerHTML=state.boards.map(x=>`
-      <div class="board-card" style="background:${esc(x.bg||'#fff')}">
-        <h3>${esc(x.title||'새 게시판')}</h3><p>${esc(x.desc||'')}</p>
-        <div class="meta">섹션 ${(x.sections||[]).length}개 · 카드 ${(x.posts||[]).length}개</div>
-        <div class="row">
-          <button class="primary" onclick="openBoard('${x.id}')">열기</button>
-          <button onclick="copyText(boardLinkById('${x.id}'),'게시판 공유 링크를 복사했어요.')">게시판 링크 복사</button>
-          <button onclick="copyText(templateLinkById('${x.id}'),'템플릿 공유 링크를 복사했어요.')">템플릿 링크 복사</button>
-          <button onclick="copyBoard('${x.id}')">복사</button>
-          <button onclick="downloadTemplate('${x.id}')">템플릿 다운로드</button>
-        </div>
-      </div>`).join('')||'';
-    return;
-  }
+  if(!b)return renderHome();
   document.body.style.background=b.bg||BG[0];
-  $('pageTitle').textContent=b.title||'';
-  $('pageTitle').style.display=b.title?'':'none';
+  $('brand').style.display='';
+  $('byline').textContent=`${b.ownerName||myName()||'김수영'} · ${relTime(b.createdAt)}`;
+  $('pageTitle').textContent=b.title||'제목 없는 게시판';
   $('boardDesc').textContent=b.desc||'';
-  $('boardDesc').style.display=b.desc?'':'none';
   $('topBtns').innerHTML=`
-    <button onclick="goHome()">← 목록</button>
-    <input id="search" placeholder="🔍 검색" value="${esc(searchQ)}" style="width:150px;border-radius:999px;padding:9px 14px" oninput="searchQ=this.value;renderSections()">
-    <button onclick="openSlideshow()">▶ 슬라이드쇼</button>
-    <button onclick="openShare()">↗ 공유</button>
-    ${isOwner()?'<button onclick="openSetting()" title="설정">⚙</button>':''}`;
-  $('boardList').style.display='none';$('sections').style.display='flex';
-  fab.textContent='+';fab.className='';fab.title='섹션 추가';fab.onclick=addSection;
-  renderSections();
+    <input id="searchBox" placeholder="검색" value="${esc(searchQ)}" oninput="searchQ=this.value;renderBoardBody()">
+    <button class="iconbtn" onclick="toggleSearch()" title="검색">🔍</button>
+    <button class="pillbtn" onclick="openSlideshow()"><span>▶ 슬라이드쇼</span></button>
+    <button class="pillbtn" onclick="openQr()" title="이 게시판 QR 코드">▦<span> QR</span></button>
+    <button class="pillbtn" onclick="openShare()"><span>↗ 공유</span></button>
+    ${isOwner()?'<button class="iconbtn" onclick="openSetting()" title="설정">⚙️</button>':''}
+    <div class="profile" title="${esc(myName()||'나')}">${esc((myName()||'나').slice(0,1))}</div>`;
+  const fab=$('fab');
+  fab.style.display=canWrite(b)?'':'none';
+  fab.textContent='+ 게시';fab.onclick=()=>openComposer();
+  renderBoardBody();
 }
-function renderSections(){
-  const b=board();if(!b)return;
+function toggleSearch(){
+  const s=$('searchBox');const open=s.style.display!=='block';
+  s.style.display=open?'block':'none';if(open)s.focus();
+  if(!open&&searchQ){searchQ='';s.value='';renderBoardBody();}
+}
+function filteredPosts(b){
+  let posts=sortedPosts(b);
   const q=searchQ.trim();
-  $('sections').innerHTML=b.sections.map(s=>{
-    let posts=(b.posts||[]).filter(p=>p.sectionId===s.id);
-    if(q)posts=posts.filter(p=>(p.title+p.body+p.name).includes(q));
-    posts.sort((a,c)=>a.at-c.at);
-    return `<section class="section" data-secid="${s.id}">
-      <div class="sec-head" data-secid="${s.id}" title="잡아서 좌우로 옮길 수 있어요"><input class="sec-name" id="secname-${s.id}" value="${esc(s.title)}" placeholder="섹션 이름" ${isOwner()?'':'readonly'} onchange="renameSectionTo('${s.id}',this.value)">
-      <button class="sec-plus" onclick="openPostForm('','${s.id}')" title="이 섹션에 게시물 추가">+</button></div>
-      ${posts.map(cardHtml).join('')}
-    </section>`;
-  }).join('');
-  attachSectionDrag();
+  if(q)posts=posts.filter(p=>(p.title+(p.body||'')+(p.name||'')).includes(q));
+  return posts;
 }
-/* 섹션을 잡아 좌우로 끌어 순서 바꾸기 (마우스·터치) */
+function renderBoardBody(){
+  const b=board();if(!b)return;
+  if(b.format==='columns'){
+    $('main').innerHTML=`<div class="sections" id="sections">${b.sections.map(s=>{
+      const posts=filteredPosts(b).filter(p=>p.sectionId===s.id).sort((a,c)=>a.ord-c.ord);
+      return `<section class="section" data-secid="${s.id}">
+        <div class="sec-head" data-secid="${s.id}" title="잡아서 좌우로 옮길 수 있어요">
+          <input class="sec-name" id="secname-${s.id}" value="${esc(s.title)}" placeholder="섹션 이름" ${isOwner()?'':'readonly'} onchange="renameSectionTo('${s.id}',this.value)">
+          <button class="sec-plus" onclick="openComposer('','${s.id}')" title="이 섹션에 게시물 추가">+</button></div>
+        <div class="sec-cards" data-secid="${s.id}">${posts.map(cardHtml).join('')}</div>
+      </section>`;
+    }).join('')}
+    ${canWrite(b)?'<button class="ghost-sec" onclick="addSection()">+ 섹션 추가</button>':''}</div>`;
+    attachSectionDrag();
+    document.querySelectorAll('.sec-cards').forEach(attachCardDrag);
+  }else{
+    const posts=filteredPosts(b);
+    $('main').innerHTML=`<div class="wall" id="wall">${posts.map(cardHtml).join('')}</div>`;
+    attachCardDrag($('wall'));
+  }
+}
+function renderHome(){
+  document.body.style.background='#fdf6c9';
+  $('brand').style.display='';
+  $('byline').textContent='';$('pageTitle').textContent='우리 게시판';$('boardDesc').textContent='';
+  $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">⚙ 저장 연결</button>
+    <div class="profile">${esc((myName()||'나').slice(0,1))}</div>`;
+  $('fab').style.display='none';
+  let boards=state.boards.filter(x=>homeFilter==='trash'?x.trashed:!x.trashed);
+  if(homeFilter==='fav')boards=boards.filter(x=>x.fav);
+  if(homeFilter==='mine')boards=boards.filter(x=>x.mine!==false);
+  if(homeFilter.startsWith('folder:'))boards=boards.filter(x=>x.folder===homeFilter.slice(7));
+  boards.sort((a,c)=>(c.updatedAt||c.createdAt||0)-(a.updatedAt||a.createdAt||0));
+  const menu=[['recent','🕘 최근'],['mine','👤 내가 만든'],['fav','⭐ 즐겨찾기'],['trash','🗑️ 휴지통']];
+  $('main').innerHTML=`<div class="home">
+    <div class="sidebar">
+      ${menu.map(([k,label])=>`<button class="${homeFilter===k?'on':''}" onclick="homeFilter='${k}';render()">${label}</button>`).join('')}
+      <label style="display:block"><button onclick="this.nextElementSibling.click()" style="width:100%">⬆️ 가져오기</button>
+      <input type="file" accept=".json,application/json" style="display:none" onchange="importTemplate(this)"></label>
+      <div class="sep"></div>
+      ${state.folders.map(f=>`<button class="${homeFilter==='folder:'+f?'on':''}" onclick="homeFilter='folder:${esc(f)}';render()">📁 ${esc(f)}</button>`).join('')}
+      <button onclick="newFolder()">+ 새 폴더</button>
+    </div>
+    <div class="boards">
+      ${homeFilter!=='trash'?`<button class="create-tile" onclick="createMode=true;render()"><span class="plus">+</span>게시판 만들기</button>`:''}
+      ${boards.map(x=>`<div class="board-card" onclick="openBoard('${x.id}')">
+        <div class="thumb" style="background:${esc(x.bg||BG[0])}">
+          ${sortedPosts(x).slice(0,3).map((p,i)=>`<div class="mini" style="left:${8+i*30}%;top:${14+i*26}%">${esc(p.title.slice(0,14))}</div>`).join('')}
+        </div>
+        <div class="info"><button class="fav" onclick="event.stopPropagation();toggleFav('${x.id}')">${x.fav?'⭐':'☆'}</button>
+          <h3>${esc(x.title||'제목 없는 게시판')}</h3>
+          <div class="meta">${esc(x.ownerName||myName()||'김수영')} · ${relTime(x.updatedAt||x.createdAt)} · 카드 ${(x.posts||[]).length}개</div>
+          ${x.trashed?'':`<div class="row" style="margin-top:10px"><button onclick="event.stopPropagation();openQr('${x.id}')">▦ QR 코드</button></div>`}
+          ${x.trashed?`<div class="row" style="margin-top:10px">
+            <button onclick="event.stopPropagation();restoreBoard('${x.id}')">복원</button>
+            <button class="danger" onclick="event.stopPropagation();purgeBoard('${x.id}')">완전 삭제</button></div>`:''}
+        </div></div>`).join('')}
+    </div></div>`;
+}
+async function toggleFav(id){const b=state.boards.find(x=>x.id===id);b.fav=!b.fav;await save();render();}
+async function newFolder(){
+  const name=prompt('폴더 이름을 적어주세요.');if(!name||!name.trim())return;
+  if(!state.folders.includes(name.trim()))state.folders.push(name.trim());
+  await save();render();
+}
+async function restoreBoard(id){const b=state.boards.find(x=>x.id===id);b.trashed=false;await save();render();}
+async function purgeBoard(id){
+  if(!confirm('완전히 지울까요? 되돌릴 수 없어요.'))return;
+  state.boards=state.boards.filter(x=>x.id!==id);await save();render();
+}
+
+/* ---------- 만들기 ---------- */
+const FORMATS=[
+ ['wall','담벼락','카드를 벽에 붙이듯 자유롭게 쌓아요.'],
+ ['columns','컬럼','섹션을 옆으로 나누고 게시물을 아래로 쌓아요.'],
+ ['grid','그리드','카드를 격자로 나란히 보여줘요.'],
+ ['table','테이블','표처럼 줄 맞춰 정리해요.'],
+ ['timeline','타임라인','시간 순서대로 이어 보여줘요.'],
+ ['map','지도','장소 중심으로 모아 보여줘요.']];
+function fmtPreview(kind){
+  const c=(l,t,w,h)=>`<div class="mini-card" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%"></div>`;
+  if(kind==='columns')return c(4,10,28,72)+c(36,10,28,50)+c(68,10,28,62);
+  if(kind==='grid')return c(4,8,28,38)+c(36,8,28,38)+c(68,8,28,38)+c(4,54,28,38)+c(36,54,28,38)+c(68,54,28,38);
+  if(kind==='table')return c(4,8,92,18)+c(4,32,92,18)+c(4,56,92,18)+c(4,80,92,14);
+  if(kind==='timeline')return c(6,12,34,30)+c(58,38,34,30)+c(6,64,34,30);
+  if(kind==='map')return `<div style="position:absolute;inset:0;background:linear-gradient(135deg,#d3f9d8,#d0ebff)"></div>`+c(18,20,16,22)+c(62,52,16,22);
+  return c(4,8,42,52)+c(52,8,42,34)+c(52,50,42,42)+c(4,68,42,26);
+}
+function renderCreate(){
+  document.body.style.background='#fdf6c9';
+  $('byline').textContent='';$('pageTitle').textContent='게시판 만들기';$('boardDesc').textContent='형식을 골라주세요.';
+  $('topBtns').innerHTML=`<button class="pillbtn" onclick="createMode=false;render()">✕ 닫기</button>`;
+  $('fab').style.display='none';
+  $('main').innerHTML=`<div class="fmt-grid">${FORMATS.map(([k,name,desc])=>`
+    <button class="fmt" onclick="openCreatePanel('${k}')">
+      <div class="prev">${fmtPreview(k)}</div><b>${name}</b><p>${desc}</p>
+    </button>`).join('')}</div>`;
+}
+function swatches(colors,sel,name){
+  return `<div class="swatches">${colors.map(c=>`<button type="button" class="sw ${c===sel?'sel':''}" data-${name}="${c}" style="background:${c}" onclick="pickSw(this,'${name}')"></button>`).join('')}</div>`;
+}
+function pickSw(el,name){el.parentElement.querySelectorAll('.sw').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+const picked=name=>document.querySelector(`.sw.sel[data-${name}]`)?.dataset[name];
+function openPanel(html){$('panel').innerHTML=html;$('panel').classList.add('open');}
+function closePanel(){$('panel').classList.remove('open');}
+function openCreatePanel(format){
+  newFormat=(format==='columns')?'columns':'wall';
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>새 게시판</h2>
+  <div class="field"><label>제목</label><input type="text" id="nbTitle" placeholder="게시판 제목"></div>
+  <div class="field"><label>설명</label><input type="text" id="nbDesc" placeholder="설명 한 줄 (선택)"></div>
+  <div class="field"><label>형식</label><select id="nbFormat">
+    <option value="wall" ${newFormat==='wall'?'selected':''}>담벼락</option>
+    <option value="columns" ${newFormat==='columns'?'selected':''}>컬럼 (섹션)</option>
+  </select>${format!=='wall'&&format!=='columns'?'<p class="small">고른 형식은 담벼락으로 시작해요.</p>':''}</div>
+  <div class="field"><label>배경색</label>${swatches(BG,BG[0],'bg')}</div>
+  <button class="bigbtn" onclick="createBoard()">완료</button>`);
+  $('nbTitle').focus();
+}
+async function createBoard(){
+  const format=$('nbFormat').value;
+  const b={id:uid(),title:$('nbTitle').value.trim(),desc:$('nbDesc').value.trim(),
+    bg:picked('bg')||BG[0],format,permission:'writer',ownerName:myName()||'김수영',
+    createdAt:Date.now(),updatedAt:Date.now(),sections:[],posts:[]};
+  state.boards.unshift(b);localStorage.setItem('board-owner','1');
+  createMode=false;closePanel();await save();openBoard(b.id);
+}
+function openBoard(id){currentId=id;searchQ='';const b=board();if(b)history.replaceState(null,'',boardLink(b)+(isOwner()?'&owner=1':''));render();}
+function goHome(){currentId='';searchQ='';createMode=false;closeComposer();history.replaceState(null,'',baseUrl()+(api?'?api='+encodeURIComponent(api):'')+(isOwner()?(api?'&':'?')+'owner=1':''));render();}
+
+/* ---------- 섹션 ---------- */
+async function addSection(){
+  const b=board();if(!b)return;
+  const sec={id:uid(),title:''};b.sections.push(sec);
+  await save();render();
+  const el=$('sections');if(el)el.scrollLeft=el.scrollWidth;
+  const inp=$('secname-'+sec.id);if(inp)inp.focus();
+}
+async function renameSectionTo(id,title){
+  const s=board().sections.find(x=>x.id===id);if(!s)return;
+  s.title=title.trim();await save();
+}
 function attachSectionDrag(){
   document.querySelectorAll('.sec-head').forEach(head=>{
     head.addEventListener('contextmenu',e=>{if(isOwner()){e.preventDefault();openSectionMenu(head.dataset.secid);}});
     head.addEventListener('pointerdown',e=>{
-      if(e.target.closest('.sec-plus'))return;
-      const secEl=head.closest('.section');const wrap=$('sections');
+      if(e.target.closest('.sec-plus')||e.target.closest('input'))return;
+      const secEl=head.closest('.section'),wrap=$('sections');
       const startX=e.clientX;let dragging=false;
       const move=ev=>{
         const dx=ev.clientX-startX;
         if(!dragging&&Math.abs(dx)<8)return;
-        if(!dragging){dragging=true;secEl.classList.add('dragging');if(document.activeElement)document.activeElement.blur();}
+        dragging=true;secEl.classList.add('dragging');
         secEl.style.transform=`translateX(${dx}px)`;
-        const r=secEl.getBoundingClientRect();const mid=r.left+r.width/2;
+        const r=secEl.getBoundingClientRect(),mid=r.left+r.width/2;
         const sibs=[...wrap.querySelectorAll('.section:not(.dragging)')];
         for(const sib of sibs){
           const sr=sib.getBoundingClientRect();
           if(mid<sr.left+sr.width/2){if(secEl.nextElementSibling!==sib)wrap.insertBefore(secEl,sib);break;}
-          if(sib===sibs[sibs.length-1]&&mid>sr.left+sr.width/2)wrap.appendChild(secEl);
+          if(sib===sibs[sibs.length-1]&&mid>sr.left+sr.width/2)wrap.insertBefore(secEl,wrap.querySelector('.ghost-sec'));
         }
         const wr=wrap.getBoundingClientRect();
         if(ev.clientX<wr.left+40)wrap.scrollLeft-=12;
@@ -302,7 +592,7 @@ function attachSectionDrag(){
         const b=board();if(!b)return;
         const order=[...wrap.querySelectorAll('.section')].map(el=>el.dataset.secid);
         b.sections.sort((a,c)=>order.indexOf(a.id)-order.indexOf(c.id));
-        await save();renderSections();
+        await save();render();
       };
       document.addEventListener('pointermove',move);
       document.addEventListener('pointerup',up);
@@ -310,174 +600,108 @@ function attachSectionDrag(){
     });
   });
 }
-const boardLinkById=id=>boardLink(state.boards.find(b=>b.id===id));
-const templateLinkById=id=>templateLink(state.boards.find(b=>b.id===id));
-function openBoard(id){currentId=id;searchQ='';history.replaceState(null,'',boardLink(board())+(isOwner()?'&owner=1':''));render();}
-function goHome(){currentId='';searchQ='';history.replaceState(null,'',baseUrl()+(api?'?api='+encodeURIComponent(api):'')+(isOwner()?(api?'&':'?')+'owner=1':''));render();}
-function openModal(html){$('sheet').innerHTML=html;$('modal').classList.add('open');}
-function closeModal(){$('modal').classList.remove('open');}
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
-function swatches(colors,sel,name){
-  return `<div class="swatches">${colors.map(c=>`<button type="button" class="sw ${c===sel?'sel':''}" data-${name}="${c}" style="background:${c}" onclick="pickSw(this,'${name}')"></button>`).join('')}</div>`;
-}
-function pickSw(el,name){el.parentElement.querySelectorAll('.sw').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
-const picked=name=>document.querySelector(`.sw.sel[data-${name}]`)?.dataset[name];
-</script>
-<script>
-/* 새 게시판 / 템플릿 */
-let selTpl=0;
-async function openNewBoard(){
-  const b={id:uid(),title:'',desc:'',bg:BG[0],createdAt:Date.now(),sections:[],posts:[]};
-  state.boards.unshift(b);localStorage.setItem('board-owner','1');
-  await save();openBoard(b.id);
-}
-function boardFromTemplate(t,title,desc,bg,withExample){
-  return {id:uid(),title:title||t.title||'',desc:desc??t.desc??'',bg:bg||t.bg||BG[0],createdAt:Date.now(),sections:[],posts:[]};
-}
-async function createBoard(){
-  const t=TEMPLATES[selTpl];
-  const b=boardFromTemplate(t,$('nbTitle').value.trim(),$('nbDesc').value.trim(),picked('bg')||t.bg,$('nbExample').checked);
-  state.boards.unshift(b);localStorage.setItem('board-owner','1');
-  closeModal();await save();openBoard(b.id);
-}
-async function importTemplate(input){
-  const f=input.files[0];if(!f)return;
-  try{
-    const t=JSON.parse(await f.text());
-    if(t.kind!=='board-template')throw new Error('bad');
-    openTemplatePreview(t);
-  }catch(e){alert('템플릿 파일이 아니에요.');}
-}
-function openTemplatePreview(t){
-  window._tpl=t;
-  openModal(`<h2>템플릿을 받았어요</h2>
-  <div class="board-card" style="background:${esc(t.bg)};min-height:0">
-    <h3>${esc(t.title)}</h3><p>${esc(t.desc||'')}</p>
-    <div class="meta">원본 게시판의 섹션·카드·댓글·좋아요는 들어 있지 않아요. 빈 게시판으로 시작해요.</div>
-  </div>
-  <div class="row" style="margin-top:14px">
-    <button class="primary" onclick="useTemplate()">내 게시판으로 복사해 만들기</button>
-    <button onclick="downloadTemplateData(window._tpl)">템플릿 다운로드</button>
-    <button onclick="closeModal()">닫기</button>
-  </div>`);
-}
-async function useTemplate(){
-  const b=boardFromTemplate(window._tpl,null,null,null,true);
-  state.boards.unshift(b);localStorage.setItem('board-owner','1');
-  closeModal();await save();openBoard(b.id);
-}
-async function copyBoard(id){
-  const src=state.boards.find(b=>b.id===id);if(!src)return;
-  const copy=JSON.parse(JSON.stringify(src));
-  copy.id=uid();copy.title=src.title+' 복사본';copy.createdAt=Date.now();
-  const idMap={};
-  copy.sections=(copy.sections||[]).map(s=>{const nid=uid();idMap[s.id]=nid;return{id:nid,title:s.title};});
-  copy.posts=(copy.posts||[]).map(p=>({...p,id:uid(),sectionId:idMap[p.sectionId]||(copy.sections[0]||{}).id}));
-  state.boards.unshift(copy);await save();render();
-  alert('게시판을 복사했어요. 복사본에도 새 공유 링크가 생겼어요.');
-}
-function downloadTemplateData(t){
-  const blob=new Blob([JSON.stringify(t,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=(t.title||'게시판')+'-템플릿.json';a.click();URL.revokeObjectURL(a.href);
-}
-function downloadTemplate(id){downloadTemplateData(templateOf(state.boards.find(b=>b.id===id)));}
-function openShare(){
-  const b=board();if(!b)return;
-  openModal(`<h2>공유하기</h2>
-  <div class="field"><label>게시판 공유 링크</label>
-  <p class="small">이 링크를 받은 사람은 이 게시판에 들어와 카드를 붙일 수 있어요. 기관에 보낼 때는 이 링크를 쓰세요.</p>
-  <div class="linkbox">${esc(boardLink(b))}</div>
-  <div class="row" style="margin-top:8px"><button class="primary" onclick="copyText(boardLink(board()),'게시판 공유 링크를 복사했어요.')">게시판 링크 복사</button></div></div>
-  <div class="field"><label>템플릿 공유 링크</label>
-  <p class="small">제목·설명·배경색만 담겨요. 실제 카드·댓글·좋아요는 공유되지 않고, 받은 사람은 자기 게시판을 새로 만들어요.</p>
-  <div class="linkbox">${esc(templateLink(b))}</div>
-  <div class="row" style="margin-top:8px">
-    <button onclick="copyText(templateLink(board()),'템플릿 공유 링크를 복사했어요.')">템플릿 링크 복사</button>
-    <button onclick="downloadTemplate(board().id)">템플릿 다운로드</button>
-    <button onclick="copyBoard(board().id);closeModal()">이 게시판 복사</button>
-  </div></div>
-  <button onclick="closeModal()">닫기</button>`);
-}
-/* 섹션 */
-async function addSection(){
-  const b=board();if(!b)return;
-  const sec={id:uid(),title:''};
-  b.sections.push(sec);
-  await save();render();
-  const el=$('sections');el.scrollLeft=el.scrollWidth;
-  const inp=$('secname-'+sec.id);if(inp)inp.focus();
-}
-async function renameSectionTo(id,title){
-  const s=board().sections.find(x=>x.id===id);if(!s)return;
-  s.title=title.trim();await save();
-}
 function openSectionMenu(id){
-  const b=board();const s=b.sections.find(x=>x.id===id);
-  openModal(`<h2>섹션: ${esc(s.title)}</h2><div class="menu-list">
+  const s=board().sections.find(x=>x.id===id);
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>섹션: ${esc(s.title||'이름 없음')}</h2>
+  <div class="menu-list">
     <button onclick="renameSection('${id}')">이름 바꾸기</button>
     <button onclick="moveSection('${id}',-1)">왼쪽으로 옮기기</button>
     <button onclick="moveSection('${id}',1)">오른쪽으로 옮기기</button>
     <button style="color:#c00" onclick="deleteSection('${id}')">섹션 삭제</button>
-    <button onclick="closeModal()">닫기</button></div>`);
+  </div>`);
 }
 async function renameSection(id){
   const s=board().sections.find(x=>x.id===id);
   const title=prompt('섹션 이름을 적어주세요.',s.title);
-  if(!title||!title.trim())return;
-  s.title=title.trim();closeModal();await save();render();
+  if(title==null)return;
+  s.title=title.trim();closePanel();await save();render();
 }
 async function moveSection(id,dir){
-  const b=board();const i=b.sections.findIndex(x=>x.id===id);const j=i+dir;
+  const b=board(),i=b.sections.findIndex(x=>x.id===id),j=i+dir;
   if(j<0||j>=b.sections.length)return;
   [b.sections[i],b.sections[j]]=[b.sections[j],b.sections[i]];
-  closeModal();await save();render();
+  closePanel();await save();render();
 }
 async function deleteSection(id){
-  const b=board();
-  const count=(b.posts||[]).filter(p=>p.sectionId===id).length;
+  const b=board(),count=b.posts.filter(p=>p.sectionId===id).length;
   const fallback=b.sections.find(s=>s.id!==id);
   if(!confirm(count?(fallback?`이 섹션의 카드 ${count}개가 다른 섹션으로 옮겨져요. 섹션을 지울까요?`:`이 섹션의 카드 ${count}개도 함께 지워져요. 섹션을 지울까요?`):'이 섹션을 지울까요?'))return;
   if(fallback)b.posts.forEach(p=>{if(p.sectionId===id)p.sectionId=fallback.id;});
   else b.posts=b.posts.filter(p=>p.sectionId!==id);
   b.sections=b.sections.filter(s=>s.id!==id);
-  closeModal();await save();render();
+  closePanel();await save();render();
 }
-/* 카드 */
-let editPostId='',postSectionId='';
-function openCardMenu(id){
-  const b=board();const p=b.posts.find(x=>x.id===id);
-  openModal(`<h2>${esc(p.title)}</h2><div class="menu-list">
-    <button onclick="openPostForm('${id}','${p.sectionId}')">카드 수정</button>
-    ${b.sections.filter(s=>s.id!==p.sectionId).map(s=>`<button onclick="movePost('${id}','${s.id}')">「${esc(s.title)}」 섹션으로 옮기기</button>`).join('')}
-    <button style="color:#c00" onclick="deletePost('${id}')">카드 삭제</button>
-    <button onclick="closeModal()">닫기</button></div>`);
+
+/* ---------- 작성 창 ---------- */
+let editPostId='',insertAfterId=null,insertBeforeId=null;
+let draftAttach={img:'',file:'',fileName:'',link:'',linkTitle:'',linkDesc:'',linkImg:''};
+function openComposer(id,sectionId){
+  const b=board();if(!b)return;
+  editPostId=id||'';
+  const p=id?b.posts.find(x=>x.id===id):null;
+  draftAttach=p?{img:p.img||'',file:p.file||'',fileName:p.fileName||'',link:p.link||'',linkTitle:p.linkTitle||'',linkDesc:p.linkDesc||'',linkImg:p.linkImg||''}
+               :{img:'',file:'',fileName:'',link:'',linkTitle:'',linkDesc:'',linkImg:''};
+  $('composerTitle').textContent=p?'게시물 편집':'새 게시물';
+  $('cTitle').value=p?p.title:'';
+  $('cBody').value=p?(p.body||''):'';
+  $('cName').value=p?(p.name||''):myName();
+  $('cLinkInput').value='';
+  $('linkPanel').classList.remove('open');
+  $('postBtn').disabled=!$('cTitle').value.trim();
+  const sel=$('cSection');
+  if(b.format==='columns'){
+    if(!b.sections.length)b.sections.push({id:uid(),title:''});
+    sel.style.display='';
+    sel.innerHTML=b.sections.map(s=>`<option value="${s.id}" ${s.id===(p?p.sectionId:sectionId)?'selected':''}>${esc(s.title||'섹션')}</option>`).join('');
+  }else sel.style.display='none';
+  renderAttachPrev();
+  $('composer').classList.add('open');
+  $('cTitle').focus();
 }
-async function movePost(id,sectionId){
-  const p=board().posts.find(x=>x.id===id);p.sectionId=sectionId;
-  closeModal();await save();render();
+function closeComposer(){$('composer').classList.remove('open');insertAfterId=insertBeforeId=null;}
+function renderAttachPrev(){
+  const a=draftAttach;let h='';
+  if(a.img)h+=`<img src="${esc(a.img)}" alt="">`;
+  if(a.file)h+=`<div class="pdfprev"><span class="pdfbadge">파일</span><span>${esc(a.fileName||'파일')}</span></div>`;
+  if(a.link)h+=`<a class="linkprev" href="${esc(a.link)}" target="_blank" rel="noopener">
+    ${a.linkImg?`<img src="${esc(a.linkImg)}" alt="" onerror="this.remove()">`:''}
+    <div class="lp"><div class="dom">${esc(domainOf(a.link))}</div><div class="lt">${esc(a.linkTitle||a.link)}</div>
+    ${a.linkDesc?`<div class="ld">${esc(a.linkDesc)}</div>`:''}</div></a>`;
+  if(h)h+=`<button onclick="clearAttach()" style="margin:6px 0">첨부 지우기</button>`;
+  $('cAttachPrev').innerHTML=h;
 }
-function openPostForm(id,sectionId){
-  editPostId=id;postSectionId=sectionId;
-  const b=board();const p=id?b.posts.find(x=>x.id===id):null;
-  openModal(`<h2>${p?'카드 수정':'게시하기'}</h2>
-  <div class="field"><label>섹션</label>
-    <select id="pSection">${b.sections.map(s=>`<option value="${s.id}" ${s.id===(p?p.sectionId:sectionId)?'selected':''}>${esc(s.title)}</option>`).join('')}</select></div>
-  <div class="field"><label>제목</label><input id="pTitle" value="${esc(p?.title||'')}"></div>
-  <div class="field"><label>내용</label><textarea id="pBody" rows="4">${esc(p?.body||'')}</textarea></div>
-  <div class="field"><label>이름</label><input id="pName" value="${esc(p?.name||localStorage.getItem('board-name')||'')}" placeholder="이름을 적어주세요"></div>
-  <div class="field"><label>링크 (선택)</label><input id="pLink" value="${esc(p?.link||'')}" placeholder="https://"></div>
-  <div class="field"><label>사진·PDF 파일 (선택)</label><input type="file" id="pPhoto" accept="image/*,.pdf,application/pdf">
-  ${p?.img?`<img src="${esc(p.img)}" style="width:100%;border-radius:12px;margin-top:8px">`:''}
-  ${p?.fileName?`<p class="small">붙어 있는 파일: ${esc(p.fileName)}</p>`:''}</div>
-  <div class="field"><label>카드 색상</label>${swatches(CARD,p?.color||CARD[0],'card')}</div>
-  <label class="row" style="margin-bottom:14px"><input type="checkbox" id="pExample" ${p?.example?'checked':''} style="width:auto"> 예시 카드로 표시 (템플릿 공유에 포함)</label>
-  <div class="row"><button class="primary" onclick="savePost()">게시</button><button onclick="closeModal()">닫기</button></div>`);
+function clearAttach(){draftAttach={img:'',file:'',fileName:'',link:'',linkTitle:'',linkDesc:'',linkImg:''};renderAttachPrev();}
+function toggleLinkPanel(){$('linkPanel').classList.toggle('open');$('cLinkInput').focus();}
+async function attachLink(){
+  let url=$('cLinkInput').value.trim();if(!url)return;
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  draftAttach.link=url;draftAttach.linkTitle='';draftAttach.linkDesc='';draftAttach.linkImg='';
+  renderAttachPrev();
+  $('cAttachPrev').insertAdjacentHTML('beforeend','<div class="uploading" id="linkLoading">링크 미리보기 불러오는 중...</div>');
+  try{
+    const r=await fetch('https://api.microlink.io?url='+encodeURIComponent(url));
+    const j=await r.json();
+    if(j&&j.data){
+      draftAttach.linkTitle=j.data.title||'';
+      draftAttach.linkDesc=j.data.description||'';
+      draftAttach.linkImg=(j.data.image&&j.data.image.url)||'';
+    }
+  }catch(e){}
+  renderAttachPrev();
+}
+function askName(){
+  const name=prompt('게시물에 표시할 이름을 적어주세요.',$('cName').value||myName());
+  if(name!=null){$('cName').value=name.trim();localStorage.setItem('board-name',name.trim());}
+}
+function pickFile(camera,accept){
+  const input=$('cFile');
+  input.accept=accept||'image/*,.pdf,application/pdf';
+  if(camera)input.setAttribute('capture','environment');else input.removeAttribute('capture');
+  input.click();
 }
 function readPhoto(file){
   return new Promise(res=>{
-    if(!file)return res('');
-    const img=new Image();const url=URL.createObjectURL(file);
+    const img=new Image(),url=URL.createObjectURL(file);
     img.onload=()=>{
       const scale=Math.min(1,1000/img.width);
       const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;
@@ -487,123 +711,354 @@ function readPhoto(file){
     img.onerror=()=>res('');img.src=url;
   });
 }
-function readFileData(file){
-  return new Promise(res=>{
-    if(!file)return res('');
-    const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res('');r.readAsDataURL(file);
-  });
-}
+const readFileData=file=>new Promise(res=>{
+  const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res('');r.readAsDataURL(file);
+});
 async function uploadToDrive(dataUrl,fileName){
-  if(!api||!dataUrl)return '';
+  if(!api||!dataUrl)return'';
   try{
     const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'uploadFile',dataUrl,fileName})});
     const j=await r.json();return (j&&j.url)||'';
-  }catch(e){return '';}
+  }catch(e){return'';}
+}
+async function fileChosen(input){
+  const file=input.files[0];input.value='';if(!file)return;
+  $('cAttachPrev').innerHTML='<div class="uploading">업로드 중...</div>';
+  if(file.type.startsWith('image/')){
+    let img=await readPhoto(file);
+    const up=await uploadToDrive(img,file.name);if(up)img=up;
+    draftAttach.img=img;draftAttach.file='';draftAttach.fileName=file.name;
+  }else{
+    const data=await readFileData(file);
+    draftAttach.file=await uploadToDrive(data,file.name)||data;
+    draftAttach.fileName=file.name;draftAttach.img='';
+  }
+  renderAttachPrev();
 }
 async function savePost(){
   const b=board();if(!b)return;
-  const title=$('pTitle').value.trim();if(!title){alert('제목을 적어주세요.');return;}
-  const name=$('pName').value.trim();localStorage.setItem('board-name',name);
-  const file=$('pPhoto').files[0];
-  let img='',fileUrl='',fileName='';
-  if(file){
-    fileName=file.name;
-    if(file.type.startsWith('image/')){
-      img=await readPhoto(file);
-      const up=await uploadToDrive(img,fileName);if(up)img=up;
-    }else{
-      const data=await readFileData(file);
-      fileUrl=await uploadToDrive(data,fileName)||data;
-    }
-  }
-  const base={sectionId:$('pSection').value,title,body:$('pBody').value.trim(),name,
-    link:$('pLink').value.trim(),color:picked('card')||CARD[0],example:$('pExample').checked};
+  const title=$('cTitle').value.trim();if(!title)return;
+  const name=$('cName').value.trim();localStorage.setItem('board-name',name);
+  const base={title,body:$('cBody').value.trim(),name,...draftAttach};
+  if(b.format==='columns')base.sectionId=$('cSection').value;
   if(editPostId){
-    const p=b.posts.find(x=>x.id===editPostId);
-    Object.assign(p,base);
-    if(img)p.img=img;
-    if(fileUrl){p.file=fileUrl;p.fileName=fileName;}
+    Object.assign(b.posts.find(x=>x.id===editPostId),base);
   }else{
-    b.posts.push({id:uid(),...base,img,file:fileUrl,fileName,likes:0,comments:[],at:Date.now()});
+    let ord=Date.now();
+    const posts=sortedPosts(b);
+    if(insertAfterId){const i=posts.findIndex(p=>p.id===insertAfterId);ord=((posts[i]?.ord||0)+(posts[i+1]?.ord??(posts[i]?.ord||0)+2))/2;}
+    if(insertBeforeId){const i=posts.findIndex(p=>p.id===insertBeforeId);ord=((posts[i-1]?.ord??(posts[i]?.ord||0)-2)+(posts[i]?.ord||0))/2;}
+    b.posts.push({id:uid(),...base,likes:0,comments:[],at:Date.now(),ord});
   }
-  closeModal();await save();render();
+  b.updatedAt=Date.now();
+  closeComposer();await save();render();
+}
+
+/* ---------- 카드 메뉴 ---------- */
+function openCardMenu(id){
+  const b=board(),p=b.posts.find(x=>x.id===id);
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>${esc(p.title)}</h2>
+  <div class="menu-list">
+    <button onclick="closePanel();openPostView('${id}')">게시물 열기</button>
+    <button onclick="window.open(postLink(board(),board().posts.find(x=>x.id==='${id}')),'_blank')">새 탭에서 게시물 열기</button>
+    <button onclick="copyText(postLink(board(),board().posts.find(x=>x.id==='${id}')))">게시물 링크 복사</button>
+    <button onclick="closePanel();openSlideshow('${id}')">이 게시물부터 슬라이드쇼 시작</button>
+  </div>
+  <div class="field" style="margin-top:10px"><label>카드 색상</label>
+    <div class="color-dots">${CARD_COLORS.map(([name,c])=>`<button title="${name}" style="background:${c}" onclick="setCardColor('${id}','${c}')"></button>`).join('')}</div></div>
+  <div class="menu-list">
+    <button onclick="closePanel();openComposer('${id}')">게시물 편집</button>
+    <button onclick="addAround('${id}','before')">이전에 게시물 추가</button>
+    <button onclick="addAround('${id}','after')">다음에 게시물 추가</button>
+    <button onclick="duplicatePost('${id}')">게시물 복제</button>
+    <button onclick="copyPostToBoard('${id}')">다른 게시판으로 복사</button>
+    <button onclick="togglePin('${id}')">${p.pinned?'고정 해제':'게시물 고정'}</button>
+    <button style="color:#c00" onclick="deletePost('${id}')">게시물 삭제</button>
+  </div>`);
+}
+async function setCardColor(id,color){
+  board().posts.find(x=>x.id===id).color=color;
+  closePanel();await save();render();
+}
+function addAround(id,where){
+  closePanel();
+  insertAfterId=where==='after'?id:null;
+  insertBeforeId=where==='before'?id:null;
+  const p=board().posts.find(x=>x.id===id);
+  openComposer('',p.sectionId);
+}
+async function duplicatePost(id){
+  const b=board(),p=b.posts.find(x=>x.id===id);
+  const copy=JSON.parse(JSON.stringify(p));
+  copy.id=uid();copy.at=Date.now();copy.ord=p.ord+0.001;copy.likes=0;copy.comments=[];
+  b.posts.push(copy);closePanel();await save();render();toast('게시물을 복제했어요');
+}
+function copyPostToBoard(id){
+  const others=state.boards.filter(x=>x.id!==currentId&&!x.trashed);
+  if(!others.length){toast('복사할 다른 게시판이 없어요');return;}
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>다른 게시판으로 복사</h2>
+  <div class="menu-list">${others.map(x=>`<button onclick="doCopyPostToBoard('${id}','${x.id}')">📋 ${esc(x.title||'제목 없는 게시판')}</button>`).join('')}</div>`);
+}
+async function doCopyPostToBoard(id,targetId){
+  const p=board().posts.find(x=>x.id===id),t=state.boards.find(x=>x.id===targetId);
+  const copy=JSON.parse(JSON.stringify(p));
+  copy.id=uid();copy.at=Date.now();copy.ord=Date.now();copy.likes=0;copy.comments=[];
+  copy.sectionId=(t.sections[0]||{}).id;
+  t.posts.push(copy);t.updatedAt=Date.now();
+  closePanel();await save();toast('다른 게시판으로 복사했어요');
+}
+async function togglePin(id){
+  const p=board().posts.find(x=>x.id===id);p.pinned=!p.pinned;
+  closePanel();await save();render();
 }
 async function deletePost(id){
-  if(!confirm('이 카드를 지울까요?'))return;
-  const b=board();b.posts=b.posts.filter(p=>p.id!==id);
-  closeModal();await save();render();
+  const b=board(),idx=b.posts.findIndex(p=>p.id===id);
+  const removed=b.posts[idx];
+  b.posts.splice(idx,1);closePanel();await save();render();
+  toast('1개 게시물 삭제됨','실행 취소',async()=>{
+    b.posts.splice(Math.min(idx,b.posts.length),0,removed);
+    await save();render();
+  });
 }
 async function likePost(id){
-  const p=board().posts.find(x=>x.id===id);
-  const key='liked-'+id;
+  const p=board().posts.find(x=>x.id===id),key='liked-'+id;
   if(localStorage.getItem(key)){p.likes=Math.max(0,(p.likes||0)-1);localStorage.removeItem(key);}
   else{p.likes=(p.likes||0)+1;localStorage.setItem(key,'1');}
   await save();render();
 }
-async function addComment(id){
-  const input=$('ci-'+id);const text=input.value.trim();if(!text)return;
+async function addComment(id,fromView){
+  const input=$(fromView?'vci-'+id:'ci-'+id),text=input.value.trim();if(!text)return;
   const p=board().posts.find(x=>x.id===id);
   p.comments=p.comments||[];
-  p.comments.push({name:localStorage.getItem('board-name')||'익명',text,at:Date.now()});
+  p.comments.push({name:myName()||'익명',text,at:Date.now()});
   await save();render();
+  if(fromView)openPostView(id);
 }
-/* 슬라이드쇼 */
+
+/* ---------- 게시물 열기·슬라이드쇼 ---------- */
+function openPostView(id){
+  const b=board(),posts=sortedPosts(b),i=posts.findIndex(p=>p.id===id);
+  if(i<0)return;
+  const p=posts[i],name=p.name||'익명';
+  $('overlay').innerHTML=`<div class="ov-box">
+    <button class="ov-x" onclick="closeOverlay()">✕</button>
+    ${i>0?`<button class="ov-nav" style="left:12px" onclick="openPostView('${posts[i-1].id}')">‹</button>`:''}
+    ${i<posts.length-1?`<button class="ov-nav" style="right:12px" onclick="openPostView('${posts[i+1].id}')">›</button>`:''}
+    <div class="ov-main" style="background:${esc(p.color||'#fff')}">
+      <div class="author"><div class="avatar">${esc(name.slice(0,1))}</div>
+        <div class="who"><b>${esc(name)}</b><span>${relTime(p.at)}</span></div></div>
+      ${attachHtml(p)}
+      <h2 style="margin:0 0 10px">${esc(p.title)}</h2>
+      ${p.body?`<p style="white-space:pre-wrap;line-height:1.6">${linkify(p.body)}</p>`:''}
+    </div>
+    <div class="ov-side">
+      <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}').then(()=>openPostView('${p.id}'))">♥ ${p.likes||0}</button>
+      <h3>댓글 ${(p.comments||[]).length}</h3>
+      ${(p.comments||[]).map(c=>`<div class="comment"><b>${esc(c.name||'익명')}</b> ${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
+      <div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true)">
+      <button onclick="addComment('${p.id}',true)">등록</button></div>
+    </div></div>`;
+  $('overlay').classList.add('open');
+}
+function closeOverlay(){$('overlay').classList.remove('open');clearInterval(slideTimer);}
 let slideIdx=0,slideTimer=null;
-function openSlideshow(){
-  const b=board();if(!b||!b.posts.length){alert('보여줄 카드가 아직 없어요.');return;}
-  slideIdx=0;showSlide();
+function openSlideshow(startId){
+  const b=board();if(!b||!b.posts.length){toast('보여줄 카드가 아직 없어요');return;}
+  const posts=sortedPosts(b);
+  slideIdx=startId?Math.max(0,posts.findIndex(p=>p.id===startId)):0;
+  showSlide();
   clearInterval(slideTimer);
   slideTimer=setInterval(()=>{slideIdx++;showSlide();},4000);
 }
 function showSlide(){
-  const b=board();const posts=[...b.posts].sort((a,c)=>a.at-c.at);
-  if(slideIdx>=posts.length){stopSlideshow();return;}
-  const p=posts[slideIdx];
-  const sec=(b.sections.find(s=>s.id===p.sectionId)||{}).title||'';
-  openModal(`<p class="small">${esc(sec)} · ${slideIdx+1} / ${posts.length}</p>
-    <div class="slide-card">${cardHtml(p)}</div>
+  const posts=sortedPosts(board());
+  if(slideIdx>=posts.length){closeOverlay();return;}
+  $('overlay').innerHTML=`<div class="slide-box">
+    <button class="ov-x" onclick="closeOverlay()">✕</button>
+    ${slideIdx>0?`<button class="ov-nav" style="left:14px" onclick="slideIdx--;showSlide()">‹</button>`:''}
+    ${slideIdx<posts.length-1?`<button class="ov-nav" style="right:14px" onclick="slideIdx++;showSlide()">›</button>`:''}
+    ${cardHtml(posts[slideIdx])}
+    <div class="slide-count">${slideIdx+1} / ${posts.length}</div></div>`;
+  $('overlay').classList.add('open');
+}
+
+
+/* ---------- QR 코드 (게시판마다 하나씩) ---------- */
+function qrCanvas(link,px){
+  const qr=qrcode(0,'M');qr.addData(link);qr.make();
+  const n=qr.getModuleCount(),quiet=4,cell=Math.floor(px/(n+quiet*2)),size=cell*(n+quiet*2);
+  const cv=document.createElement('canvas');cv.width=size;cv.height=size;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#111';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+  return cv;
+}
+function qrDataUrl(link){try{return qrCanvas(link,720).toDataURL('image/png');}catch(e){return '';}}
+function openQr(id){
+  const b=id?state.boards.find(x=>x.id===id):board();if(!b)return;
+  const link=boardLink(b);
+  $('overlay').innerHTML=`<div class="qr-hero" style="background:${esc(b.bg||BG[0])}">
+    <div class="qr-actions">
+      <button class="pillbtn" onclick="downloadQr('${b.id}')">⬇ QR 이미지 다운로드</button>
+      <button class="pillbtn" onclick="copyText(boardLink(state.boards.find(x=>x.id==='${b.id}')))">링크 복사</button>
+    </div>
+    <button class="ov-x" onclick="closeOverlay()">✕</button>
+    <div class="qr-card"><img src="${qrDataUrl(link)}" alt="게시판 QR 코드">
+      <div class="small" style="margin-top:8px">휴대폰 카메라로 찍으면<br>이 게시판으로 바로 들어와요</div></div>
+    <div class="qr-foot"><div class="who">${esc(b.ownerName||myName()||'김수영')}</div>
+      <h2>${esc(b.title||'제목 없는 게시판')}</h2>
+      ${b.desc?`<p>${esc(b.desc)}</p>`:''}</div>
+  </div>`;
+  $('overlay').classList.add('open');
+}
+function downloadQr(id){
+  const b=id?state.boards.find(x=>x.id===id):board();if(!b)return;
+  const qr=qrCanvas(boardLink(b),900);
+  const cv=document.createElement('canvas');cv.width=1000;cv.height=1180;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,1180);
+  ctx.drawImage(qr,50,30,900,900);
+  ctx.fillStyle='#222';ctx.textAlign='center';
+  ctx.font='800 52px sans-serif';
+  ctx.fillText((b.title||'게시판').slice(0,24),500,1010);
+  ctx.font='32px sans-serif';ctx.fillStyle='#666';
+  ctx.fillText('휴대폰 카메라로 찍으면 게시판으로 들어와요',500,1075);
+  cv.toBlob(blob=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=(b.title||'게시판')+'-QR.png';a.click();URL.revokeObjectURL(a.href);
+    toast('QR 이미지를 다운로드했어요');
+  },'image/png');
+}
+
+/* ---------- 공유 ---------- */
+function openShare(){
+  const b=board();if(!b)return;
+  const link=boardLink(b);
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>이 게시판 공유하기</h2>
+  <div class="share-icons">
+    <button onclick="copyText(boardLink(board()))"><span class="ic">🔗</span>링크 복사</button>
+    <button onclick="document.getElementById('qrBox').scrollIntoView({behavior:'smooth'})"><span class="ic">▦</span>QR 코드</button>
+    <button onclick="copyText('<iframe src=&quot;'+boardLink(board())+'&quot; width=&quot;100%&quot; height=&quot;600&quot;></iframe>','삽입 코드를 복사했어요')"><span class="ic">&lt;/&gt;</span>삽입</button>
+    <button onclick="window.print()"><span class="ic">📄</span>PDF로 내보내기</button>
+  </div>
+  <div id="qrBox" style="text-align:center;margin-bottom:16px">
+    <img src="${qrDataUrl(link)}" alt="이 게시판 QR 코드">
+    <p class="small">이 게시판만의 QR 코드예요. 휴대폰 카메라로 찍으면 이 게시판으로 바로 들어와 카드를 붙일 수 있어요.</p>
     <div class="row" style="justify-content:center">
-      <button onclick="slideIdx=Math.max(0,slideIdx-1);showSlide()">← 이전</button>
-      <button onclick="slideIdx++;showSlide()">다음 →</button>
-      <button class="primary" onclick="stopSlideshow()">닫기</button></div>`);
+      <button onclick="downloadQr()">⬇ QR 이미지 다운로드</button>
+      <button onclick="openQr()">크게 보기</button>
+    </div></div>
+  <div class="field"><label>링크가 있는 방문자</label>
+    <select id="permSel" onchange="setPermission(this.value)">
+      <option value="writer" ${b.permission!=='reader'?'selected':''}>작성자 (카드 붙이기 가능)</option>
+      <option value="reader" ${b.permission==='reader'?'selected':''}>읽기 전용</option>
+    </select></div>
+  <div class="field"><label>보드 링크</label>
+    <div class="linkbox">${esc(link)}</div>
+    <div class="row" style="margin-top:8px"><button class="bigbtn" style="margin:0" onclick="copyText(boardLink(board()))">보드 링크 복사</button></div></div>
+  <div class="field"><label>자동 복제 링크 (템플릿)</label>
+    <p class="small">제목·설명·배경색·형식만 담겨요. 실제 카드·댓글·좋아요는 공유되지 않고, 받은 사람은 자기 게시판을 새로 만들어요.</p>
+    <div class="linkbox">${esc(templateLink(b))}</div>
+    <div class="row" style="margin-top:8px">
+      <button onclick="copyText(templateLink(board()))">템플릿 링크 복사</button>
+      <button onclick="downloadTemplate(board().id)">템플릿 다운로드</button>
+      <button onclick="copyBoard(board().id)">이 게시판 복사</button>
+    </div></div>`);
 }
-function stopSlideshow(){clearInterval(slideTimer);closeModal();}
-/* 설정·연결 */
-function openConnect(){
-  openModal(`<h2>저장 연결</h2>
-  <p class="small">처음 한 번 Apps Script 배포 후 받은 Web app URL을 여기에 붙여넣으세요. 한 번 넣으면 이 기기에서는 계속 기억해요.</p>
-  <div class="field"><label>연결 주소</label><input id="apiInput" value="${esc(api)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
-  <div class="row"><button class="primary" onclick="saveApi()">연결하기</button><button onclick="closeModal()">닫기</button></div>`);
+async function setPermission(v){board().permission=v;await save();render();toast('방문자 권한을 바꿨어요');}
+async function copyBoard(id){
+  const src=state.boards.find(b=>b.id===id);if(!src)return;
+  const copy=JSON.parse(JSON.stringify(src));
+  copy.id=uid();copy.title=(src.title||'게시판')+' 복사본';copy.createdAt=Date.now();copy.updatedAt=Date.now();copy.trashed=false;
+  const idMap={};
+  copy.sections=(copy.sections||[]).map(s=>{const nid=uid();idMap[s.id]=nid;return{id:nid,title:s.title};});
+  copy.posts=(copy.posts||[]).map(p=>({...p,id:uid(),sectionId:idMap[p.sectionId]||(copy.sections[0]||{}).id}));
+  state.boards.unshift(copy);closePanel();await save();render();
+  toast('게시판을 복사했어요. 복사본에도 새 공유 링크가 생겼어요');
 }
-function saveApi(){
-  api=$('apiInput').value.trim();localStorage.setItem('board-api',api);localStorage.setItem('board-owner','1');
-  closeModal();load();
+function downloadTemplateData(t){
+  const blob=new Blob([JSON.stringify(t,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(t.title||'게시판')+'-템플릿.json';a.click();URL.revokeObjectURL(a.href);
 }
+function downloadTemplate(id){downloadTemplateData(templateOf(state.boards.find(b=>b.id===id)));}
+async function importTemplate(input){
+  const f=input.files[0];if(!f)return;
+  try{
+    const t=JSON.parse(await f.text());
+    if(t.kind!=='board-template')throw new Error('bad');
+    openTemplatePreview(t);
+  }catch(e){toast('템플릿 파일이 아니에요');}
+}
+function openTemplatePreview(t){
+  window._tpl=t;
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>템플릿을 받았어요</h2>
+  <div class="board-card" style="cursor:default"><div class="thumb" style="background:${esc(t.bg||BG[0])}"></div>
+    <div class="info"><h3>${esc(t.title||'제목 없는 게시판')}</h3>
+    <div class="meta">원본 게시판의 카드·댓글·좋아요는 들어 있지 않아요. 빈 게시판으로 시작해요.</div></div></div>
+  <button class="bigbtn" onclick="useTemplate()">내 게시판으로 복사해 만들기</button>
+  <div class="row" style="margin-top:10px"><button onclick="downloadTemplateData(window._tpl)">템플릿 다운로드</button></div>`);
+}
+async function useTemplate(){
+  const t=window._tpl;
+  const b={id:uid(),title:t.title||'',desc:t.desc||'',bg:t.bg||BG[0],format:t.format||'wall',
+    permission:'writer',ownerName:myName()||'김수영',createdAt:Date.now(),updatedAt:Date.now(),sections:[],posts:[]};
+  state.boards.unshift(b);localStorage.setItem('board-owner','1');
+  closePanel();await save();openBoard(b.id);
+}
+
+/* ---------- 설정·연결 ---------- */
 function openSetting(){
   const b=board();if(!b)return;
-  openModal(`<h2>게시판 설정</h2>
-  <div class="field"><label>제목</label><input id="sTitle" value="${esc(b.title)}"></div>
-  <div class="field"><label>설명 한 줄</label><textarea id="sDesc" rows="2">${esc(b.desc||'')}</textarea></div>
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>게시판 설정</h2>
+  <div class="field"><label>제목</label><input type="text" id="sTitle" value="${esc(b.title)}"></div>
+  <div class="field"><label>설명</label><input type="text" id="sDesc" value="${esc(b.desc||'')}"></div>
+  <div class="field"><label>형식</label><select id="sFormat">
+    <option value="wall" ${b.format!=='columns'?'selected':''}>담벼락</option>
+    <option value="columns" ${b.format==='columns'?'selected':''}>컬럼 (섹션)</option></select></div>
   <div class="field"><label>배경색</label>${swatches(BG,b.bg,'bg')}</div>
-  <div class="row">
-    <button class="primary" onclick="saveSetting()">저장</button>
-    <button onclick="openConnect()">저장 연결 주소</button>
-    <button onclick="copyBoard(board().id);closeModal()">게시판 복사</button>
+  <div class="field"><label>폴더</label><select id="sFolder">
+    <option value="">폴더 없음</option>
+    ${state.folders.map(f=>`<option value="${esc(f)}" ${b.folder===f?'selected':''}>${esc(f)}</option>`).join('')}
+  </select></div>
+  <button class="bigbtn" onclick="saveSetting()">저장</button>
+  <div class="menu-list" style="margin-top:16px">
+    <button onclick="toggleTemplateMark()">${b.isTemplate?'템플릿 표시 해제':'템플릿으로 표시하기'}</button>
     <button onclick="downloadTemplate(board().id)">템플릿 다운로드</button>
-    <button style="color:#c00" onclick="deleteBoard()">게시판 삭제</button>
-    <button onclick="closeModal()">닫기</button>
+    <button onclick="openConnect()">저장 연결 주소</button>
+    <button onclick="clearPosts()">게시물 지우기</button>
+    <button style="color:#c00" onclick="deleteBoard()">게시판 삭제 (휴지통으로)</button>
   </div>
   <p class="small">설정은 주인 기기에서만 보여요. 참가자에게는 게시판 공유 링크만 보내세요.</p>`);
 }
 async function saveSetting(){
   const b=board();
-  b.title=$('sTitle').value.trim();b.desc=$('sDesc').value.trim();b.bg=picked('bg')||b.bg;
-  closeModal();await save();render();
+  b.title=$('sTitle').value.trim();b.desc=$('sDesc').value.trim();
+  b.format=$('sFormat').value;b.bg=picked('bg')||b.bg;b.folder=$('sFolder').value;
+  if(b.format==='columns'&&!b.sections.length)b.sections.push({id:uid(),title:''});
+  b.updatedAt=Date.now();
+  closePanel();await save();render();
+}
+async function toggleTemplateMark(){
+  const b=board();b.isTemplate=!b.isTemplate;
+  await save();toast(b.isTemplate?'템플릿으로 표시했어요':'템플릿 표시를 해제했어요');openSetting();
+}
+async function clearPosts(){
+  if(!confirm('이 게시판의 게시물을 모두 지울까요?'))return;
+  board().posts=[];closePanel();await save();render();
 }
 async function deleteBoard(){
-  if(!confirm('이 게시판과 카드가 모두 지워져요. 정말 삭제할까요?'))return;
-  state.boards=state.boards.filter(b=>b.id!==currentId);currentId='';
-  closeModal();await save();render();
+  const b=board();b.trashed=true;currentId='';
+  closePanel();await save();render();
+  toast('게시판을 휴지통으로 옮겼어요','실행 취소',async()=>{b.trashed=false;await save();render();});
+}
+function openConnect(){
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>저장 연결</h2>
+  <p class="small">처음 한 번 Apps Script 배포 후 받은 Web app URL을 여기에 붙여넣으세요. 한 번 넣으면 이 기기에서는 계속 기억해요.</p>
+  <div class="field"><label>연결 주소</label><input type="text" id="apiInput" value="${esc(api)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <button class="bigbtn" onclick="saveApi()">연결하기</button>`);
+}
+function saveApi(){
+  api=$('apiInput').value.trim();localStorage.setItem('board-api',api);localStorage.setItem('board-owner','1');
+  closePanel();load();
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();
