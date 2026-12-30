@@ -380,11 +380,11 @@ function attachHtml(p){
   return h;
 }
 function cardHtml(p){
-  const name=p.name||'익명';
+  const name=(p.name&&p.name!=='익명')?p.name:'';
   return `<article class="card" data-postid="${p.id}" style="background:${esc(p.color||'#fff')}" draggable="true">
     <div class="num"></div>
-    <div class="author"><div class="avatar">${esc(name.slice(0,1))}</div>
-      <div class="who"><b>${esc(name)}</b><span>${relTime(p.at)}</span></div>
+    <div class="author">${name?`<div class="avatar">${esc(name.slice(0,1))}</div>`:''}
+      <div class="who">${name?`<b>${esc(name)}</b>`:''}<span>${relTime(p.at)}</span></div>
       ${p.pinned?'<span class="pinbadge">📌 고정</span>':''}
       <button class="editbtn" onclick="openComposer('${p.id}')" title="게시물 편집">편집</button><button class="dots" onclick="openCardMenu('${p.id}')" title="게시물 메뉴">⋮</button></div>
     ${attachHtml(p)}
@@ -394,7 +394,7 @@ function cardHtml(p){
       <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
       <span class="meta">💬 ${(p.comments||[]).length}</span>
     </div>
-    ${(p.comments||[]).map(c=>`<div class="comment"><b>${esc(c.name||'익명')}</b> ${esc(c.text)}</div>`).join('')}
+    ${(p.comments||[]).map(c=>`<div class="comment">${(c.name&&c.name!=='익명')?`<b>${esc(c.name)}</b> `:''}${esc(c.text)}</div>`).join('')}
     <div class="comment-add">
       <input id="ci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}')">
       <button onclick="addComment('${p.id}')">등록</button>
@@ -1080,7 +1080,7 @@ async function addComment(id,fromView){
   const input=$(fromView?'vci-'+id:'ci-'+id),text=input.value.trim();if(!text)return;
   const p=board().posts.find(x=>x.id===id);
   p.comments=p.comments||[];
-  p.comments.push({name:myName()||'익명',text,at:Date.now()});
+  p.comments.push({name:myName(),text,at:Date.now()});
   await save();render();
   if(fromView)openPostView(id);
 }
@@ -1089,14 +1089,14 @@ async function addComment(id,fromView){
 function openPostView(id){
   const b=board(),posts=sortedPosts(b),i=posts.findIndex(p=>p.id===id);
   if(i<0)return;
-  const p=posts[i],name=p.name||'익명';
+  const p=posts[i],name=(p.name&&p.name!=='익명')?p.name:'';
   $('overlay').innerHTML=`<div class="ov-box">
     <button class="ov-x" onclick="closeOverlay()">✕</button>
     ${i>0?`<button class="ov-nav" style="left:12px" onclick="openPostView('${posts[i-1].id}')">‹</button>`:''}
     ${i<posts.length-1?`<button class="ov-nav" style="right:12px" onclick="openPostView('${posts[i+1].id}')">›</button>`:''}
     <div class="ov-main" style="background:${esc(p.color||'#fff')}">
-      <div class="author"><div class="avatar">${esc(name.slice(0,1))}</div>
-        <div class="who"><b>${esc(name)}</b><span>${relTime(p.at)}</span></div></div>
+      <div class="author">${name?`<div class="avatar">${esc(name.slice(0,1))}</div>`:''}
+        <div class="who">${name?`<b>${esc(name)}</b>`:''}<span>${relTime(p.at)}</span></div></div>
       ${attachHtml(p)}
       <h2 style="margin:0 0 10px">${esc(p.title)}</h2>
       ${p.body?`<p style="white-space:pre-wrap;line-height:1.6">${linkify(p.body)}</p>`:''}
@@ -1105,7 +1105,7 @@ function openPostView(id){
       <button class="pillbtn" style="width:100%;margin-bottom:10px" onclick="downloadPost('${p.id}')">⬇ 게시물 다운로드</button>
       <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}').then(()=>openPostView('${p.id}'))">♥ ${p.likes||0}</button>
       <h3>댓글 ${(p.comments||[]).length}</h3>
-      ${(p.comments||[]).map(c=>`<div class="comment"><b>${esc(c.name||'익명')}</b> ${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
+      ${(p.comments||[]).map(c=>`<div class="comment">${(c.name&&c.name!=='익명')?`<b>${esc(c.name)}</b> `:''}${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
       <div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true)">
       <button onclick="addComment('${p.id}',true)">등록</button></div>
     </div></div>`;
