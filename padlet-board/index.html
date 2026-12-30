@@ -27,6 +27,9 @@ a{color:#1565c0;word-break:break-all}
 .titles{flex:1;min-width:0;padding-top:26px}
 .titles .byline{font-size:13px;opacity:.65}
 .titles h1{margin:2px 0 0;font-size:27px;line-height:1.25}
+.titles h1[contenteditable="true"]{cursor:text;border-radius:8px;padding:1px 6px;margin-left:-6px}
+.titles h1[contenteditable="true"]:hover{background:rgba(0,0,0,.07)}
+.titles h1[contenteditable="true"]:focus{outline:2px solid rgba(0,0,0,.35);background:rgba(255,255,255,.65)}
 .titles .desc{margin:4px 0 0;font-size:14px;opacity:.75}
 .topbtns{display:flex;gap:7px;align-items:center}
 .iconbtn{width:40px;height:40px;border-radius:50%;padding:0;font-size:17px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.07)}
@@ -194,7 +197,7 @@ body.sec-dragging .sections{scroll-snap-type:none}
   <div class="brand" id="brand" onclick="goHome()">우리게시판</div>
   <div class="titles">
     <div class="byline" id="byline"></div>
-    <h1 id="pageTitle">우리 게시판</h1>
+    <h1 id="pageTitle" onfocus="beginTitleEdit(this)" onblur="commitTitleEdit(this)" onkeydown="titleEditKey(event,this)">우리 게시판</h1>
     <p class="desc" id="boardDesc"></p>
   </div>
   <div class="topbtns" id="topBtns"></div>
@@ -208,7 +211,7 @@ body.sec-dragging .sections{scroll-snap-type:none}
   <div class="chead"><b id="composerTitle">새 게시물</b>
     <button class="post-btn" id="postBtn" onclick="savePost()" disabled>게시</button>
     <button class="iconbtn" onclick="closeComposer()" title="닫기">✕</button></div>
-  <input id="cTitle" placeholder="제목" oninput="document.getElementById('postBtn').disabled=!this.value.trim()">
+  <input id="cTitle" placeholder="제목" oninput="updatePostBtn()">
   <div id="cAttachPrev"></div>
   <div class="attach-hint">다음 항목을 추가하세요: 이미지, 비디오, 오디오, 링크 또는 파일</div>
   <div class="attach-row">
@@ -216,19 +219,13 @@ body.sec-dragging .sections{scroll-snap-type:none}
     <button onclick="pickFile(true)"><span class="ai">📷</span>카메라</button>
     <button onclick="pickFile(false,'image/*')"><span class="ai">🖼️</span>이미지</button>
     <button onclick="toggleLinkPanel()"><span class="ai">🔗</span>링크</button>
-    <button onclick="askName()"><span class="ai">👤</span>사람</button>
-    <button onclick="toast('업로드·카메라·이미지·링크를 쓸 수 있어요')"><span class="ai">⋯</span>모든 도구</button>
   </div>
   <div class="linkpanel" id="linkPanel">
     <input id="cLinkInput" placeholder="여기에 링크 붙여넣기 또는 직접 입력" onkeydown="if(event.key==='Enter')attachLink()">
     <button onclick="attachLink()">추가</button>
   </div>
   <input type="file" id="cFile" style="display:none" onchange="fileChosen(this)">
-  <textarea id="cBody" placeholder="아름다운 내용을 적어보세요..."></textarea>
-  <div class="row"><span class="small">이름</span>
-    <input id="cName" placeholder="이름을 적어주세요" style="flex:1;padding:8px 11px;border:1px solid #ddd;border-radius:10px;min-width:0">
-    <select id="cSection" style="display:none;padding:8px;border:1px solid #ddd;border-radius:10px"></select>
-  </div>
+  <textarea id="cBody" placeholder="아름다운 내용을 적어보세요..." oninput="updatePostBtn()"></textarea>
 </div>
 
 <div class="panel" id="panel"></div>
@@ -406,7 +403,9 @@ function render(){
   document.body.style.background=b.bg||BG[0];
   $('brand').style.display='';
   $('byline').textContent=`${b.ownerName||myName()||'김수영'} · ${relTime(b.createdAt)}`;
-  $('pageTitle').textContent=b.title||'제목 없는 게시판';
+  const pt=$('pageTitle');pt.textContent=b.title||'제목 없는 게시판';
+  pt.contentEditable=isOwner()?'true':'false';pt.spellcheck=false;
+  pt.title=isOwner()?'눌러서 제목 바꾸기':'';
   $('boardDesc').textContent=b.desc||'';
   $('topBtns').innerHTML=`
     <input id="searchBox" placeholder="검색" value="${esc(searchQ)}" oninput="searchQ=this.value;renderBoardBody()">
@@ -421,6 +420,23 @@ function render(){
   fab.textContent='+ 게시';fab.onclick=()=>openComposer();
   $('secFab').style.display=canWrite(b)?'':'none';
   renderBoardBody();
+}
+/* 게시판 제목 바로 고치기 (주인 기기에서만) */
+function beginTitleEdit(el){
+  const b=board();if(!b||!isOwner())return;
+  if(!b.title)el.textContent='';
+}
+function titleEditKey(e,el){
+  if(e.key==='Enter'){e.preventDefault();el.blur();}
+  else if(e.key==='Escape'){const b=board();el.textContent=(b&&b.title)||'제목 없는 게시판';el.blur();}
+}
+async function commitTitleEdit(el){
+  const b=board();if(!b||!isOwner())return;
+  const v=el.textContent.trim().replace(/\s+/g,' ');
+  if(v===(b.title||'')){el.textContent=b.title||'제목 없는 게시판';return;}
+  b.title=v;b.updatedAt=Date.now();
+  el.textContent=v||'제목 없는 게시판';
+  await save();toast('게시판 제목을 바꿨어요');
 }
 function toggleSearch(){
   const s=$('searchBox');const open=s.style.display!=='block';
@@ -457,7 +473,7 @@ function renderBoardBody(){
 function renderHome(){
   document.body.style.background='#fdf6c9';
   $('brand').style.display='';
-  $('byline').textContent='';$('pageTitle').textContent='우리 게시판';$('boardDesc').textContent='';
+  $('byline').textContent='';$('pageTitle').textContent='우리 게시판';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">⚙ 저장 연결</button>
     <div class="profile">${esc((myName()||'나').slice(0,1))}</div>`;
   $('fab').style.display='none';$('secFab').style.display='none';
@@ -523,7 +539,7 @@ function fmtPreview(kind){
 }
 function renderCreate(){
   document.body.style.background='#fdf6c9';
-  $('byline').textContent='';$('pageTitle').textContent='게시판 만들기';$('boardDesc').textContent='형식을 골라주세요.';
+  $('byline').textContent='';$('pageTitle').textContent='게시판 만들기';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='형식을 골라주세요.';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="createMode=false;render()">✕ 닫기</button>`;
   $('fab').style.display='none';$('secFab').style.display='none';
   $('main').innerHTML=`<div class="fmt-grid">${FORMATS.map(([k,name,desc])=>`
@@ -713,7 +729,7 @@ async function deleteSection(id){
 }
 
 /* ---------- 작성 창 ---------- */
-let editPostId='',insertAfterId=null,insertBeforeId=null;
+let editPostId='',insertAfterId=null,insertBeforeId=null,composerSectionId='';
 let draftAttach={img:'',file:'',fileName:'',link:'',linkTitle:'',linkDesc:'',linkImg:''};
 function openComposer(id,sectionId){
   const b=board();if(!b)return;
@@ -724,19 +740,19 @@ function openComposer(id,sectionId){
   $('composerTitle').textContent=p?'게시물 편집':'새 게시물';
   $('cTitle').value=p?p.title:'';
   $('cBody').value=p?(p.body||''):'';
-  $('cName').value=p?(p.name||''):myName();
   $('cLinkInput').value='';
   $('linkPanel').classList.remove('open');
-  $('postBtn').disabled=!$('cTitle').value.trim();
-  const sel=$('cSection');
-  if(b.format==='columns'){
-    if(!b.sections.length)b.sections.push({id:uid(),title:''});
-    sel.style.display='';
-    sel.innerHTML=b.sections.map(s=>`<option value="${s.id}" ${s.id===(p?p.sectionId:sectionId)?'selected':''}>${esc(s.title||'섹션')}</option>`).join('');
-  }else sel.style.display='none';
+  composerSectionId=p?(p.sectionId||''):((sectionId)||'');
+  if(b.format==='columns'&&!b.sections.length)b.sections.push({id:uid(),title:''});
+  if(b.format==='columns'&&!b.sections.some(s=>s.id===composerSectionId))composerSectionId=b.sections[0].id;
+  updatePostBtn();
   renderAttachPrev();
   $('composer').classList.add('open');
   $('cTitle').focus();
+}
+function updatePostBtn(){
+  const has=$('cTitle').value.trim()||$('cBody').value.trim()||draftAttach.img||draftAttach.file||draftAttach.link;
+  $('postBtn').disabled=!has;
 }
 function closeComposer(){$('composer').classList.remove('open');insertAfterId=insertBeforeId=null;}
 function renderAttachPrev(){
@@ -750,7 +766,7 @@ function renderAttachPrev(){
   if(h)h+=`<button onclick="clearAttach()" style="margin:6px 0">첨부 지우기</button>`;
   $('cAttachPrev').innerHTML=h;
 }
-function clearAttach(){draftAttach={img:'',file:'',fileName:'',link:'',linkTitle:'',linkDesc:'',linkImg:''};renderAttachPrev();}
+function clearAttach(){draftAttach={img:'',file:'',fileName:'',link:'',linkTitle:'',linkDesc:'',linkImg:''};renderAttachPrev();updatePostBtn();}
 function toggleLinkPanel(){$('linkPanel').classList.toggle('open');$('cLinkInput').focus();}
 async function attachLink(){
   let url=$('cLinkInput').value.trim();if(!url)return;
@@ -767,11 +783,7 @@ async function attachLink(){
       draftAttach.linkImg=(j.data.image&&j.data.image.url)||'';
     }
   }catch(e){}
-  renderAttachPrev();
-}
-function askName(){
-  const name=prompt('게시물에 표시할 이름을 적어주세요.',$('cName').value||myName());
-  if(name!=null){$('cName').value=name.trim();localStorage.setItem('board-name',name.trim());}
+  renderAttachPrev();updatePostBtn();
 }
 function pickFile(camera,accept){
   const input=$('cFile');
@@ -813,14 +825,16 @@ async function fileChosen(input){
     draftAttach.file=await uploadToDrive(data,file.name)||data;
     draftAttach.fileName=file.name;draftAttach.img='';
   }
-  renderAttachPrev();
+  renderAttachPrev();updatePostBtn();
 }
 async function savePost(){
   const b=board();if(!b)return;
-  const title=$('cTitle').value.trim();if(!title)return;
-  const name=$('cName').value.trim();localStorage.setItem('board-name',name);
-  const base={title,body:$('cBody').value.trim(),name,...draftAttach};
-  if(b.format==='columns')base.sectionId=$('cSection').value;
+  const title=$('cTitle').value.trim();
+  const body=$('cBody').value.trim();
+  if(!title&&!body&&!draftAttach.img&&!draftAttach.file&&!draftAttach.link)return;
+  const name=myName();
+  const base={title,body,name,...draftAttach};
+  if(b.format==='columns')base.sectionId=composerSectionId||(b.sections[0]&&b.sections[0].id)||'';
   if(editPostId){
     Object.assign(b.posts.find(x=>x.id===editPostId),base);
   }else{
