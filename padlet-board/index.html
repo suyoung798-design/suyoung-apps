@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>우리 게시판 - 카드 붙이기</title>
+<title>모아보드 - 카드 붙이기</title>
 <meta name="description" content="패들렛처럼 담벼락·컬럼에 카드를 붙이는 게시판. 게시판마다 공유 링크가 생기고, 템플릿만 따로 공유·다운로드·복사할 수 있어요.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="우리 게시판 - 카드 붙이기">
+<meta property="og:title" content="모아보드 - 카드 붙이기">
 <meta property="og:description" content="담벼락에 카드를 붙이고, 게시판 링크와 템플릿 링크를 공유하세요.">
 <meta property="og:image" content="https://drive.google.com/thumbnail?id=1oYx69mL_8S-0CYgfVgr8V0wQiGX7hl1W&sz=w1200">
 <meta property="og:url" content="https://suyoung798-design.github.io/suyoung-apps/padlet-board/">
@@ -14,6 +14,8 @@
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f7e94a">
+<meta name="apple-mobile-web-app-title" content="모아보드">
+<meta name="application-name" content="모아보드">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#222;background:#f7e94a}
 button{font:inherit;cursor:pointer;border:0;background:rgba(0,0,0,.06);border-radius:10px;padding:8px 13px;color:#222}
@@ -194,10 +196,10 @@ body.sec-dragging .sections{scroll-snap-type:none}
 </head>
 <body>
 <div class="topbar">
-  <div class="brand" id="brand" onclick="goHome()">우리게시판</div>
+  <div class="brand" id="brand" onclick="goHome()">모아보드</div>
   <div class="titles">
     <div class="byline" id="byline"></div>
-    <h1 id="pageTitle" onfocus="beginTitleEdit(this)" onblur="commitTitleEdit(this)" onkeydown="titleEditKey(event,this)">우리 게시판</h1>
+    <h1 id="pageTitle" onfocus="beginTitleEdit(this)" onblur="commitTitleEdit(this)" onkeydown="titleEditKey(event,this)">모아보드</h1>
     <p class="desc" id="boardDesc"></p>
   </div>
   <div class="topbtns" id="topBtns"></div>
@@ -474,7 +476,7 @@ function renderBoardBody(){
 function renderHome(){
   document.body.style.background='#fdf6c9';
   $('brand').style.display='';
-  $('byline').textContent='';$('pageTitle').textContent='우리 게시판';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='';
+  $('byline').textContent='';$('pageTitle').textContent='모아보드';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">⚙ 저장 연결</button>
     <div class="profile">${esc((myName()||'나').slice(0,1))}</div>`;
   $('secFab').style.display='none';
@@ -925,9 +927,9 @@ function openCardMenu(id){
   openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>${esc(p.title)}</h2>
   <div class="menu-list">
     <button onclick="closePanel();openPostView('${id}')">게시물 열기</button>
+    <button onclick="downloadPost('${id}')">⬇ 게시물 다운로드</button>
     <button onclick="window.open(postLink(board(),board().posts.find(x=>x.id==='${id}')),'_blank')">새 탭에서 게시물 열기</button>
     <button onclick="copyText(postLink(board(),board().posts.find(x=>x.id==='${id}')))">게시물 링크 복사</button>
-    <button onclick="downloadPost('${id}')">⬇ 게시물 다운로드</button>
     <button onclick="closePanel();openSlideshow('${id}')">이 게시물부터 슬라이드쇼 시작</button>
   </div>
   <div class="field" style="margin-top:10px"><label>카드 색상</label>
