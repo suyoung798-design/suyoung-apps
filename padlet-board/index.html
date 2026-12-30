@@ -1258,7 +1258,7 @@ function saveApi(){
   api=$('apiInput').value.trim();localStorage.setItem('board-api',api);localStorage.setItem('board-owner','1');
   closePanel();load();
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}
 load();
 </script>
 </body>

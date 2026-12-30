@@ -1,1 +1,1 @@
-{"name":"우리 게시판","short_name":"게시판","start_url":".","scope":".","display":"standalone","background_color":"#fff7e0","theme_color":"#ffd166","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name":"모아보드","short_name":"모아보드","start_url":".","scope":".","display":"standalone","background_color":"#fff7e0","theme_color":"#ffd166","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
