@@ -102,7 +102,7 @@ body.sec-dragging{overflow:hidden;overscroll-behavior:none}
 body.sec-dragging .sections{scroll-snap-type:none}
 .ghost-sec{flex:0 0 240px;border:2px dashed rgba(0,0,0,.3);border-radius:14px;background:rgba(255,255,255,.3);padding:22px;font-weight:800;font-size:16px}
 /* 카드 */
-.card{background:#fff;border-radius:14px;padding:15px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;position:relative}
+.card{content-visibility:auto;contain-intrinsic-size:auto 320px;background:#fff;border-radius:14px;padding:15px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;position:relative}
 .card.dragging{opacity:.6;outline:3px solid #e91e63}
 .card .num{position:absolute;top:8px;left:8px;background:#e91e63;color:#fff;font-weight:800;border-radius:50%;width:26px;height:26px;display:none;align-items:center;justify-content:center;z-index:3}
 .card.dragging .num{display:flex}
@@ -136,7 +136,7 @@ body.sec-dragging .sections{scroll-snap-type:none}
 #secFab{position:fixed;right:24px;bottom:26px;z-index:30;background:#fff;color:#222;font-weight:800;font-size:16px;border:2px dashed rgba(0,0,0,.35);border-radius:999px;padding:13px 20px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
 #secFab:hover{background:#fff8d6}
 /* 오른쪽 패널 */
-.panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .25s;overflow:auto;padding:22px}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .15s;overflow:auto;padding:22px}
 .panel.open{transform:none}
 .panel h2{margin:0 34px 16px 0;font-size:21px}
 .panel .x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;padding:0;font-size:16px}
@@ -219,6 +219,7 @@ body.sec-dragging .sections{scroll-snap-type:none}
  .composer{right:12px;left:12px;width:auto;bottom:92px;max-height:calc(100dvh - 108px)}
  .topbtns .pillbtn span{display:none}
 }
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -273,7 +274,7 @@ let api=params.get('api')||localStorage.getItem('board-api')||'';
 if(params.get('api'))localStorage.setItem('board-api',api);
 if(params.get('owner')==='1')localStorage.setItem('board-owner','1');
 const isOwner=()=>localStorage.getItem('board-owner')==='1';
-const APP_VERSION='2026-12-31-2';
+const APP_VERSION='2026-12-31-3';
 const cleanName=n=>{const v=String(n||'').trim();return v==='익명'?'':v;};
 const myName=()=>cleanName(localStorage.getItem('board-name'));
 let state={boards:[],folders:[]};
@@ -325,21 +326,38 @@ function afterLoad(){
   const postId=params.get('post');
   if(postId&&board())openPostView(postId);
 }
-let saveChain=Promise.resolve();
-function save(){
-  try{localStorage.setItem('padlet-boards-v1',JSON.stringify(state));}catch(e){notice('이 기기 저장 공간이 부족해요. 저장 연결을 확인해주세요. <button onclick="openConnect()">연결 주소 넣기</button>');}
-  if(!api)return Promise.resolve();
-  // 저장을 한 줄로 세워, 먼저 보낸 옛 상태가 나중 상태를 덮지 않게 한다.
-  // 서버 응답으로 화면 상태를 교체하지 않는다(방금 만든 섹션이 사라지는 원인).
-  saveChain=saveChain.then(async()=>{
-    try{
-      const r=await fetchTimeout(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',state})},8000);
-      const j=await r.json();
-      if(!j||j.ok===false)throw new Error('save');
-    }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
-  });
-  return saveChain;
+/* 저장은 화면 반응을 막지 않는다: 클릭 즉시 화면부터 바꾸고,
+   기기 저장과 서버 저장은 뒤에서 모아 한 번만 보낸다(최신 상태만). */
+let saveTimer=null,saveDirty=false,saveSending=false;
+function persistLocal(){
+  try{localStorage.setItem('padlet-boards-v1',JSON.stringify(state));}
+  catch(e){notice('이 기기 저장 공간이 부족해요. 저장 연결을 확인해주세요. <button onclick="openConnect()">연결 주소 넣기</button>');}
 }
+async function flushSave(){
+  if(saveSending||!saveDirty)return;
+  saveDirty=false;
+  persistLocal();
+  if(!api)return;
+  saveSending=true;
+  try{
+    const r=await fetchTimeout(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',state})},8000);
+    const j=await r.json();
+    if(!j||j.ok===false)throw new Error('save');
+  }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
+  saveSending=false;
+  if(saveDirty)scheduleSave(300);
+}
+function scheduleSave(ms){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{saveTimer=null;flushSave();},ms==null?600:ms);
+}
+function save(){
+  saveDirty=true;
+  scheduleSave();
+  return Promise.resolve();
+}
+window.addEventListener('pagehide',()=>{if(saveDirty)persistLocal();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveDirty){clearTimeout(saveTimer);flushSave();}});
 const board=()=>state.boards.find(b=>b.id===currentId&&!b.trashed);
 const baseUrl=()=>location.origin+location.pathname;
 const boardLink=b=>baseUrl()+'?b='+b.id+(api?'&api='+encodeURIComponent(api):'');
@@ -371,11 +389,11 @@ const canWrite=b=>isOwner()||b.permission!=='reader';
 function attachHtml(p){
   const isPdf=p.file&&(/\.pdf($|\?)/i.test(p.file)||String(p.file).startsWith('data:application/pdf'));
   let h='';
-  if(p.img)h+=`<img class="photo" src="${esc(p.img)}" alt="">`;
+  if(p.img)h+=`<img class="photo" loading="lazy" decoding="async" src="${esc(p.img)}" alt="">`;
   if(isPdf)h+=`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge">PDF</span><span>${esc(p.fileName||'파일 열기')}</span></a>`;
   else if(p.file)h+=`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge" style="background:#555">파일</span><span>${esc(p.fileName||'파일 열기')}</span></a>`;
   if(p.link)h+=`<a class="linkprev" href="${esc(p.link)}" target="_blank" rel="noopener">
-    ${p.linkImg?`<img src="${esc(p.linkImg)}" alt="" onerror="this.remove()">`:''}
+    ${p.linkImg?`<img loading="lazy" decoding="async" src="${esc(p.linkImg)}" alt="" onerror="this.remove()">`:''}
     <div class="lp"><div class="dom">${esc(domainOf(p.link))}</div>
     <div class="lt">${esc(p.linkTitle||p.link)}</div>
     ${p.linkDesc?`<div class="ld">${esc(p.linkDesc)}</div>`:''}</div></a>`;
@@ -393,7 +411,7 @@ function cardHtml(p){
     <h3>${esc(p.title)}</h3>
     ${p.body?`<p>${linkify(p.body)}</p>`:''}
     <div class="cardfoot">
-      <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
+      <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
       <span class="meta">💬 ${(p.comments||[]).length}</span>
     </div>
     ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}</div>`).join('')}
@@ -444,7 +462,7 @@ function render(){
   pt.title=isOwner()?'눌러서 제목 바꾸기':'';
   $('boardDesc').textContent=b.desc||'';
   $('topBtns').innerHTML=`
-    <input id="searchBox" placeholder="검색" value="${esc(searchQ)}" oninput="searchQ=this.value;renderBoardBody()">
+    <input id="searchBox" placeholder="검색" value="${esc(searchQ)}" oninput="searchQ=this.value;debouncedBoardBody()">
     <button class="iconbtn" onclick="toggleSearch()" title="검색">🔍</button>
     <button class="pillbtn" onclick="openSlideshow()"><span>▶ 슬라이드쇼</span></button>
     <button class="pillbtn" onclick="openQr()" title="이 게시판 QR 코드">▦<span> QR</span></button>
@@ -484,11 +502,14 @@ function filteredPosts(b){
   if(q)posts=posts.filter(p=>(p.title+(p.body||'')+(p.name||'')).includes(q));
   return posts;
 }
+let boardBodyTimer=null;
+function debouncedBoardBody(){clearTimeout(boardBodyTimer);boardBodyTimer=setTimeout(renderBoardBody,150);}
 function renderBoardBody(){
   const b=board();if(!b)return;
   if(b.format==='columns'){
+    const allPosts=filteredPosts(b);
     $('main').innerHTML=`<div class="sections" id="sections">${b.sections.map(s=>{
-      const posts=filteredPosts(b).filter(p=>p.sectionId===s.id).sort((a,c)=>a.ord-c.ord);
+      const posts=allPosts.filter(p=>p.sectionId===s.id).sort((a,c)=>a.ord-c.ord);
       return `<section class="section" data-secid="${s.id}">
         <div class="sec-head" data-secid="${s.id}" title="길게 눌러 좌우로 옮길 수 있어요">
           <input class="sec-name" id="secname-${s.id}" value="${esc(s.title)}" placeholder="섹션 이름" ${isOwner()?'':'readonly'} onchange="renameSectionTo('${s.id}',this.value)">
@@ -1072,19 +1093,35 @@ async function deletePost(id){
     await save();render();
   });
 }
-async function likePost(id){
+function likePost(id){
   const p=board().posts.find(x=>x.id===id),key='liked-'+id;
-  if(localStorage.getItem(key)){p.likes=Math.max(0,(p.likes||0)-1);localStorage.removeItem(key);}
+  if(!p)return;
+  const liked=!!localStorage.getItem(key);
+  if(liked){p.likes=Math.max(0,(p.likes||0)-1);localStorage.removeItem(key);}
   else{p.likes=(p.likes||0)+1;localStorage.setItem(key,'1');}
-  await save();render();
+  // 전체 화면을 다시 그리지 않고 하트 버튼만 즉시 바꾼다.
+  document.querySelectorAll('[data-likeid="'+id+'"]').forEach(btn=>{
+    btn.classList.toggle('liked',!liked);
+    btn.textContent='♥ '+(p.likes||0);
+  });
+  save();
 }
-async function addComment(id,fromView){
+function addComment(id,fromView){
   const input=$(fromView?'vci-'+id:'ci-'+id),text=input.value.trim();if(!text)return;
   const p=board().posts.find(x=>x.id===id);
+  if(!p)return;
   p.comments=p.comments||[];
-  p.comments.push({name:myName(),text,at:Date.now()});
-  await save();render();
-  if(fromView)openPostView(id);
+  const c={name:myName(),text,at:Date.now()};
+  p.comments.push(c);
+  input.value='';
+  const html=`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}${fromView?`<div class="meta">${relTime(c.at)}</div>`:''}</div>`;
+  const addBox=input.closest('.comment-add');
+  if(addBox)addBox.insertAdjacentHTML('beforebegin',html);
+  // 카드 쪽 댓글 수도 바로 갱신
+  document.querySelectorAll('.card[data-postid="'+id+'"] .meta').forEach(m=>{m.textContent='💬 '+p.comments.length;});
+  const h3=document.querySelector('.ov-side h3');
+  if(fromView&&h3)h3.textContent='댓글 '+p.comments.length;
+  save();
 }
 
 /* ---------- 게시물 열기·슬라이드쇼 ---------- */
@@ -1105,7 +1142,7 @@ function openPostView(id){
     </div>
     <div class="ov-side">
       <button class="pillbtn" style="width:100%;margin-bottom:10px" onclick="downloadPost('${p.id}')">⬇ 게시물 다운로드</button>
-      <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}').then(()=>openPostView('${p.id}'))">♥ ${p.likes||0}</button>
+      <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
       <h3>댓글 ${(p.comments||[]).length}</h3>
       ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
       <div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true)">
