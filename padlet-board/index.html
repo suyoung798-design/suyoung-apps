@@ -273,7 +273,9 @@ let api=params.get('api')||localStorage.getItem('board-api')||'';
 if(params.get('api'))localStorage.setItem('board-api',api);
 if(params.get('owner')==='1')localStorage.setItem('board-owner','1');
 const isOwner=()=>localStorage.getItem('board-owner')==='1';
-const myName=()=>localStorage.getItem('board-name')||'';
+const APP_VERSION='2026-12-31-2';
+const cleanName=n=>{const v=String(n||'').trim();return v==='익명'?'':v;};
+const myName=()=>cleanName(localStorage.getItem('board-name'));
 let state={boards:[],folders:[]};
 let currentId=params.get('b')||'';
 let searchQ='',homeFilter='recent',createMode=false,newFormat='wall';
@@ -380,7 +382,7 @@ function attachHtml(p){
   return h;
 }
 function cardHtml(p){
-  const name=(p.name&&p.name!=='익명')?p.name:'';
+  const name=cleanName(p.name);
   return `<article class="card" data-postid="${p.id}" style="background:${esc(p.color||'#fff')}" draggable="true">
     <div class="num"></div>
     <div class="author">${name?`<div class="avatar">${esc(name.slice(0,1))}</div>`:''}
@@ -394,7 +396,7 @@ function cardHtml(p){
       <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
       <span class="meta">💬 ${(p.comments||[]).length}</span>
     </div>
-    ${(p.comments||[]).map(c=>`<div class="comment">${(c.name&&c.name!=='익명')?`<b>${esc(c.name)}</b> `:''}${esc(c.text)}</div>`).join('')}
+    ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}</div>`).join('')}
     <div class="comment-add">
       <input id="ci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}')">
       <button onclick="addComment('${p.id}')">등록</button>
@@ -436,7 +438,7 @@ function render(){
   if(!b)return renderHome();
   document.body.style.background=b.bg||BG[0];document.documentElement.style.setProperty('--pagebg',b.bg||BG[0]);
   $('brand').style.display='';
-  $('byline').textContent=`${b.ownerName||myName()||'김수영'} · ${relTime(b.createdAt)}`;
+  $('byline').textContent=`${cleanName(b.ownerName)||myName()||'김수영'} · ${relTime(b.createdAt)}`;
   const pt=$('pageTitle');pt.textContent=b.title||'제목 없는 게시판';
   pt.contentEditable=isOwner()?'true':'false';pt.spellcheck=false;
   pt.title=isOwner()?'눌러서 제목 바꾸기':'';
@@ -546,7 +548,7 @@ function renderHome(){
         </div>
         <div class="info"><div class="info-top"><h3>${x.fav?'⭐ ':''}${esc(x.title||'제목 없는 게시판')}</h3>
           ${x.trashed?'':`<button class="board-menu-btn" title="게시판 메뉴" onclick="event.stopPropagation();openBoardMenu(event,'${x.id}')">⋮</button>`}</div>
-          <div class="meta">${esc(x.ownerName||myName()||'김수영')} · ${relTime(x.updatedAt||x.createdAt)} · 카드 ${(x.posts||[]).length}개</div>
+          <div class="meta">${esc(cleanName(x.ownerName)||myName()||'김수영')} · ${relTime(x.updatedAt||x.createdAt)} · 카드 ${(x.posts||[]).length}개</div>
           ${x.trashed?'':`<div class="row" style="margin-top:10px"><button onclick="event.stopPropagation();openQr('${x.id}')">▦ QR 코드</button></div>`}
           ${x.trashed?`<div class="row" style="margin-top:10px">
             <button onclick="event.stopPropagation();restoreBoard('${x.id}')">복원</button>
@@ -1089,7 +1091,7 @@ async function addComment(id,fromView){
 function openPostView(id){
   const b=board(),posts=sortedPosts(b),i=posts.findIndex(p=>p.id===id);
   if(i<0)return;
-  const p=posts[i],name=(p.name&&p.name!=='익명')?p.name:'';
+  const p=posts[i],name=cleanName(p.name);
   $('overlay').innerHTML=`<div class="ov-box">
     <button class="ov-x" onclick="closeOverlay()">✕</button>
     ${i>0?`<button class="ov-nav" style="left:12px" onclick="openPostView('${posts[i-1].id}')">‹</button>`:''}
@@ -1105,7 +1107,7 @@ function openPostView(id){
       <button class="pillbtn" style="width:100%;margin-bottom:10px" onclick="downloadPost('${p.id}')">⬇ 게시물 다운로드</button>
       <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" onclick="likePost('${p.id}').then(()=>openPostView('${p.id}'))">♥ ${p.likes||0}</button>
       <h3>댓글 ${(p.comments||[]).length}</h3>
-      ${(p.comments||[]).map(c=>`<div class="comment">${(c.name&&c.name!=='익명')?`<b>${esc(c.name)}</b> `:''}${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
+      ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
       <div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true)">
       <button onclick="addComment('${p.id}',true)">등록</button></div>
     </div></div>`;
@@ -1155,7 +1157,7 @@ function openQr(id){
     <button class="ov-x" onclick="closeOverlay()">✕</button>
     <div class="qr-card"><img src="${qrDataUrl(link)}" alt="게시판 QR 코드">
       <div class="small" style="margin-top:8px">휴대폰 카메라로 찍으면<br>이 게시판으로 바로 들어와요</div></div>
-    <div class="qr-foot"><div class="who">${esc(b.ownerName||myName()||'김수영')}</div>
+    <div class="qr-foot"><div class="who">${esc(cleanName(b.ownerName)||myName()||'김수영')}</div>
       <h2>${esc(b.title||'제목 없는 게시판')}</h2>
       ${b.desc?`<p>${esc(b.desc)}</p>`:''}</div>
   </div>`;
@@ -1310,7 +1312,9 @@ function saveApi(){
   api=$('apiInput').value.trim();localStorage.setItem('board-api',api);localStorage.setItem('board-owner','1');
   closePanel();load();
 }
-if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}
+if(localStorage.getItem('board-name')&&cleanName(localStorage.getItem('board-name'))==='')localStorage.removeItem('board-name');
+if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload();});navigator.serviceWorker.register('sw.js?v='+APP_VERSION,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}
+if('caches' in window&&localStorage.getItem('moaboard-version')!==APP_VERSION){localStorage.setItem('moaboard-version',APP_VERSION);caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>{if(!sessionStorage.getItem('moaboard-reloaded-'+APP_VERSION)){sessionStorage.setItem('moaboard-reloaded-'+APP_VERSION,'1');location.reload();}}).catch(()=>{});}
 load();
 </script>
 </body>
