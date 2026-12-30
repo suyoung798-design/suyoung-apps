@@ -57,6 +57,16 @@ a{color:#1565c0;word-break:break-all}
 .create-tile{border-radius:18px;border:2px dashed rgba(0,0,0,.3);background:rgba(255,255,255,.35);min-height:215px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:800}
 .create-tile .plus{width:56px;height:56px;border-radius:50%;background:#e91e63;color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center}
 .fav{float:right;background:transparent;font-size:17px;padding:2px}
+.board-card .info-top{display:flex;align-items:flex-start;gap:6px}
+.board-card .info-top h3{flex:1;min-width:0}
+.board-menu-btn{flex:0 0 auto;background:transparent;font-size:20px;line-height:1;padding:2px 7px;border-radius:8px;color:#555}
+.board-menu-btn:hover{background:rgba(0,0,0,.08)}
+#boardMenu{position:fixed;z-index:60;width:248px;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:8px 0;display:none}
+#boardMenu.open{display:block}
+#boardMenu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border-radius:0;padding:13px 18px;font-size:15px}
+#boardMenu button:hover{background:rgba(0,0,0,.05)}
+#boardMenu .sep{border-top:1px solid #eee;margin:5px 0}
+#boardMenu .danger{color:#d32f2f}
 /* 담벼락 */
 .wall{columns:320px;column-gap:18px}
 .wall .card{break-inside:avoid}
@@ -248,6 +258,7 @@ body.sec-dragging .sections{scroll-snap-type:none}
 
 <div class="panel" id="panel"></div>
 <div class="overlay" id="overlay"></div>
+<div id="boardMenu"></div>
 <div id="toast"></div>
 
 <script>
@@ -512,6 +523,7 @@ function renderHome(){
     <div class="profile">${esc((myName()||'나').slice(0,1))}</div>`;
   $('secFab').style.display='none';
   let boards=state.boards.filter(x=>homeFilter==='trash'?x.trashed:!x.trashed);
+  if(homeFilter==='recent')boards=boards.filter(x=>!x.hideRecent);
   if(homeFilter==='fav')boards=boards.filter(x=>x.fav);
   if(homeFilter==='mine')boards=boards.filter(x=>x.mine!==false);
   if(homeFilter.startsWith('folder:'))boards=boards.filter(x=>x.folder===homeFilter.slice(7));
@@ -532,8 +544,8 @@ function renderHome(){
         <div class="thumb" style="background:${esc(x.bg||BG[0])}">
           ${sortedPosts(x).slice(0,3).map((p,i)=>`<div class="mini" style="left:${8+i*30}%;top:${14+i*26}%">${esc(p.title.slice(0,14))}</div>`).join('')}
         </div>
-        <div class="info"><button class="fav" onclick="event.stopPropagation();toggleFav('${x.id}')">${x.fav?'⭐':'☆'}</button>
-          <h3>${esc(x.title||'제목 없는 게시판')}</h3>
+        <div class="info"><div class="info-top"><h3>${x.fav?'⭐ ':''}${esc(x.title||'제목 없는 게시판')}</h3>
+          ${x.trashed?'':`<button class="board-menu-btn" title="게시판 메뉴" onclick="event.stopPropagation();openBoardMenu(event,'${x.id}')">⋮</button>`}</div>
           <div class="meta">${esc(x.ownerName||myName()||'김수영')} · ${relTime(x.updatedAt||x.createdAt)} · 카드 ${(x.posts||[]).length}개</div>
           ${x.trashed?'':`<div class="row" style="margin-top:10px"><button onclick="event.stopPropagation();openQr('${x.id}')">▦ QR 코드</button></div>`}
           ${x.trashed?`<div class="row" style="margin-top:10px">
@@ -543,6 +555,46 @@ function renderHome(){
     </div></div>`;
 }
 async function toggleFav(id){const b=state.boards.find(x=>x.id===id);b.fav=!b.fav;await save();render();}
+function closeBoardMenu(){const m=$('boardMenu');if(m){m.classList.remove('open');m.innerHTML='';}}
+function openBoardMenu(ev,id){
+  const b=state.boards.find(x=>x.id===id);if(!b)return;
+  const m=$('boardMenu');
+  m.innerHTML=`
+    <button onclick="boardMenuFav('${id}')"><span>${b.fav?'★':'☆'}</span>${b.fav?'북마크 해제':'북마크 추가'}</button>
+    <div class="sep"></div>
+    <button onclick="boardMenuCopy('${id}')"><span>🔗</span>링크 복사</button>
+    <div class="sep"></div>
+    <button onclick="boardMenuSlideshow('${id}')"><span>▷</span>슬라이드쇼 열기</button>
+    <div class="sep"></div>
+    <button onclick="boardMenuHideRecent('${id}')"><span>⊘</span>최근 항목에서 제거</button>
+    <div class="sep"></div>
+    <button class="danger" onclick="boardMenuTrash('${id}')"><span>🗑</span>휴지통으로 이동</button>`;
+  m.classList.add('open');
+  const r=ev.currentTarget.getBoundingClientRect();
+  const mw=248,mh=m.offsetHeight||320;
+  let left=Math.min(r.right-mw,innerWidth-mw-10);if(left<10)left=10;
+  let top=r.bottom+6;if(top+mh>innerHeight-10)top=Math.max(10,r.top-mh-6);
+  m.style.left=left+'px';m.style.top=top+'px';
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#boardMenu,.board-menu-btn'))closeBoardMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBoardMenu();});
+addEventListener('resize',closeBoardMenu);
+async function boardMenuFav(id){closeBoardMenu();const b=state.boards.find(x=>x.id===id);b.fav=!b.fav;await save();render();toast(b.fav?'북마크에 추가했어요':'북마크를 해제했어요');}
+function boardMenuCopy(id){closeBoardMenu();const b=state.boards.find(x=>x.id===id);if(b)copyText(boardLink(b));}
+function boardMenuSlideshow(id){
+  closeBoardMenu();const b=state.boards.find(x=>x.id===id);
+  if(!b||!(b.posts||[]).length){toast('보여줄 카드가 아직 없어요');return;}
+  currentId=id;slideReturnHome=true;render();openSlideshow();
+}
+async function boardMenuHideRecent(id){
+  closeBoardMenu();const b=state.boards.find(x=>x.id===id);if(!b)return;
+  b.hideRecent=true;await save();render();toast('최근 항목에서 제거했어요');
+}
+async function boardMenuTrash(id){
+  closeBoardMenu();const b=state.boards.find(x=>x.id===id);if(!b)return;
+  b.trashed=true;await save();render();
+  toast('게시판을 휴지통으로 옮겼어요','실행 취소',async()=>{b.trashed=false;await save();render();});
+}
 async function newFolder(){
   const name=prompt('폴더 이름을 적어주세요.');if(!name||!name.trim())return;
   if(!state.folders.includes(name.trim()))state.folders.push(name.trim());
@@ -608,7 +660,7 @@ async function createBoard(){
   state.boards.unshift(b);localStorage.setItem('board-owner','1');
   createMode=false;closePanel();await save();openBoard(b.id);
 }
-function openBoard(id){currentId=id;searchQ='';const b=board();if(b)history.replaceState(null,'',boardLink(b)+(isOwner()?'&owner=1':''));render();}
+function openBoard(id){currentId=id;searchQ='';const b=board();if(b&&b.hideRecent){b.hideRecent=false;save();}if(b)history.replaceState(null,'',boardLink(b)+(isOwner()?'&owner=1':''));render();}
 function goHome(){currentId='';searchQ='';createMode=false;closeComposer();history.replaceState(null,'',baseUrl()+(api?'?api='+encodeURIComponent(api):'')+(isOwner()?(api?'&':'?')+'owner=1':''));render();}
 
 /* ---------- 섹션 ---------- */
@@ -1059,8 +1111,8 @@ function openPostView(id){
     </div></div>`;
   $('overlay').classList.add('open');
 }
-function closeOverlay(){$('overlay').classList.remove('open');clearInterval(slideTimer);}
-let slideIdx=0,slideTimer=null;
+function closeOverlay(){$('overlay').classList.remove('open');clearInterval(slideTimer);if(slideReturnHome){slideReturnHome=false;currentId='';render();}}
+let slideIdx=0,slideTimer=null,slideReturnHome=false;
 function openSlideshow(startId){
   const b=board();if(!b||!b.posts.length){toast('보여줄 카드가 아직 없어요');return;}
   const posts=sortedPosts(b);
