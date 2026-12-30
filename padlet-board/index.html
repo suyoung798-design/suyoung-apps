@@ -24,7 +24,7 @@ input,textarea,select{font:inherit}
 a{color:#1565c0;word-break:break-all}
 ::-webkit-scrollbar{width:0;height:0}*{scrollbar-width:none}
 /* 상단 */
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:flex-start;gap:12px;padding:14px 20px 8px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--pagebg,#f7e94a);display:flex;align-items:flex-start;gap:12px;padding:14px 20px 8px}
 .brand{font-weight:900;font-size:19px;opacity:.55;cursor:pointer}
 .titles{flex:1;min-width:0;padding-top:26px}
 .titles .byline{font-size:13px;opacity:.65}
@@ -60,6 +60,23 @@ a{color:#1565c0;word-break:break-all}
 /* 담벼락 */
 .wall{columns:320px;column-gap:18px}
 .wall .card{break-inside:avoid}
+/* 그리드·테이블·타임라인·지도 */
+.gridfmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;align-items:start}
+.gridfmt .card{margin-bottom:0}
+.tablefmt{max-width:980px}
+.tablefmt .card{margin-bottom:10px;border-radius:10px;padding:12px 16px}
+.timelinefmt{max-width:760px;margin:0 auto;position:relative;padding-left:34px}
+.timelinefmt:before{content:'';position:absolute;left:11px;top:6px;bottom:6px;width:4px;border-radius:4px;background:rgba(0,0,0,.25)}
+.tl-item{position:relative;margin-bottom:18px}
+.tl-item:before{content:'';position:absolute;left:-30px;top:18px;width:16px;height:16px;border-radius:50%;background:#e91e63;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tl-date{font-weight:800;font-size:13px;opacity:.7;margin:0 0 6px 2px}
+.tl-item .card{margin-bottom:0}
+.mapfmt{position:relative;border-radius:20px;padding:26px;background:linear-gradient(135deg,#c8f2d0,#bfe3ff 55%,#ffe9c9);background-image:linear-gradient(rgba(255,255,255,.55) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.55) 2px,transparent 2px),linear-gradient(135deg,#c8f2d0,#bfe3ff 55%,#ffe9c9);background-size:64px 64px,64px 64px,100% 100%;min-height:60vh}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.map-pin{position:relative}
+.map-pin:before{content:'📍';position:absolute;top:-18px;left:14px;font-size:26px;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.map-pin .card{margin-bottom:0;border-radius:16px}
+.empty-note{background:rgba(255,255,255,.6);border:2px dashed rgba(0,0,0,.25);border-radius:16px;padding:28px;text-align:center;font-weight:700}
 /* 컬럼 */
 .sections{display:flex;gap:18px;align-items:flex-start;overflow-x:auto;padding:8px 2px 30px;scroll-snap-type:x proximity}
 .section{flex:0 0 320px;width:320px;scroll-snap-align:start}
@@ -406,7 +423,7 @@ function render(){
   if(createMode)return renderCreate();
   const b=board();
   if(!b)return renderHome();
-  document.body.style.background=b.bg||BG[0];
+  document.body.style.background=b.bg||BG[0];document.documentElement.style.setProperty('--pagebg',b.bg||BG[0]);
   $('brand').style.display='';
   $('byline').textContent=`${b.ownerName||myName()||'김수영'} · ${relTime(b.createdAt)}`;
   const pt=$('pageTitle');pt.textContent=b.title||'제목 없는 게시판';
@@ -421,7 +438,9 @@ function render(){
     <button class="pillbtn" onclick="openShare()"><span>↗ 공유</span></button>
     ${isOwner()?'<button class="iconbtn" onclick="openSetting()" title="설정">⚙️</button>':''}
     <div class="profile" title="${esc(myName()||'나')}">${esc((myName()||'나').slice(0,1))}</div>`;
-  $('secFab').style.display=canWrite(b)?'':'none';
+  const fab=$('secFab');fab.style.display=canWrite(b)?'':'none';
+  if(b.format==='columns'){fab.textContent='+ 섹션 추가';fab.onclick=addSection;}
+  else{fab.textContent='+ 게시물 추가';fab.onclick=()=>openComposer('');}
   renderBoardBody();
 }
 /* 게시판 제목 바로 고치기 (주인 기기에서만) */
@@ -469,12 +488,24 @@ function renderBoardBody(){
     document.querySelectorAll('.sec-cards').forEach(attachCardDrag);
   }else{
     const posts=filteredPosts(b);
-    $('main').innerHTML=`<div class="wall" id="wall">${posts.map(cardHtml).join('')}</div>`;
-    attachCardDrag($('wall'));
+    const empty=posts.length?'':'<div class="empty-note">아직 카드가 없어요. 오른쪽 아래 버튼으로 첫 카드를 붙여보세요.</div>';
+    if(b.format==='grid'){
+      $('main').innerHTML=`<div class="gridfmt" id="fmtBody">${posts.map(cardHtml).join('')}</div>${empty}`;
+    }else if(b.format==='table'){
+      $('main').innerHTML=`<div class="tablefmt" id="fmtBody">${posts.map(cardHtml).join('')}</div>${empty}`;
+    }else if(b.format==='timeline'){
+      const tp=[...posts].sort((a,c)=>(a.at||0)-(c.at||0));
+      $('main').innerHTML=`<div class="timelinefmt" id="fmtBody">${tp.map(p=>`<div class="tl-item"><p class="tl-date">${new Date(p.at||Date.now()).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}</p>${cardHtml(p)}</div>`).join('')}</div>${empty}`;
+    }else if(b.format==='map'){
+      $('main').innerHTML=`<div class="mapfmt"><div class="map-grid" id="fmtBody">${posts.map(p=>`<div class="map-pin">${cardHtml(p)}</div>`).join('')}</div>${empty}</div>`;
+    }else{
+      $('main').innerHTML=`<div class="wall" id="wall">${posts.map(cardHtml).join('')}</div>${empty}`;
+    }
+    attachCardDrag($('fmtBody')||$('wall'));
   }
 }
 function renderHome(){
-  document.body.style.background='#fdf6c9';
+  document.body.style.background='#fdf6c9';document.documentElement.style.setProperty('--pagebg','#fdf6c9');
   $('brand').style.display='';
   $('byline').textContent='';$('pageTitle').textContent='모아보드';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">⚙ 저장 연결</button>
@@ -541,7 +572,7 @@ function fmtPreview(kind){
   return c(4,8,42,52)+c(52,8,42,34)+c(52,50,42,42)+c(4,68,42,26);
 }
 function renderCreate(){
-  document.body.style.background='#fdf6c9';
+  document.body.style.background='#fdf6c9';document.documentElement.style.setProperty('--pagebg','#fdf6c9');
   $('byline').textContent='';$('pageTitle').textContent='게시판 만들기';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='형식을 골라주세요.';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="createMode=false;render()">✕ 닫기</button>`;
   $('secFab').style.display='none';
@@ -558,14 +589,13 @@ const picked=name=>document.querySelector(`.sw.sel[data-${name}]`)?.dataset[name
 function openPanel(html){$('panel').innerHTML=html;$('panel').classList.add('open');}
 function closePanel(){$('panel').classList.remove('open');}
 function openCreatePanel(format){
-  newFormat=(format==='columns')?'columns':'wall';
+  newFormat=FORMATS.some(f=>f[0]===format)?format:'wall';
   openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>새 게시판</h2>
   <div class="field"><label>제목</label><input type="text" id="nbTitle" placeholder="게시판 제목"></div>
   <div class="field"><label>설명</label><input type="text" id="nbDesc" placeholder="설명 한 줄 (선택)"></div>
   <div class="field"><label>형식</label><select id="nbFormat">
-    <option value="wall" ${newFormat==='wall'?'selected':''}>담벼락</option>
-    <option value="columns" ${newFormat==='columns'?'selected':''}>컬럼 (섹션)</option>
-  </select>${format!=='wall'&&format!=='columns'?'<p class="small">고른 형식은 담벼락으로 시작해요.</p>':''}</div>
+    ${FORMATS.map(([k,name])=>`<option value="${k}" ${newFormat===k?'selected':''}>${name}${k==='columns'?' (섹션)':''}</option>`).join('')}
+  </select></div>
   <div class="field"><label>배경색</label>${swatches(BG,BG[0],'bg')}</div>
   <button class="bigbtn" onclick="createBoard()">완료</button>`);
   $('nbTitle').focus();
@@ -747,7 +777,7 @@ function openComposer(id,sectionId){
   $('linkPanel').classList.remove('open');
   composerSectionId=p?(p.sectionId||''):((sectionId)||'');
   b.sections=b.sections||[];
-  if(!b.sections.length){b.sections.push({id:uid(),title:''});b.format='columns';}
+  if(!b.sections.length){b.sections.push({id:uid(),title:''});}
   if(!b.sections.some(s=>s.id===composerSectionId))composerSectionId=b.sections[0].id;
   b.posts.forEach(x=>{if(!x.sectionId)x.sectionId=b.sections[0].id;});
   updatePostBtn();
@@ -849,7 +879,7 @@ async function savePost(){
   const name=myName();
   const base={title,body,name,...draftAttach};
   b.sections=b.sections||[];
-  if(!b.sections.length){b.sections.push({id:uid(),title:''});b.format='columns';}
+  if(!b.sections.length){b.sections.push({id:uid(),title:''});}
   base.sectionId=composerSectionId&&b.sections.some(s=>s.id===composerSectionId)?composerSectionId:b.sections[0].id;
   if(editPostId){
     Object.assign(b.posts.find(x=>x.id===editPostId),base);
@@ -1181,8 +1211,7 @@ function openSetting(){
   <div class="field"><label>제목</label><input type="text" id="sTitle" value="${esc(b.title)}"></div>
   <div class="field"><label>설명</label><input type="text" id="sDesc" value="${esc(b.desc||'')}"></div>
   <div class="field"><label>형식</label><select id="sFormat">
-    <option value="wall" ${b.format!=='columns'?'selected':''}>담벼락</option>
-    <option value="columns" ${b.format==='columns'?'selected':''}>컬럼 (섹션)</option></select></div>
+    ${FORMATS.map(([k,name])=>`<option value="${k}" ${b.format===k?'selected':''}>${name}${k==='columns'?' (섹션)':''}</option>`).join('')}</select></div>
   <div class="field"><label>배경색</label>${swatches(BG,b.bg,'bg')}</div>
   <div class="field"><label>폴더</label><select id="sFolder">
     <option value="">폴더 없음</option>
