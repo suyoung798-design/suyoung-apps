@@ -82,6 +82,8 @@ body.sec-dragging .sections{scroll-snap-type:none}
 .author .who{flex:1;min-width:0}.author .who b{display:block;font-size:14px}
 .author .who span{font-size:12px;color:#888}
 .dots{background:transparent;padding:2px 8px;font-size:18px}
+.editbtn{background:#f0f0f0;color:#222;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.editbtn:hover{background:#ffe3ef}
 .card h3{margin:0 0 8px;font-size:17px;line-height:1.35}
 .card p{white-space:pre-wrap;line-height:1.55;margin:0 0 10px;font-size:15px}
 .card img.photo{width:100%;border-radius:10px;display:block;margin-bottom:10px}
@@ -101,10 +103,8 @@ body.sec-dragging .sections{scroll-snap-type:none}
 .comment-add{display:flex;gap:8px;margin-top:10px}
 .comment-add input{flex:1;padding:9px 12px;border:1px solid #ddd;border-radius:999px;min-width:0}
 .comment-add button{background:#f0f0f0;font-weight:700;border-radius:999px}
-/* 게시 버튼 */
-#fab{position:fixed;right:24px;bottom:26px;z-index:30;background:#e91e63;color:#fff;font-weight:800;font-size:18px;border-radius:999px;padding:16px 26px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
-#fab:hover{background:#d81b60}
-#secFab{position:fixed;right:24px;bottom:96px;z-index:30;background:#fff;color:#222;font-weight:800;font-size:16px;border:2px dashed rgba(0,0,0,.35);border-radius:999px;padding:13px 20px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+/* 섹션 추가 버튼 */
+#secFab{position:fixed;right:24px;bottom:26px;z-index:30;background:#fff;color:#222;font-weight:800;font-size:16px;border:2px dashed rgba(0,0,0,.35);border-radius:999px;padding:13px 20px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
 #secFab:hover{background:#fff8d6}
 /* 오른쪽 패널 */
 .panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .25s;overflow:auto;padding:22px}
@@ -204,7 +204,6 @@ body.sec-dragging .sections{scroll-snap-type:none}
 </div>
 <div id="notice" class="notice" style="display:none"></div>
 <main class="wrap" id="main"></main>
-<button id="fab" style="display:none">+ 게시</button>
 <button id="secFab" style="display:none" onclick="addSection()">+ 섹션 추가</button>
 
 <div class="composer" id="composer">
@@ -357,7 +356,7 @@ function cardHtml(p){
     <div class="author"><div class="avatar">${esc(name.slice(0,1))}</div>
       <div class="who"><b>${esc(name)}</b><span>${relTime(p.at)}</span></div>
       ${p.pinned?'<span class="pinbadge">📌 고정</span>':''}
-      <button class="dots" onclick="openCardMenu('${p.id}')" title="게시물 메뉴">⋮</button></div>
+      <button class="editbtn" onclick="openComposer('${p.id}')" title="게시물 편집">편집</button><button class="dots" onclick="openCardMenu('${p.id}')" title="게시물 메뉴">⋮</button></div>
     ${attachHtml(p)}
     <h3>${esc(p.title)}</h3>
     ${p.body?`<p>${linkify(p.body)}</p>`:''}
@@ -420,9 +419,6 @@ function render(){
     <button class="pillbtn" onclick="openShare()"><span>↗ 공유</span></button>
     ${isOwner()?'<button class="iconbtn" onclick="openSetting()" title="설정">⚙️</button>':''}
     <div class="profile" title="${esc(myName()||'나')}">${esc((myName()||'나').slice(0,1))}</div>`;
-  const fab=$('fab');
-  fab.style.display=canWrite(b)?'':'none';
-  fab.textContent='+ 게시';fab.onclick=()=>openComposer();
   $('secFab').style.display=canWrite(b)?'':'none';
   renderBoardBody();
 }
@@ -481,7 +477,7 @@ function renderHome(){
   $('byline').textContent='';$('pageTitle').textContent='우리 게시판';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">⚙ 저장 연결</button>
     <div class="profile">${esc((myName()||'나').slice(0,1))}</div>`;
-  $('fab').style.display='none';$('secFab').style.display='none';
+  $('secFab').style.display='none';
   let boards=state.boards.filter(x=>homeFilter==='trash'?x.trashed:!x.trashed);
   if(homeFilter==='fav')boards=boards.filter(x=>x.fav);
   if(homeFilter==='mine')boards=boards.filter(x=>x.mine!==false);
@@ -546,7 +542,7 @@ function renderCreate(){
   document.body.style.background='#fdf6c9';
   $('byline').textContent='';$('pageTitle').textContent='게시판 만들기';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='형식을 골라주세요.';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="createMode=false;render()">✕ 닫기</button>`;
-  $('fab').style.display='none';$('secFab').style.display='none';
+  $('secFab').style.display='none';
   $('main').innerHTML=`<div class="fmt-grid">${FORMATS.map(([k,name,desc])=>`
     <button class="fmt" onclick="openCreatePanel('${k}')">
       <div class="prev">${fmtPreview(k)}</div><b>${name}</b><p>${desc}</p>
