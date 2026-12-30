@@ -12,7 +12,7 @@
   * { box-sizing: border-box; }
   html, body { overflow-x: hidden; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif; margin: 0; background: #fff8ec; color: #14213d; min-height: 100vh; }
-  .wrap { width: 100%; max-width: 960px; margin: 0 auto; padding: 18px 16px 32px; } /* responsive-2026-12-28 */
+  .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 18px 16px 32px; } /* responsive-2026-12-28 */
   .hero { position: relative; overflow: hidden; text-align: center; background: #14213d; border-radius: 30px; padding: 30px 20px 36px; box-shadow: 0 14px 32px rgba(20,33,61,.18); }
   .hero::after { content: ''; position: absolute; width: 240px; height: 240px; border-radius: 50%; background: rgba(255, 255, 255, .14); top: -120px; right: -70px; }
   .hero-badge { position: relative; z-index: 1; display: inline-block; background: rgba(255, 255, 255, .22); color: #fff; font-size: 15px; font-weight: 600; padding: 8px 20px; border-radius: 999px; }
@@ -45,31 +45,35 @@
   .bigimg { width: 100%; max-height: 320px; object-fit: cover; border-radius: 20px; margin-bottom: 12px; }
   .body { background: #fffdf7; border: 2px solid #e8e0cf; border-radius: 20px; padding: 18px; white-space: pre-wrap; font-size: 17px; line-height: 1.65; }
   label { font-size: 15px; font-weight: 800; display: block; margin: 16px 0 6px; }
-  @media (max-width: 768px) {
-    .wrap { width: 100%; max-width: 100%; padding: 12px 12px 28px; }
-    body { font-size: 18px; }
-    h1 { font-size: 26px; }
-    p, .msg, .body { font-size: 19px; }
-    input, textarea, select { padding: 18px 16px; font-size: 19px; min-height: 58px; }
-    button { padding: 18px 20px; font-size: 19px; min-height: 58px; }
-    button.wide { padding: 20px; font-size: 20px; }
-    .cats button { padding: 13px 18px; font-size: 17px; }
-    .item b { font-size: 20px; }
-    .item span { font-size: 16px; }
-  }
-  @media (max-width: 480px) {
-    .wrap { padding: 12px 12px 28px; }
-    .hero { border-radius: 26px; padding: 26px 14px 32px; }
-    .card { border-radius: 24px; padding: 20px 16px; margin-top: 14px; }
-    .row { gap: 8px; }
-    input, textarea, select { padding: 15px 14px; font-size: 18px; border-radius: 16px; }
-    button { padding: 15px 18px; font-size: 17px; border-radius: 16px; }
-    button.wide { padding: 17px; font-size: 18px; }
-  }
-  /* force-refresh-2026-12-29 */
-  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-  @media (max-width:768px){ .wrap{width:100%!important;max-width:100%!important;} }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  .wrap { padding:12px 12px 28px; overflow-wrap:anywhere; word-break:keep-all; }
+  .hero { padding:23px 12px 27px; border-radius:24px; }
+  .hero-title { font-size:clamp(28px,8vw,34px); }
+  .card { padding:20px 16px; border-radius:22px; margin-top:14px; }
+  h1 { font-size:25px; }
+  p,.msg,.body { font-size:18px; line-height:1.6; }
+  .row { gap:10px; }
+  button,button.wide,input { font-size:19px; padding:15px 14px; min-height:56px; border-radius:16px; }
+  button { white-space:normal; }
+  .row:has(#pw) {flex-direction:column;}
+  #pw,#check { width:100%; flex:none; }
+  #pw { font-size:21px; text-align:center; }
+  #check {font-size:20px;}
+  .item b {font-size:20px;}
+  .item span {font-size:16px;}
+  .body,.msg {overflow-wrap:anywhere;white-space:pre-wrap;}
 </style>
+<script>
+(function(){
+  function fitReceiver(){
+    var w=window.innerWidth;
+    var touch=navigator.maxTouchPoints>0 || matchMedia('(pointer:coarse)').matches;
+    document.documentElement.style.zoom=touch && w>480 ? Math.min(3,w/412) : 1;
+  }
+  fitReceiver();
+  window.addEventListener('resize',fitReceiver);
+})();
+</script>
 <link rel="manifest" href="../prompt-app/manifest-receiver.json">
 <meta name="theme-color" content="#14213d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -140,7 +144,7 @@ function copyText(text, btn) {
 
 function studentView(err) {
   app.innerHTML = '<h1>프롬프트 받기</h1><p>선생님이 알려준 강의 암호를 입력하세요.</p>' +
-    '<div class="row"><input id="pw" placeholder="강의 암호"><button id="check">확인</button></div>' +
+    '<div class="row"><input id="pw" placeholder="강의 암호"><button id="check">프롬프트 받기</button></div>' +
     '<div class="status err" id="status">' + esc(err || '') + '</div><div id="receiveArea"></div>';
   document.getElementById('check').onclick = function () {
     studentPw = document.getElementById('pw').value.trim();
