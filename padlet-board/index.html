@@ -274,7 +274,7 @@ let api=params.get('api')||localStorage.getItem('board-api')||'';
 if(params.get('api'))localStorage.setItem('board-api',api);
 if(params.get('owner')==='1')localStorage.setItem('board-owner','1');
 const isOwner=()=>localStorage.getItem('board-owner')==='1';
-const APP_VERSION='2026-12-31-3';
+const APP_VERSION='2026-12-31-4';
 const cleanName=n=>{const v=String(n||'').trim();return v==='익명'?'':v;};
 const myName=()=>cleanName(localStorage.getItem('board-name'));
 let state={boards:[],folders:[]};
@@ -349,7 +349,10 @@ async function flushSave(){
 }
 function scheduleSave(ms){
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{saveTimer=null;flushSave();},ms==null?600:ms);
+  saveTimer=setTimeout(()=>{saveTimer=null;
+    if(window.requestIdleCallback)requestIdleCallback(()=>flushSave(),{timeout:3000});
+    else flushSave();
+  },ms==null?1200:ms);
 }
 function save(){
   saveDirty=true;
@@ -411,19 +414,22 @@ function cardHtml(p){
     <h3>${esc(p.title)}</h3>
     ${p.body?`<p>${linkify(p.body)}</p>`:''}
     <div class="cardfoot">
-      <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
-      <span class="meta">💬 ${(p.comments||[]).length}</span>
+      <button class="react ${localStorage.getItem('liked-'+p.id)&&(p.likes||0)>0?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}',this)">♥ ${p.likes||0}</button>
+      <span class="meta ccount">💬 ${(p.comments||[]).length}</span>
     </div>
     ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}</div>`).join('')}
     <div class="comment-add">
-      <input id="ci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}')">
-      <button onclick="addComment('${p.id}')">등록</button>
+      <input id="ci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',false,this)">
+      <button onclick="addComment('${p.id}',false,this)">등록</button>
     </div>
   </article>`;
 }
 function attachCardDrag(container){
   let dragEl=null;
   container.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('pointerdown',e=>{
+      card.draggable=!e.target.closest('button,input,textarea,a,.comment-add');
+    });
     card.addEventListener('dragstart',e=>{
       if(e.target.closest('input,textarea,button,a')){e.preventDefault();return;}
       dragEl=card;card.classList.add('dragging');renumber(container);
@@ -1093,21 +1099,23 @@ async function deletePost(id){
     await save();render();
   });
 }
-function likePost(id){
+function likePost(id,el){
   const p=board().posts.find(x=>x.id===id),key='liked-'+id;
   if(!p)return;
-  const liked=!!localStorage.getItem(key);
+  // 기기에 좋아요 표시만 남아 있고 숫자가 0이면 취소가 아니라 새로 누른 것으로 본다.
+  const liked=!!localStorage.getItem(key)&&(p.likes||0)>0;
   if(liked){p.likes=Math.max(0,(p.likes||0)-1);localStorage.removeItem(key);}
   else{p.likes=(p.likes||0)+1;localStorage.setItem(key,'1');}
-  // 전체 화면을 다시 그리지 않고 하트 버튼만 즉시 바꾼다.
-  document.querySelectorAll('[data-likeid="'+id+'"]').forEach(btn=>{
-    btn.classList.toggle('liked',!liked);
-    btn.textContent='♥ '+(p.likes||0);
-  });
+  const paint=btn=>{btn.classList.toggle('liked',!liked);btn.textContent='♥ '+(p.likes||0);};
+  if(el)paint(el);
+  document.querySelectorAll('[data-likeid="'+id+'"]').forEach(paint);
   save();
 }
-function addComment(id,fromView){
-  const input=$(fromView?'vci-'+id:'ci-'+id),text=input.value.trim();if(!text)return;
+function addComment(id,fromView,el){
+  const box=el&&el.closest?el.closest('.comment-add'):null;
+  const input=box?box.querySelector('input'):$(fromView?'vci-'+id:'ci-'+id);
+  if(!input)return;
+  const text=input.value.trim();if(!text)return;
   const p=board().posts.find(x=>x.id===id);
   if(!p)return;
   p.comments=p.comments||[];
@@ -1115,10 +1123,8 @@ function addComment(id,fromView){
   p.comments.push(c);
   input.value='';
   const html=`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}${fromView?`<div class="meta">${relTime(c.at)}</div>`:''}</div>`;
-  const addBox=input.closest('.comment-add');
-  if(addBox)addBox.insertAdjacentHTML('beforebegin',html);
-  // 카드 쪽 댓글 수도 바로 갱신
-  document.querySelectorAll('.card[data-postid="'+id+'"] .meta').forEach(m=>{m.textContent='💬 '+p.comments.length;});
+  if(box)box.insertAdjacentHTML('beforebegin',html);
+  document.querySelectorAll('.card[data-postid="'+id+'"] .ccount').forEach(m=>{m.textContent='💬 '+p.comments.length;});
   const h3=document.querySelector('.ov-side h3');
   if(fromView&&h3)h3.textContent='댓글 '+p.comments.length;
   save();
@@ -1142,11 +1148,11 @@ function openPostView(id){
     </div>
     <div class="ov-side">
       <button class="pillbtn" style="width:100%;margin-bottom:10px" onclick="downloadPost('${p.id}')">⬇ 게시물 다운로드</button>
-      <button class="react ${localStorage.getItem('liked-'+p.id)?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
+      <button class="react ${localStorage.getItem('liked-'+p.id)&&(p.likes||0)>0?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}',this)">♥ ${p.likes||0}</button>
       <h3>댓글 ${(p.comments||[]).length}</h3>
       ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
-      <div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true)">
-      <button onclick="addComment('${p.id}',true)">등록</button></div>
+      <div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true,this)">
+      <button onclick="addComment('${p.id}',true,this)">등록</button></div>
     </div></div>`;
   $('overlay').classList.add('open');
 }
