@@ -60,10 +60,14 @@ a{color:#1565c0;word-break:break-all}
 .section{flex:0 0 320px;width:320px;scroll-snap-align:start}
 .sec-head{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.55);border-radius:12px;padding:10px 12px;margin-bottom:14px;cursor:grab;user-select:none;-webkit-user-select:none}
 .sec-head:active{cursor:grabbing}
-.sec-name{flex:1;min-width:0;border:0;background:transparent;font-size:18px;font-weight:800;padding:2px 4px;border-radius:8px}
+.sec-name{-webkit-touch-callout:none;flex:1;min-width:0;border:0;background:transparent;font-size:18px;font-weight:800;padding:2px 4px;border-radius:8px}
 .sec-name:focus{background:#fff;outline:2px solid #ffb703}
 .sec-plus{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(255,255,255,.8);font-size:22px;line-height:1}
-.section.dragging{opacity:.85;z-index:5;position:relative}
+.section.dragging{opacity:.92;z-index:50;position:relative;will-change:transform}
+.section.lifted .sec-head{background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);outline:3px solid #e91e63;cursor:grabbing}
+.section.lifted .card{box-shadow:0 14px 34px rgba(0,0,0,.28)}
+body.sec-dragging{overflow:hidden;overscroll-behavior:none}
+body.sec-dragging .sections{scroll-snap-type:none}
 .ghost-sec{flex:0 0 240px;border:2px dashed rgba(0,0,0,.3);border-radius:14px;background:rgba(255,255,255,.3);padding:22px;font-weight:800;font-size:16px}
 /* 카드 */
 .card{background:#fff;border-radius:14px;padding:15px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.14);overflow:hidden;position:relative}
@@ -435,7 +439,7 @@ function renderBoardBody(){
     $('main').innerHTML=`<div class="sections" id="sections">${b.sections.map(s=>{
       const posts=filteredPosts(b).filter(p=>p.sectionId===s.id).sort((a,c)=>a.ord-c.ord);
       return `<section class="section" data-secid="${s.id}">
-        <div class="sec-head" data-secid="${s.id}" title="잡아서 좌우로 옮길 수 있어요">
+        <div class="sec-head" data-secid="${s.id}" title="길게 눌러 좌우로 옮길 수 있어요">
           <input class="sec-name" id="secname-${s.id}" value="${esc(s.title)}" placeholder="섹션 이름" ${isOwner()?'':'readonly'} onchange="renameSectionTo('${s.id}',this.value)">
           <button class="sec-plus" onclick="openComposer('','${s.id}')" title="이 섹션에 게시물 추가">+</button></div>
         <div class="sec-cards" data-secid="${s.id}">${posts.map(cardHtml).join('')}</div>
@@ -575,42 +579,104 @@ async function renameSectionTo(id,title){
   s.title=title.trim();await save();
 }
 function attachSectionDrag(){
-  document.querySelectorAll('.sec-head').forEach(head=>{
-    head.addEventListener('contextmenu',e=>{if(isOwner()){e.preventDefault();openSectionMenu(head.dataset.secid);}});
-    head.addEventListener('pointerdown',e=>{
-      if(e.target.closest('.sec-plus')||e.target.closest('input'))return;
-      const secEl=head.closest('.section'),wrap=$('sections');
-      const startX=e.clientX;let dragging=false;
-      const move=ev=>{
-        const dx=ev.clientX-startX;
-        if(!dragging&&Math.abs(dx)<8)return;
-        dragging=true;secEl.classList.add('dragging');
-        secEl.style.transform=`translateX(${dx}px)`;
+  document.querySelectorAll('.section').forEach(secEl=>{
+    const head=secEl.querySelector('.sec-head');
+    if(!head)return;
+    head.addEventListener('contextmenu',e=>{
+      // 길게 누르기(터치·펜) 중에는 섹션 메뉴가 열리지 않게 막고, 마우스 우클릭만 메뉴를 연다.
+      if(secEl.dataset.longPress==='1'||head.dataset.pointerType==='touch'||head.dataset.pointerType==='pen'){e.preventDefault();return;}
+      if(isOwner()){e.preventDefault();openSectionMenu(head.dataset.secid);}
+    });
+    secEl.addEventListener('pointerdown',e=>{
+      if(e.button!==undefined&&e.button!==0)return;
+      // + 버튼, 카드, 댓글·버튼·링크 위에서는 시작하지 않는다. 섹션 이름 칸은 길게 누르기 대상에 포함한다.
+      if(e.target.closest('.sec-plus')||e.target.closest('.card')||e.target.closest('button,textarea,a,select'))return;
+      if(e.target.closest('input')&&!e.target.closest('.sec-name'))return;
+      const wrap=$('sections');if(!wrap)return;
+      const startX=e.clientX,startY=e.clientY,startScroll=wrap.scrollLeft;
+      let lifted=false,lastX=e.clientX,autoTimer=null,shift=0;
+      head.dataset.pointerType=e.pointerType||'mouse';
+      const applyTransform=()=>{
+        const dx=(lastX-startX)+(wrap.scrollLeft-startScroll)-shift;
+        secEl.style.transform=`translateX(${dx}px) scale(1.03) rotate(.6deg)`;
+      };
+      const reorder=()=>{
         const r=secEl.getBoundingClientRect(),mid=r.left+r.width/2;
         const sibs=[...wrap.querySelectorAll('.section:not(.dragging)')];
         for(const sib of sibs){
           const sr=sib.getBoundingClientRect();
-          if(mid<sr.left+sr.width/2){if(secEl.nextElementSibling!==sib)wrap.insertBefore(secEl,sib);break;}
-          if(sib===sibs[sibs.length-1]&&mid>sr.left+sr.width/2)wrap.insertBefore(secEl,wrap.querySelector('.ghost-sec'));
+          let target=null;
+          if(mid<sr.left+sr.width/2){if(secEl.nextElementSibling!==sib)target=sib;}
+          else if(sib===sibs[sibs.length-1])target=wrap.querySelector('.ghost-sec');
+          if(target!==null|| (sib===sibs[sibs.length-1]&&mid>sr.left+sr.width/2)){
+            const before=secEl.getBoundingClientRect().left;
+            wrap.insertBefore(secEl,target);
+            // 자리 이동으로 생긴 레이아웃 이동만큼 보정해 손가락 위치에서 튀지 않게 한다.
+            shift+=secEl.getBoundingClientRect().left-before;
+            applyTransform();
+            break;
+          }
+          if(mid<sr.left+sr.width/2)break;
         }
-        const wr=wrap.getBoundingClientRect();
-        if(ev.clientX<wr.left+40)wrap.scrollLeft-=12;
-        if(ev.clientX>wr.right-40)wrap.scrollLeft+=12;
       };
-      const up=async()=>{
+      const paint=()=>{applyTransform();reorder();};
+      const edgeScroll=()=>{
+        const wr=wrap.getBoundingClientRect();
+        let step=0;
+        if(lastX<wr.left+56)step=-14;
+        else if(lastX>wr.right-56)step=14;
+        if(step){wrap.scrollLeft+=step;paint();}
+      };
+      const lift=()=>{
+        lifted=true;
+        secEl.dataset.longPress='1';
+        secEl.classList.add('dragging','lifted');
+        document.body.classList.add('sec-dragging');
+        if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+        if(navigator.vibrate)navigator.vibrate(30);
+        paint();
+        autoTimer=setInterval(edgeScroll,16);
+      };
+      const timer=setTimeout(lift,450);
+      const move=ev=>{
+        lastX=ev.clientX;
+        if(!lifted){
+          // 길게 누르기 전에 움직이면 스크롤·이름 변경으로 넘긴다.
+          if(Math.hypot(ev.clientX-startX,ev.clientY-startY)>10)cleanup(false);
+          return;
+        }
+        ev.preventDefault();
+        paint();
+      };
+      const blockTouch=ev=>{if(lifted)ev.preventDefault();};
+      const cleanup=async finish=>{
+        clearTimeout(timer);
+        if(autoTimer)clearInterval(autoTimer);
         document.removeEventListener('pointermove',move);
         document.removeEventListener('pointerup',up);
-        document.removeEventListener('pointercancel',up);
-        if(!dragging)return;
-        secEl.classList.remove('dragging');secEl.style.transform='';
+        document.removeEventListener('pointercancel',cancel);
+        document.removeEventListener('touchmove',blockTouch);
+        if(!lifted)return;
+        secEl.classList.remove('dragging','lifted');
+        document.body.classList.remove('sec-dragging');
+        secEl.style.transform='';
+        // 놓은 직후 클릭이 이름 칸 포커스로 이어지지 않게 한 번 막는다.
+        const swallow=ce=>{ce.preventDefault();ce.stopPropagation();};
+        document.addEventListener('click',swallow,{capture:true,once:true});
+        setTimeout(()=>{document.removeEventListener('click',swallow,{capture:true});delete secEl.dataset.longPress;},350);
+        if(!finish)return;
         const b=board();if(!b)return;
         const order=[...wrap.querySelectorAll('.section')].map(el=>el.dataset.secid);
         b.sections.sort((a,c)=>order.indexOf(a.id)-order.indexOf(c.id));
+        b.updatedAt=Date.now();
         await save();render();
       };
-      document.addEventListener('pointermove',move);
+      const up=()=>cleanup(true);
+      const cancel=()=>cleanup(false);
+      document.addEventListener('pointermove',move,{passive:false});
       document.addEventListener('pointerup',up);
-      document.addEventListener('pointercancel',up);
+      document.addEventListener('pointercancel',cancel);
+      document.addEventListener('touchmove',blockTouch,{passive:false});
     });
   });
 }
