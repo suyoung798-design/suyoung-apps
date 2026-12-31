@@ -1,5 +1,5 @@
-// force-refresh-2026-12-29
-const CACHE_VERSION='force-refresh-2026-12-29';
+// buttons-top-2026-12-31
+const CACHE_VERSION='buttons-top-2026-12-31';
 self.addEventListener('install',e=>{e.waitUntil(self.skipWaiting());});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{

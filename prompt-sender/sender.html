@@ -67,6 +67,11 @@
   .row button { flex-shrink:0; }
   .wrap { overflow-wrap:anywhere; }
   html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  /* buttons-top-2026-12-31 */
+  .top-actions { margin: 0 0 14px; }
+  .top-actions .row { flex-wrap: wrap; }
+  .top-actions button { min-width: 0; }
+  @media (max-width: 480px) { .top-actions button { padding: 15px 12px; } }
 </style>
 <script>
 (function(){
@@ -223,9 +228,9 @@ function teacherListView(status) {
 }
 function sentenceView() {
   app.innerHTML = '<h1>보낼 문장 쓰기</h1>' +
+    '<div class="top-actions"><div class="row"><button class="sub" id="back">뒤로</button><button id="send" style="flex:1">보내기</button></div></div>' +
     '<textarea id="text" placeholder="수강생에게 보낼 문장을 쓰세요">' + esc(state.session.sentence || '') + '</textarea>' +
-    '<div class="status" id="status"></div>' +
-    '<div class="row"><button class="sub" id="back">뒤로</button><button id="send" style="flex:1">보내기</button></div>';
+    '<div class="status" id="status"></div>';
   document.getElementById('back').onclick = function () { teacherListView(); };
   document.getElementById('send').onclick = function () {
     var text = document.getElementById('text').value.trim();
@@ -239,13 +244,13 @@ function sentenceView() {
 function teacherDetailView(p) {
   var sent = state.session.sentIds.indexOf(p.id) >= 0;
   app.innerHTML = '<h1>' + esc(p.title) + '</h1>' +
-    (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
-    '<div class="body">' + esc(p.body) + '</div><div class="status" id="status"></div>' +
-    '<div class="row"><button class="sub" id="back">뒤로</button>' +
+    '<div class="top-actions"><div class="row"><button class="sub" id="back">뒤로</button>' +
     '<button id="copy" style="flex:1">복사하기</button>' +
     '<button id="send" style="flex:1">' + (sent ? '보내기 취소' : '보내기') + '</button></div>' +
     '<div class="row"><button class="sub" id="edit" style="flex:1">수정</button>' +
-    '<button class="sub" id="del" style="flex:1">삭제</button></div>';
+    '<button class="sub" id="del" style="flex:1">삭제</button></div></div>' +
+    (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
+    '<div class="body">' + esc(p.body) + '</div><div class="status" id="status"></div>';
   document.getElementById('back').onclick = function () { teacherListView(); };
   document.getElementById('copy').onclick = function () { copyText(p.body, this); };
   document.getElementById('send').onclick = function () {
@@ -271,6 +276,7 @@ function saveView(p) {
   var isNew = !p;
   p = p || { title: '', body: '', keywords: '', category: state.categories.concat(["윤리", "소상공인"])[0], imageUrl: null };
   app.innerHTML = '<h1>' + (isNew ? '프롬프트 저장' : '프롬프트 수정') + '</h1>' +
+    '<div class="top-actions"><div class="row"><button class="sub" id="back">뒤로</button><button id="save" style="flex:1">저장하기</button></div></div>' +
     '<label>제목</label><input id="title" value="' + esc(p.title) + '">' +
     '<label>프롬프트 내용</label><textarea id="body">' + esc(p.body) + '</textarea>' +
     '<label>키워드 (띄어쓰기로 구분)</label><input id="keywords" value="' + esc(p.keywords || '') + '">' +
@@ -279,8 +285,7 @@ function saveView(p) {
     }).join('') + '</select>' +
     '<label>대표 사진 (선택)</label><input id="photo" type="file" accept="image/*">' +
     (p.imageUrl ? '<img class="bigimg" src="' + esc(p.imageUrl) + '">' : '') +
-    '<div class="status" id="status"></div>' +
-    '<div class="row"><button class="sub" id="back">뒤로</button><button id="save" style="flex:1">저장하기</button></div>';
+    '<div class="status" id="status"></div>';
   document.getElementById('back').onclick = function () { teacherListView(); };
   document.getElementById('save').onclick = function () {
     var btn = this; btn.disabled = true; btn.textContent = '저장 중…';
@@ -331,7 +336,7 @@ teacherKey=''; loadTeacher();
     var refreshing=false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(refreshing)return; refreshing=true;
-      try{ if(sessionStorage.getItem('swRefreshed')==='force-refresh-2026-12-29')return; sessionStorage.setItem('swRefreshed','force-refresh-2026-12-29'); }catch(e){}
+      try{ if(sessionStorage.getItem('swRefreshed')==='buttons-top-2026-12-31')return; sessionStorage.setItem('swRefreshed','buttons-top-2026-12-31'); }catch(e){}
       location.reload();
     });
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
