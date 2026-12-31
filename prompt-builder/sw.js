@@ -1,4 +1,4 @@
-const CACHE = "prompt-builder-2026-12-31-2";
+const CACHE = "prompt-builder-2027-01-01-1";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])).then(() => self.skipWaiting()));
 });
