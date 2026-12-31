@@ -18,18 +18,19 @@
 :root{--blue:#1d6fe0;--blue-d:#1559b8;--mint:#e6f4f1;--sky:#e8f1fd;--ink:#243044;--mut:#5b6b82;--line:#d8e2ef;--yel:#ffd23e;--bg:#f4f8fc;--card:#fff;--r:16px}
 html{font-size:16px}
 body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-header{background:linear-gradient(135deg,#1d6fe0,#12a5a0);color:#fff;padding:20px 16px 16px;text-align:center}
-header h1{margin:0;font-size:1.7rem;letter-spacing:-.5px}
-header p{margin:4px 0 0;font-size:1rem;opacity:.95}
-.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 90px}
+header{position:relative;background:linear-gradient(135deg,#1d6fe0,#12a5a0);color:#fff;padding:13px 16px 11px;text-align:center}
+header h1{margin:0;font-size:1.5rem;letter-spacing:-.5px}
+header p{margin:2px 0 0;font-size:.95rem;opacity:.95}
+#installBtn{position:absolute;top:10px;right:10px;border:1.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:7px 12px;min-height:38px;font-size:.9rem;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:12px 12px 110px}
 .layout{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:980px){.layout{grid-template-columns:1.15fr .85fr;align-items:start}.result-col{position:sticky;top:12px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(29,111,224,.06)}
+@media(min-width:980px){.layout{grid-template-columns:1.15fr .85fr;align-items:start}.result-col{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:2px}#result{max-height:42vh}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(29,111,224,.06)}
 .card h2{margin:0 0 10px;font-size:1.12rem}
 .card h2 .step{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font-size:.95rem;margin-right:7px;vertical-align:-3px}
 .hint{color:var(--mut);font-size:.92rem;margin:0 0 10px}
-.modebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.modebar .sp{flex:1}
+.modebar{display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap}
+.modebar .btn{flex:1 1 0;min-height:50px}
 button{font-family:inherit;font-size:1rem;cursor:pointer}
 .btn{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px 16px;min-height:48px;font-weight:600}
 .btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -38,11 +39,15 @@ button{font-family:inherit;font-size:1rem;cursor:pointer}
 .btn:active{transform:scale(.98)}
 .menus{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:700px){.menus{grid-template-columns:repeat(3,1fr)}}
-.menu-btn{border:2px solid var(--line);background:var(--sky);border-radius:var(--r);padding:16px 8px;min-height:92px;font-size:1.08rem;font-weight:700;color:var(--ink)}
-.menu-btn .ic{display:block;font-size:1.7rem;margin-bottom:4px}
+.menu-btn{position:relative;border:2px solid var(--line);background:var(--sky);border-radius:var(--r);padding:14px 8px;min-height:88px;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.menu-btn .ic{display:flex;justify-content:center;margin-bottom:5px;color:var(--blue)}
+.menu-btn .ic svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu-btn .check{display:none;position:absolute;top:7px;right:9px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);font-size:.85rem;line-height:22px;font-weight:900}
+.menu-btn.on .check{display:block}
+.menu-btn.on .ic{color:#fff}
 .menu-btn.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
-.menu-wide{grid-column:1/-1;min-height:64px;background:var(--mint)}
-.menu-wide .ic{display:inline;font-size:1.3rem;margin-right:6px}
+.menu-wide{grid-column:1/-1;min-height:60px;background:var(--mint);display:flex;align-items:center;justify-content:center;gap:8px}
+.menu-wide .ic{display:inline-flex;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;min-height:46px;font-size:1rem;color:var(--ink)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
@@ -57,8 +62,14 @@ input:focus,textarea:focus,select:focus{outline:3px solid #bcd7fb;border-color:v
 .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btnrow .btn{flex:1 1 auto}
 .notice{background:#fff7d6;border:1px solid #ecd27a;border-radius:12px;padding:10px 14px;margin-top:10px;display:none}
-.privacy{background:var(--mint);border-radius:12px;padding:10px 14px;font-size:.94rem;margin-top:10px}
-.airow{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.privacy{background:var(--mint);border-radius:10px;padding:8px 12px;font-size:.94rem;margin-top:9px}
+.privacy summary{cursor:pointer;font-weight:600;list-style:none}
+.privacy summary::-webkit-details-marker{display:none}
+.privacy .more{margin-top:6px;color:var(--mut);font-size:.9rem}
+.toggle-btn{border:2px dashed var(--line);background:#fff;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:700;color:var(--blue);margin-top:10px}
+.airow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.airow .ai-btn{flex:0 1 calc(33.333% - 6px);min-width:96px}
+@media(min-width:980px){.airow .ai-btn{flex:1 1 calc(20% - 7px)}}
 .ai-btn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;min-height:56px;font-weight:700;color:var(--ink);text-decoration:none;text-align:center;display:block}
 .ai-btn small{display:block;font-weight:400;color:var(--mut);font-size:.8rem}
 .follow{display:flex;flex-wrap:wrap;gap:8px}
@@ -89,8 +100,9 @@ footer a{color:var(--blue);font-weight:700}
 </head>
 <body>
 <header>
-  <h1>🧩 AI 프롬프트 조립기</h1>
+  <h1>AI 프롬프트 조립기</h1>
   <p>버튼 몇 번으로 완성하는 나만의 AI 프롬프트</p>
+  <button class="hidden" id="installBtn" type="button">앱 설치</button>
 </header>
 <div class="wrap">
   <div id="classBanner"></div>
@@ -98,17 +110,14 @@ footer a{color:var(--blue);font-weight:700}
     <div class="input-col">
       <section class="card">
         <div class="modebar">
-          <b>사용 방법</b>
-          <button class="btn on" id="modeBeginner" type="button">🌱 초보자 모드</button>
-          <button class="btn" id="modeExpert" type="button">🎓 전문가 모드</button>
-          <span class="sp"></span>
-          <button class="btn hidden" id="installBtn" type="button">📱 앱 설치</button>
+          <button class="btn on" id="modeBeginner" type="button">초보자 모드</button>
+          <button class="btn" id="modeExpert" type="button">전문가 모드</button>
         </div>
-        <p class="hint" style="margin:10px 0 0">메뉴를 고르고 주제만 적으면 프롬프트가 바로 완성돼요. 생성 버튼을 누를 필요가 없어요.</p>
+        <p class="hint" style="margin:9px 0 0">메뉴를 고르고 주제만 적으면 프롬프트가 바로 완성돼요.</p>
       </section>
 
       <section class="card">
-        <h2><span class="step">1</span>무엇을 만들까요?</h2>
+        <h2><span class="step"></span>무엇을 만들까요?</h2>
         <div class="menus" id="menus"></div>
         <div id="taskArea" class="hidden">
           <label class="f" id="taskLabel">세부 작업</label>
@@ -117,33 +126,38 @@ footer a{color:var(--blue);font-weight:700}
       </section>
 
       <section class="card" id="topicCard">
-        <h2><span class="step">2</span>주제를 적어 주세요</h2>
+        <h2><span class="step"></span>주제를 적어 주세요</h2>
         <input type="text" id="topic" placeholder="예: 겨울철 디지털 안전 무료 교육 안내" autocomplete="off">
         <p class="hint" id="topicHint" style="margin-top:8px"></p>
-        <div class="privacy">🔒 주민등록번호·전화번호·계좌번호 같은 개인정보와 회사 내부 기밀은 입력하지 마세요. 입력한 내용은 외부 서버로 전송되지 않아요.</div>
+        <details class="privacy"><summary>🔒 개인정보 및 내부 기밀정보는 입력하지 마세요. <span style="color:var(--blue)">자세히</span></summary><div class="more">주민등록번호·전화번호·계좌번호 같은 개인정보와 회사 내부 기밀은 입력하지 마세요. 입력한 내용은 외부 서버로 전송되지 않고, 저장은 이 기기 안에서만 이뤄져요.</div></details>
       </section>
 
       <section class="card">
-        <h2><span class="step">3</span>누구를 위한 내용인가요?</h2>
+        <h2><span class="step"></span>누구를 위한 내용인가요?</h2>
         <div class="chips" id="targets"></div>
         <input type="text" id="targetCustom" class="hidden" placeholder="대상을 직접 적어 주세요. 예: 50대 자영업자" style="margin-top:10px">
       </section>
 
-      <section class="card" id="condCard">
-        <h2><span class="step">4</span>조건을 골라 주세요</h2>
+      <p class="hint" id="condGuide" style="text-align:center;padding:4px 0">작업을 선택하면 필요한 조건과 출력 형식이 나타나요.</p>
+      <section class="card hidden" id="condCard">
+        <h2><span class="step"></span>추가 조건 <span style="font-weight:400;color:var(--mut);font-size:.92rem">(선택)</span></h2>
         <p class="hint">필요한 것만 눌러 주세요. 안 고르면 프롬프트에 들어가지 않아요.</p>
         <div class="chips" id="conds"></div>
         <div id="fields" class="grid2"></div>
+        <button class="toggle-btn hidden" id="condToggle" type="button">조건 더 보기</button>
       </section>
 
-      <section class="card">
-        <h2><span class="step">5</span>어떤 형식으로 받을까요?</h2>
-        <div class="chips" id="formats"></div>
-        <input type="text" id="formatCustom" class="hidden" placeholder="원하는 형식을 직접 적어 주세요" style="margin-top:10px">
+      <section class="card hidden" id="formatCard">
+        <h2><span class="step"></span>어떤 형식으로 받을까요? <span style="font-weight:400;color:var(--mut);font-size:.92rem">(선택)</span></h2>
+        <div id="formatBody">
+          <div class="chips" id="formats"></div>
+          <input type="text" id="formatCustom" class="hidden" placeholder="원하는 형식을 직접 적어 주세요" style="margin-top:10px">
+        </div>
+        <button class="toggle-btn hidden" id="formatToggle" type="button">출력 형식 고르기</button>
       </section>
 
       <section class="card hidden" id="expertCard">
-        <h2>🎓 전문가 설정</h2>
+        <h2><span class="step"></span>전문가 설정</h2>
         <label class="f">AI 역할</label>
         <div class="chips" id="roles"></div>
         <input type="text" id="roleCustom" class="hidden" placeholder="역할을 직접 적어 주세요. 예: 20년 경력의 세무 전문가" style="margin-top:10px">
@@ -188,7 +202,7 @@ footer a{color:var(--blue);font-weight:700}
         <input type="text" id="tTopic" placeholder="예: 우리 가게 겨울 할인 행사">
         <label class="f">실습 안내 문구</label>
         <input type="text" id="tNote" placeholder="예: 주제에 우리 가게 이름을 넣어 보세요">
-        <p class="hint" style="margin-top:10px">기본 조건은 위 4단계에서 고른 조건이 그대로 들어갑니다.</p>
+        <p class="hint" style="margin-top:10px">기본 조건은 위에서 고른 조건이 그대로 들어갑니다.</p>
         <div class="btnrow">
           <button class="btn primary" id="makeLink" type="button">실습 링크·QR 만들기</button>
         </div>
@@ -223,8 +237,8 @@ footer a{color:var(--blue);font-weight:700}
         <div class="btnrow">
           <button class="btn hidden" id="restoreBtn" type="button">원본으로 되돌리기</button>
           <button class="btn" id="favBtn" type="button">⭐ 즐겨찾기</button>
-          <button class="btn" id="resetBtn" type="button">초기화</button>
-          <button class="btn" id="newBtn" type="button">새 프롬프트</button>
+          <button class="btn" id="resetBtn" type="button">입력 내용 지우기</button>
+          <button class="btn" id="newBtn" type="button">새 작업 시작</button>
         </div>
         <p class="hint" style="margin-top:10px">완성된 프롬프트는 직접 고칠 수 있어요. 고친 뒤에는 선택을 바꿔도 덮어쓰지 않아요.</p>
       </section>
@@ -276,13 +290,13 @@ const AI_EXTRA={
  image:[{n:"Adobe Firefly",u:"https://firefly.adobe.com/",s:"이미지 생성"},{n:"Ideogram",u:"https://ideogram.ai/",s:"글자 있는 이미지"},{n:"Leonardo",u:"https://leonardo.ai/",s:"이미지 생성"}],
  video:[{n:"Runway",u:"https://runwayml.com/",s:"영상 생성"},{n:"Pika",u:"https://pika.art/",s:"영상 생성"},{n:"Luma",u:"https://lumalabs.ai/",s:"영상 생성"}]};
 const MENUS=[
-{id:"doc",name:"문서·업무",icon:"📄",role:"행정 업무 전문가",ex:"겨울철 디지털 안전 무료 교육 안내",
+{id:"doc",name:"문서·업무",icon:"doc",role:"행정 업무 전문가",ex:"겨울철 디지털 안전 무료 교육 안내",
  tasks:["공지문","보고서","보도자료","이메일","회의록","기획서","업무계획서","제안서"],
  formats:["일반 문장","목록","번호 목록","표","체크리스트","단계별 설명","보고서"],
  conds:[["핵심 내용 먼저","핵심 내용을 맨 앞에 먼저 작성해 줘."],["공식적인 문체","공식적인 문체로 작성해 줘."],["사실관계 기반","사실관계에 기반해 작성하고, 확인되지 않은 내용은 사실처럼 쓰지 마."],["날짜·장소 구분","날짜와 장소를 명확히 구분해 적어 줘."],["실행 항목 포함","해야 할 실행 항목을 포함해 줘."],["담당자·일정 구분","담당자와 일정을 구분해 정리해 줘."],["없는 정보 만들지 않기","제공되지 않은 정보는 임의로 작성하지 마."]],
  fields:[{id:"when",label:"날짜·장소 (있으면)",type:"text",ph:"예: 1월 15일 오후 2시, 시청 대강당",tpl:"일정과 장소는 \"{v}\"이야. 정확히 반영해 줘."}],
  follow:["공식 문서 문체로 다듬어 줘.","날짜·장소·담당자가 빠졌는지 확인해 줘."]},
-{id:"promo",name:"홍보·마케팅",icon:"📣",role:"마케팅 전문가",ex:"전통시장 겨울맞이 할인 행사",
+{id:"promo",name:"홍보·마케팅",icon:"promo",role:"마케팅 전문가",ex:"전통시장 겨울맞이 할인 행사",
  tasks:["블로그 글","인스타그램 글","유튜브 제목","썸네일 문구","광고 문구","상품 소개","GEO·AEO 콘텐츠"],
  formats:["일반 문장","목록","번호 목록","표","Q&A","체크리스트"],
  conds:[["과장·낚시 금지","과장되거나 낚시성 표현은 사용하지 마."],["중복 표현 금지","서로 중복되지 않는 표현을 사용해 줘."],["행동 유도 문구","읽은 사람이 바로 행동할 수 있는 유도 문구를 포함해 줘."],["해시태그 포함","관련 해시태그를 5개 이내로 포함해 줘."],["검색 의도 반영","사람들이 검색할 때 쓰는 표현과 검색 의도를 반영해 줘."],["질문·답변 구조","GEO·AEO를 고려해 질문과 답변 구조로 작성해 줘."],["불필요한 홍보 제외","불필요한 홍보 표현은 제외해 줘."],["없는 정보 만들지 않기","제공하지 않은 일정이나 장소, 가격은 임의로 작성하지 마."]],
@@ -290,7 +304,7 @@ const MENUS=[
          {id:"thumbLen",label:"썸네일 문구 글자 수",type:"number",ph:"예: 8",tpl:"각 제목에 어울리는 {v}자 이내의 썸네일 문구를 함께 작성해 줘."},
          {id:"keyword",label:"핵심 키워드",type:"text",ph:"예: 스마트폰 AI 교육",tpl:"핵심 키워드는 \"{v}\"이야. 자연스럽게 포함해 줘."}],
  follow:["제목을 더 매력적으로 변경해 줘.","과장된 표현을 제거해 줘.","고객의 관점에서 다시 작성해 줘.","검색 의도에 맞는 Q&A를 추가해 줘."]},
-{id:"image",name:"이미지 제작",icon:"🎨",role:"이미지 디자이너",ex:"전통시장의 겨울맞이 할인 행사 포스터",
+{id:"image",name:"이미지 제작",icon:"image",role:"이미지 디자이너",ex:"전통시장의 겨울맞이 할인 행사 포스터",
  tasks:["포스터","전단지","카드뉴스","썸네일","인물 사진","제품 사진","일러스트"],
  formats:["일반 문장","목록","단계별 설명"],
  conds:[["실제 사진처럼","실제 사진과 같은 사실적인 표현으로 만들어 줘."],["밝고 선명하게","밝고 선명한 색감으로 표현해 줘."],["여백 충분히","글자를 넣을 수 있게 여백을 충분히 둬."],["손가락·얼굴 오류 방지","손가락 개수와 얼굴 형태가 자연스럽게 나오게 해 줘."],["참조 이미지 활용","첨부한 참조 이미지의 인물과 분위기를 유지해 줘."]],
@@ -304,7 +318,7 @@ const MENUS=[
          {id:"textIn",label:"이미지 속 글자",type:"select",opts:["글자 없이","제목 글자 포함","글자 넣을 빈자리만"],tpl:"이미지 속 글자는 \"{v}\" 방식으로 해 줘."},
          {id:"excludeImg",label:"제외할 요소",type:"text",ph:"예: 워터마크, 흐릿한 배경",tpl:"다음 요소는 제외해 줘: {v}"}],
  follow:["인물의 얼굴과 정체성은 그대로 유지해 줘.","배경만 변경해 줘.","텍스트를 더 크게 표현해 줘.","구도와 색상을 유지하고 지정한 부분만 수정해 줘."]},
-{id:"video",name:"영상 제작",icon:"🎬",role:"영상 제작 전문가",ex:"스마트폰 AI 활용법을 소개하는 30초 쇼츠",
+{id:"video",name:"영상 제작",icon:"video",role:"영상 제작 전문가",ex:"스마트폰 AI 활용법을 소개하는 30초 쇼츠",
  tasks:["영상 기획","유튜브 대본","쇼츠","릴스","영상 생성 프롬프트","스토리보드"],
  formats:["단계별 설명","표","스토리보드","목록","일반 문장"],
  conds:[["첫 3초 시선 집중","첫 3초에 시선을 붙잡는 장면이나 문구로 시작해 줘."],["자막 포함","장면마다 자막 문구를 포함해 줘."],["내레이션 포함","내레이션 대사를 포함해 줘."],["배경음악 설명","어울리는 배경음악 분위기를 설명해 줘."],["마무리 문구","마지막에 기억에 남는 마무리 문구를 넣어 줘."],["장면별 프롬프트","장면별로 나눠 영상 생성 프롬프트를 작성해 줘."],["카메라 움직임","장면마다 카메라 움직임을 적어 줘."]],
@@ -314,7 +328,7 @@ const MENUS=[
          {id:"scenes",label:"장면 수",type:"number",ph:"예: 5",tpl:"장면은 {v}개로 나눠 줘."},
          {id:"action",label:"인물의 행동",type:"text",ph:"예: 스마트폰을 들고 웃으며 설명",tpl:"인물의 행동은 \"{v}\"으로 해 줘."}],
  follow:["첫 3초의 시선 집중 요소를 강화해 줘.","장면별 프롬프트를 구분해 줘.","영상 길이에 맞게 대본을 수정해 줘."]},
-{id:"excel",name:"엑셀·데이터",icon:"📊",role:"엑셀 전문가",ex:"월별 매출 데이터를 상품별로 집계",
+{id:"excel",name:"엑셀·데이터",icon:"excel",role:"엑셀 전문가",ex:"월별 매출 데이터를 상품별로 집계",
  tasks:["엑셀 함수","데이터 분석","데이터 정리","표 작성","차트","업무 통계"],
  formats:["단계별 설명","표","목록","체크리스트","일반 문장"],
  conds:[["수식 설명 포함","사용한 수식이 어떻게 작동하는지 설명해 줘."],["예제 포함","간단한 예제 데이터로 보여 줘."],["단계별 사용법","초보자도 따라 할 수 있게 단계별로 설명해 줘."],["오류 처리","오류가 날 수 있는 경우와 해결 방법을 알려 줘."],["개인정보 보호","개인정보가 드러나지 않게 처리하는 방법을 포함해 줘."]],
@@ -322,7 +336,7 @@ const MENUS=[
          {id:"groupBy",label:"집계 기준",type:"text",ph:"예: 상품별, 월별",tpl:"집계 기준은 {v}으로 해 줘."},
          {id:"chart",label:"시각화 유형",type:"select",opts:["막대 차트","선 그래프","원형 차트","표만"],tpl:"결과는 {v}으로 보여 주는 방법도 알려 줘."}],
  follow:["함수를 더 간단하게 바꿔 줘.","오류가 나는 이유를 단계별로 알려 줘."]},
-{id:"edu",name:"교육·PPT",icon:"🎓",role:"교육 전문가",ex:"소상공인을 위한 생성형 AI 마케팅 교육",
+{id:"edu",name:"교육·PPT",icon:"edu",role:"교육 전문가",ex:"소상공인을 위한 생성형 AI 마케팅 교육",
  tasks:["강의계획서","강의안","교안","PPT 구성","학습자료","퀴즈","활동지"],
  formats:["표","단계별 설명","목록","체크리스트","슬라이드별 구성","Q&A"],
  conds:[["실습 포함","수강생이 직접 해 보는 실습을 포함해 줘."],["사례 포함","실제 활용 사례를 포함해 줘."],["퀴즈 포함","이해도를 확인할 퀴즈를 포함해 줘."],["학습 결과물","교육이 끝나면 수강생이 만들 결과물을 제시해 줘."],["단계별 난이도","쉬운 내용부터 단계적으로 난이도를 높여 줘."],["쉬운 용어","전문 용어는 쉽게 풀어 설명해 줘."]],
@@ -331,7 +345,7 @@ const MENUS=[
          {id:"slides",label:"슬라이드 수",type:"number",ph:"예: 15",tpl:"슬라이드는 {v}장 정도로 구성해 줘."},
          {id:"goal",label:"학습 목표",type:"text",ph:"예: 혼자 카드뉴스를 만들 수 있다",tpl:"학습 목표는 \"{v}\"이야."}],
  follow:["실습 시간을 더 늘려서 다시 구성해 줘.","퀴즈를 5개 더 만들어 줘.","슬라이드별 발표 대본을 써 줘."]},
-{id:"life",name:"일상생활·자유 작업",icon:"🌿",role:"",ex:"제주도 2박 3일 가족 여행 계획",wide:true,
+{id:"life",name:"일상생활·자유 작업",icon:"life",role:"",ex:"제주도 2박 3일 가족 여행 계획",wide:true,
  tasks:["여행 계획","취미·생활정보","아이디어 발굴","바이브코딩","웹앱 제작","자유 질문"],
  formats:["일반 문장","목록","번호 목록","표","체크리스트","단계별 설명","Q&A","코드"],
  conds:[["예산 고려","예산을 고려해 현실적인 방법으로 제안해 줘."],["일정 고려","일정을 고려해 무리 없는 계획으로 제안해 줘."],["초보자도 가능하게","처음 해 보는 사람도 따라 할 수 있게 설명해 줘."],["여러 안 비교","여러 가지 안을 비교해서 추천해 줘."]],
@@ -358,7 +372,7 @@ function iyaYa(w){return josa(w,"이야","야");}
 /* ---------- 상태 ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:"beginner",menu:null,task:"",target:"",targetCustom:"",format:"",formatCustom:"",
- role:"",roleCustom:"",purpose:"",purposeCustom:"",tone:"",toneCustom:"",conds:new Set(),fields:{},edited:false};
+ role:"",roleCustom:"",purpose:"",purposeCustom:"",tone:"",toneCustom:"",conds:new Set(),fields:{},edited:false,showMoreCond:false,showFormat:false};
 let generated="";
 function menu(){return MENUS.find(m=>m.id===S.menu)||null;}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
@@ -375,18 +389,41 @@ function chipRow(el,items,current,onPick,extra){
     const b2=document.createElement("button");b2.type="button";b2.className="chip"+(current==="__none"?" on":"");b2.textContent="지정 안 함";
     b2.onclick=()=>onPick(current==="__none"?"":"__none");el.appendChild(b2);}
 }
+const ICONS={
+doc:'<svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6M9 16h6"/></svg>',
+promo:'<svg viewBox="0 0 24 24"><path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v5a2 2 0 0 0 4 0v-4"/></svg>',
+image:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l5-5 4 4 3-3 6 6"/></svg>',
+video:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>',
+excel:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+edu:'<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 2 12 2 12 0v-5M22 9v6"/></svg>',
+life:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>'};
+const VERBS={"유튜브 제목":"추천해 줘","썸네일 문구":"추천해 줘","광고 문구":"추천해 줘","아이디어 발굴":"추천해 줘",
+"포스터":"제작해 줘","전단지":"제작해 줘","카드뉴스":"제작해 줘","썸네일":"제작해 줘","인물 사진":"제작해 줘","제품 사진":"제작해 줘","일러스트":"제작해 줘",
+"영상 생성 프롬프트":"생성해 줘","영상 기획":"기획해 줘","쇼츠":"기획해 줘","릴스":"기획해 줘","스토리보드":"구성해 줘",
+"데이터 분석":"분석해 줘","업무 통계":"분석해 줘","엑셀 함수":"만들어 줘","차트":"만들어 줘","데이터 정리":"정리해 줘","표 작성":"정리해 줘",
+"PPT 구성":"구성해 줘","교안":"구성해 줘","강의안":"구성해 줘","퀴즈":"만들어 줘","활동지":"만들어 줘","학습자료":"만들어 줘",
+"바이브코딩":"구현해 줘","웹앱 제작":"구현해 줘","여행 계획":"세워 줘","자유 질문":"답해 줘","취미·생활정보":"추천해 줘"};
+function verbFor(){return VERBS[S.task]||"작성해 줘";}
+function renumber(){
+  let n=0;
+  document.querySelectorAll(".step").forEach(el=>{
+    const card=el.closest("section,details");
+    const visible=card&&!card.classList.contains("hidden");
+    el.textContent=visible?++n:"";
+  });
+}
 function renderMenus(){
   const box=$("menus");box.innerHTML="";
   MENUS.forEach(m=>{
     const b=document.createElement("button");b.type="button";
     b.className="menu-btn"+(m.wide?" menu-wide":"")+(S.menu===m.id?" on":"");
-    b.innerHTML='<span class="ic">'+m.icon+"</span>"+esc(m.name);
+    b.innerHTML='<span class="check">✓</span><span class="ic">'+(ICONS[m.icon]||"")+"</span><span>"+esc(m.name)+"</span>";
     b.onclick=()=>selectMenu(m.id,true);
     box.appendChild(b);
   });
 }
 function selectMenu(id,scroll){
-  if(S.menu!==id){S.menu=id;S.task="";S.conds=new Set();S.fields={};S.format="";
+  if(S.menu!==id){S.menu=id;S.task="";S.conds=new Set();S.fields={};S.format="";S.showMoreCond=false;S.showFormat=false;
     const m=menu();if(m&&m.role&&!S.role)S.role=m.role;}
   renderAll();
   if(scroll)$("taskArea").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -400,16 +437,26 @@ function renderTasks(){
 }
 function renderConds(){
   const m=menu(),box=$("conds");box.innerHTML="";
-  $("condCard").classList.toggle("hidden",!m);
-  if(!m)return;
-  m.conds.forEach(([label])=>{
+  const show=!!(m&&S.task);
+  $("condCard").classList.toggle("hidden",!show);
+  $("condGuide").classList.toggle("hidden",show);
+  if(!show){$("fields").innerHTML="";return;}
+  const beginner=S.mode==="beginner";
+  const visibleConds=(beginner&&!S.showMoreCond)?m.conds.slice(0,3):m.conds;
+  visibleConds.forEach(([label])=>{
     const b=document.createElement("button");b.type="button";
     b.className="chip"+(S.conds.has(label)?" on":"");b.textContent=label;
     b.onclick=()=>{S.conds.has(label)?S.conds.delete(label):S.conds.add(label);renderConds();update();};
     box.appendChild(b);
   });
   const fb=$("fields");fb.innerHTML="";
-  m.fields.filter(f=>!f.taskIn||f.taskIn.includes(S.task)).forEach(f=>{
+  const allFields=m.fields.filter(f=>!f.taskIn||f.taskIn.includes(S.task));
+  const hasMore=m.conds.length>3||allFields.length>0;
+  const tg=$("condToggle");
+  tg.classList.toggle("hidden",!(beginner&&hasMore));
+  tg.textContent=S.showMoreCond?"조건 접기":"조건 더 보기";
+  tg.onclick=()=>{S.showMoreCond=!S.showMoreCond;renderConds();renumber();};
+  (beginner&&!S.showMoreCond?[]:allFields).forEach(f=>{
     const wrap=document.createElement("div");
     const lab=document.createElement("label");lab.className="f";lab.textContent=f.label;wrap.appendChild(lab);
     let inp;
@@ -423,8 +470,18 @@ function renderConds(){
 }
 function renderFormats(){
   const m=menu();
-  chipRow($("formats"),m?m.formats:[],S.format,v=>{S.format=v;renderFormats();update();},true);
+  const show=!!(m&&S.task);
+  $("formatCard").classList.toggle("hidden",!show);
+  if(!show)return;
+  chipRow($("formats"),m.formats,S.format,v=>{S.format=v;renderFormats();update();},true);
   $("formatCustom").classList.toggle("hidden",S.format!=="__custom");
+  const beginner=S.mode==="beginner";
+  const open=!beginner||S.showFormat||!!S.format;
+  $("formatBody").classList.toggle("hidden",!open);
+  const tg=$("formatToggle");
+  tg.classList.toggle("hidden",!beginner);
+  tg.textContent=open?"출력 형식 접기":"출력 형식 고르기";
+  tg.onclick=()=>{S.showFormat=!open;renderFormats();renumber();};
 }
 function renderExpert(){
   chipRow($("roles"),ROLES,S.role,v=>{S.role=v;renderExpert();update();},true);
@@ -468,8 +525,10 @@ function buildPrompt(){
   else if(target)main+="대상은 \""+target+"\"이야. ";
   if(topic&&batchim(topic)>=0)main+=topic+eulReul(topic)+" 주제로 ";
   else if(topic)main+="주제는 \""+topic+"\"이야. ";
-  if(batchim(obj)>=0)main+=obj+eulReul(obj)+" 작성해 줘.";
-  else main+="\""+obj+"\" 작성을 부탁해.";
+  const verb=verbFor();
+  if(obj==="자유 질문")main+="다음 질문에 답해 줘.";
+  else if(batchim(obj)>=0)main+=obj+eulReul(obj)+" "+verb+".";
+  else main+="\""+obj+"\" 항목을 "+verb+".";
   lines.push(main);
   if(S.mode==="expert"){
     const purpose=pickVal(S.purpose,S.purposeCustom);
@@ -487,7 +546,7 @@ function buildPrompt(){
   });
   if(S.mode==="expert"){
     const tone=pickVal(S.tone,S.toneCustom);
-    if(tone)conds.push(tone+" 작성해 줘.");
+    if(tone)conds.push("말투와 분위기는 "+tone+" 해 줘.");
     const len=$("length").value;if(len)conds.push("분량은 "+len+euroRo(len)+" 해 줘.");
     const must=$("must").value.trim();if(must)conds.push("다음 내용은 꼭 포함해 줘: "+must);
     const ex=$("exclude").value.trim();if(ex)conds.push("다음 내용은 제외해 줘: "+ex);
@@ -521,7 +580,7 @@ function update(){
   $("restoreBtn").classList.toggle("hidden",!S.edited);
   checkNotice();
 }
-function renderAll(){renderMenus();renderTasks();renderTargets();renderConds();renderFormats();renderExpert();renderAI();renderFollow();update();}
+function renderAll(){renderMenus();renderTasks();renderTargets();renderConds();renderFormats();renderExpert();renderAI();renderFollow();update();renumber();}
 /* ---------- 복사·저장 ---------- */
 async function copyText(text,msg){
   if(!text){toast("먼저 메뉴와 작업을 골라 주세요");return false;}
@@ -548,23 +607,31 @@ $("saveTxt").onclick=()=>{
   a.download="프롬프트_"+(S.task||"조립기")+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   toast("텍스트 파일로 저장했어요");
 };
+function hasInput(){
+  return !!($("topic").value.trim()||S.target||S.format||S.conds.size||Object.values(S.fields).some(v=>String(v).trim())||S.edited);
+}
 function resetAll(keepMenu){
   const menuId=keepMenu?S.menu:null;
-  S.task="";S.target="";S.format="";S.conds=new Set();S.fields={};S.edited=false;
+  const keepTask=keepMenu?S.task:"";
+  S.task=keepTask;S.target="";S.format="";S.conds=new Set();S.fields={};S.edited=false;S.showMoreCond=false;S.showFormat=false;
   S.purpose="";S.tone="";S.role=menuId?(menu()||{}).role||"":"";
   ["topic","targetCustom","formatCustom","roleCustom","purposeCustom","toneCustom","subTarget","background","reference","must","exclude","procedure","example","extra"].forEach(id=>$(id).value="");
   $("length").value="";S.menu=menuId;
   renderAll();window.scrollTo({top:0,behavior:"smooth"});
 }
-$("resetBtn").onclick=()=>{resetAll(true);toast("입력값을 초기화했어요");};
-$("newBtn").onclick=()=>{resetAll(false);toast("새 프롬프트를 시작해요");};
+$("resetBtn").onclick=()=>{
+  if(hasInput()&&!confirm("입력한 내용을 지울까요? 선택한 작업과 모드는 그대로 유지돼요."))return;
+  resetAll(true);toast("입력 내용을 지웠어요");};
+$("newBtn").onclick=()=>{
+  if(hasInput()&&!confirm("새 작업을 시작하면 지금 입력한 내용이 사라져요. 계속할까요?"))return;
+  resetAll(false);toast("새 작업을 시작해요");};
 /* 모드 */
 function setMode(mode){
   S.mode=mode;
   $("modeBeginner").classList.toggle("on",mode==="beginner");
   $("modeExpert").classList.toggle("on",mode==="expert");
   $("expertCard").classList.toggle("hidden",mode!=="expert");
-  update();
+  renderConds();renderFormats();update();renumber();
 }
 $("modeBeginner").onclick=()=>setMode("beginner");
 $("modeExpert").onclick=()=>setMode("expert");
