@@ -422,3 +422,28 @@
     showBooks(false);bookToggle.addEventListener('click',function(){showBooks(bookToggle.getAttribute('aria-expanded')!=='true')});
   }
 })();
+
+
+/* Match mobile hero panel heights using actual rendered dimensions.
+   The second panel includes the caption and the following credential strip. */
+(function(){
+  var grid=document.querySelector('.connector .hero-grid');
+  var copy=grid&&grid.querySelector('.hero-copy');
+  var proof=document.querySelector('.hero-proof');
+  if(!grid||!copy||!proof)return;
+  var mobile=window.matchMedia('(max-width:900px)');
+  var scheduled=false;
+  function sync(){
+    scheduled=false;
+    if(!mobile.matches){grid.style.removeProperty('--hero-visual-height');return;}
+    var target=Math.max(260,Math.round((copy.getBoundingClientRect().height-proof.getBoundingClientRect().height)*100)/100);
+    var value=target+'px';
+    if(grid.style.getPropertyValue('--hero-visual-height')!==value)grid.style.setProperty('--hero-visual-height',value);
+  }
+  function schedule(){if(!scheduled){scheduled=true;window.requestAnimationFrame(sync);}}
+  sync();
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('load',schedule);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule).catch(function(){});
+  if('ResizeObserver' in window){var observer=new ResizeObserver(schedule);observer.observe(copy);observer.observe(proof);}
+})();
