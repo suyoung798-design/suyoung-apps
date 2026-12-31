@@ -102,12 +102,12 @@ AI 마케팅·업무자동화·AI 에이전트">
 .connector .hero-actions .btn:hover{box-shadow:inset 0 0 0 2px #fff}
 .connector .hero-visual{background:#fff;align-self:end;padding:30px 0 0}
 .connector .hero-portrait{filter:none;display:block;object-position:bottom}
-.connector+.partners{background:white;color:#10243e}
-.connector+.partners .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:28px 0 34px}
-.connector+.partners b{display:flex;justify-content:center;align-items:center;gap:16px;font-size:24px;letter-spacing:-.04em;color:#10243e;margin-bottom:14px}
-.connector+.partners b:before,.connector+.partners b:after{content:"";width:44px;height:2px;background:#d6aa50}
-.connector+.partners span{padding:10px 0;white-space:normal;letter-spacing:-.045em;font-size:clamp(14px,1.55vw,17px)}
-.connector+.partners span:nth-of-type(n+5){border-top:1px solid #dce2ea}
+.hero-proof+.partners{background:white;color:#10243e}
+.hero-proof+.partners .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:28px 0 34px}
+.hero-proof+.partners b{display:flex;justify-content:center;align-items:center;gap:16px;font-size:24px;letter-spacing:-.04em;color:#10243e;margin-bottom:14px}
+.hero-proof+.partners b:before,.hero-proof+.partners b:after{content:"";width:44px;height:2px;background:#d6aa50}
+.hero-proof+.partners span{padding:10px 0;white-space:normal;letter-spacing:-.045em;font-size:clamp(14px,1.55vw,17px)}
+.hero-proof+.partners span:nth-of-type(n+5){border-top:1px solid #dce2ea}
 @media(max-width:900px){
 .hero.connector{background:white}
 .connector .hero-grid{width:100%;max-width:none;grid-template-columns:100%}
@@ -121,10 +121,10 @@ AI 마케팅·업무자동화·AI 에이전트">
 .connector .hero-actions .btn-primary{font-size:18px}
 .connector .hero-visual{padding-top:24px;margin:auto;width:100%}
 .connector .hero-portrait{height:clamp(260px,76vw,390px)}
-.connector+.partners .wrap{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 0 24px}
-.connector+.partners b{font-size:21px;margin-bottom:8px}
-.connector+.partners span{font-size:clamp(11px,3.62vw,16px)}
-.connector+.partners span:nth-of-type(n+3){border-top:1px solid #dce2ea}
+.hero-proof+.partners .wrap{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 0 24px}
+.hero-proof+.partners b{font-size:21px;margin-bottom:8px}
+.hero-proof+.partners span{font-size:clamp(11px,3.62vw,16px)}
+.hero-proof+.partners span:nth-of-type(n+3){border-top:1px solid #dce2ea}
 }
 @media(min-width:901px){
 .hero.connector{isolation:isolate;background:#051532;overflow:hidden}
@@ -159,7 +159,7 @@ AI 마케팅·업무자동화·AI 에이전트">
 #about .certs>summary:focus-visible{outline:3px solid #10253F;outline-offset:3px}
 #about .certs[open]>summary{margin-bottom:14px}
 @media(max-width:760px){#about .certs>summary{font-size:18px;padding:14px 16px;gap:10px}}
-.connector+.partners span{font-size:clamp(16px,1.72vw,18px)}
+.hero-proof+.partners span{font-size:clamp(16px,1.72vw,18px)}
 #about,#programs,#history,#reviews,#faq{padding-block:74px}
 #about{padding-top:46px}
 #programs{padding-bottom:40px}
@@ -178,7 +178,7 @@ AI 마케팅·업무자동화·AI 에이전트">
 #reviews .review-quote{margin:0 0 14px}
 #reviews .review-meta{padding-top:10px}
 @media(max-width:900px){
-.connector+.partners span{font-size:clamp(12px,3.85vw,17px)}
+.hero-proof+.partners span{font-size:clamp(12px,3.85vw,17px)}
 #about,#programs,#history,#reviews,#faq{padding-block:52px}
 #about{padding-top:30px}
 #programs{padding-bottom:26px}
@@ -320,7 +320,7 @@ AI 마케팅·업무자동화·AI 에이전트">
   animation: none;
 }
 </style>
-<link rel="stylesheet" href="homepage-design.css?v=20270101b">
+<link rel="stylesheet" href="homepage-design.css?v=20270101c">
 <style>.connector .hero-actions .btn.btn-primary[href="inquiry.html"]{background-image:none!important}</style>
 </head>
 <body>
@@ -388,12 +388,14 @@ AI 마케팅·업무자동화·AI 에이전트">
           <div class="hero-portrait-wrap">
             <img class="hero-portrait" src="assets/img/hero-beige.webp" width="1080" height="1350" alt="AI&디지털커넥트연구소 대표 김수영 프로필 사진">
           </div>
+          <p class="mobile-profile-caption">AI 커넥터 김수영 · 현장 중심 실전 AI 교육</p>
           
           
         </div>
       </div>
     </section>
 
+    <div class="hero-proof" role="group" aria-label="강의 실적"><div class="wrap"><div class="proof-strip"><div><strong>500<span>회</span></strong><p>누적 강의</p></div><div><strong>8<span>권</span></strong><p>AI·디지털 저서</p></div><div><strong>11<span>종</span></strong><p>보유 자격증</p></div></div></div></div>
     <!-- ============ OFFICIAL CHANNELS ============ -->
 <div class="partners"><div class="wrap"><b>주요 출강 기관</b><span>한국마케팅진흥원</span><span>BMW MINI 신차 홍보팀</span><span>감사원 감사교육원</span><span>성신여자대학교</span><span>인하대학교 평생교육원</span><span>인천인재평생교육진흥원</span><span>광주 인재개발원</span><span>전국기자협회</span></div></div>    <section class="section" id="about" aria-labelledby="about-title">
       <div class="wrap">
@@ -405,7 +407,7 @@ AI 마케팅·업무자동화·AI 에이전트">
           <p class="section-sub">도구를 얼마나 많이 소개했는가가 아니라, 수강생이 자기 일로 가져갔는가에 집중합니다.</p>
         </div>
 
-        <div class="proof-strip"><div><strong>8<span>권</span></strong><p>AI·디지털 저서</p></div><div><strong>11<span>종</span></strong><p>보유 자격증</p></div><div><strong>500<span>회</span></strong><p>누적 강의</p></div></div><div class="about-grid">
+        <div class="about-grid">
           <div class="about-copy">
             <div class="about-identity">
               
