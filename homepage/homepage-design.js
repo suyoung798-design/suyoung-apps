@@ -424,8 +424,8 @@
 })();
 
 
-/* Keep the mobile text screen complete in Chrome and in-app webviews.
-   Match the following portrait + proof strip to the actual copy height. */
+/* Stable mobile hero: only recalculate the initial viewport on a width change.
+   The image is sized by viewport width, never by scrolling browser chrome. */
 (function(){
   var grid=document.querySelector('.connector .hero-grid');
   var copy=grid&&grid.querySelector('.hero-copy');
@@ -433,37 +433,38 @@
   var header=document.querySelector('.site-header');
   if(!grid||!copy||!proof)return;
   var mobile=window.matchMedia('(max-width:900px)');
-  var scheduled=false;
+  var scheduled=false,lastWidth=0;
   function set(name,value){
     if(grid.style.getPropertyValue(name)!==value)grid.style.setProperty(name,value);
   }
   function sync(){
     scheduled=false;
     if(!mobile.matches){
-      grid.style.removeProperty('--hero-screen-height');
-      grid.style.removeProperty('--hero-visual-height');
+      lastWidth=0;
+      ['--hero-screen-height','--hero-visual-height','--hero-proof-height'].forEach(function(name){grid.style.removeProperty(name);});
+      grid.classList.remove('hero-short');
       return;
     }
+    var width=document.documentElement.clientWidth||window.innerWidth;
     var vv=window.visualViewport;
-    // Do not resize the layout in response to a user's pinch zoom.
-    if(!vv||Math.abs(vv.scale-1)<0.02){
+    if(width!==lastWidth&&(!vv||Math.abs(vv.scale-1)<0.02)){
       var viewport=vv&&vv.height>0?vv.height:window.innerHeight;
       var headerHeight=header?header.getBoundingClientRect().height:74;
-      // Round upwards to avoid a sliver of the next portrait at the fold.
-      if(viewport>0)set('--hero-screen-height',Math.max(0,Math.ceil(viewport-headerHeight)+2)+'px');
+      if(viewport>0){
+        lastWidth=width;
+        set('--hero-screen-height',Math.max(0,Math.ceil(viewport-headerHeight)+2)+'px');
+        grid.classList.toggle('hero-short',viewport<=640);
+      }
     }
-    var target=Math.max(300,Math.round((copy.getBoundingClientRect().height-proof.getBoundingClientRect().height)*100)/100);
+    var proofHeight=proof.getBoundingClientRect().height;
+    set('--hero-proof-height',Math.ceil(proofHeight)+'px');
+    var target=Math.max(300,Math.round((copy.getBoundingClientRect().height-proofHeight)*100)/100);
     set('--hero-visual-height',target+'px');
   }
   function schedule(){if(!scheduled){scheduled=true;window.requestAnimationFrame(sync);}}
   sync();
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('load',schedule);
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',schedule,{passive:true});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule).catch(function(){});
-  if('ResizeObserver' in window){
-    var observer=new ResizeObserver(schedule);
-    observer.observe(copy);observer.observe(proof);
-    if(header)observer.observe(header);
-  }
+  if('ResizeObserver' in window){var observer=new ResizeObserver(schedule);observer.observe(copy);observer.observe(proof);if(header)observer.observe(header);}
 })();
