@@ -21,7 +21,7 @@ function collect(doc){
  }).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.date.localeCompare(a.date))
 }
 function card(x){
- const link=el('a','activity-card');link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';
+ const link=el('a','activity-card');link.href=x.url;link.title=x.title;link.target='_blank';link.rel='noopener noreferrer';
  const img=el('img','');img.alt='';img.loading='lazy';img.src=x.image||images[x.category]||images['교육 현장'];
  const copy=el('div','ac-copy');
  copy.append(el('b','ac-tag',(x.pinned?'고정 · ':'')+x.category),el('h3','',x.title),el('small','',[x.source,x.date.replaceAll('-','.')].filter(Boolean).join(' · ')),el('span','ac-read','자세히 보기 ↗'));
@@ -36,7 +36,7 @@ function render(items){
   host.querySelector('.activity-source').after(grid);
   return
  }
- const bar=el('div','activity-tabs'),status=el('p','activity-status'),pager=el('nav','activity-tabs');
+ const bar=el('div','activity-tabs'),status=el('p','activity-status'),pager=el('nav','activity-tabs activity-pagination');
  status.setAttribute('role','status');pager.setAttribute('aria-label','활동 페이지');
  archive.replaceChildren(bar,status,grid,pager);
  function display(cat,page,move){
@@ -47,10 +47,19 @@ function render(items){
   grid.replaceChildren(...all.slice((page-1)*9,page*9).map(card));pager.replaceChildren();
   function add(label,n){
    const b=el('button','',label);b.disabled=n<1||n>count;
-   if(n===page)b.setAttribute('aria-current','page');
+   if(n===page&&/^\d+$/.test(label))b.setAttribute('aria-current','page');
    b.onclick=()=>display(cat,n,true);pager.append(b)
   }
-  if(count>1){add('‹ 이전',page-1);for(let i=1;i<=count;i++)add(String(i),i);add('다음 ›',page+1)}
+  if(count>1){
+   add('‹ 이전',page-1);
+   let pages=count<=7?Array.from({length:count},(_,i)=>i+1):[...new Set([1,...Array.from({length:5},(_,i)=>page-2+i).filter(n=>n>1&&n<count),count])];
+   let prev=0;
+   for(const n of pages){
+    if(prev&&n-prev>1){const dots=el('span','activity-ellipsis','…');dots.setAttribute('aria-hidden','true');pager.append(dots)}
+    add(String(n),n);prev=n;
+   }
+   add('다음 ›',page+1);
+  }
   if(move){grid.focus({preventScroll:true});bar.scrollIntoView({block:'start'})}
  }
  for(const cat of filters){const b=el('button','',cat);b.onclick=()=>display(cat,1,false);bar.append(b)}
