@@ -67,7 +67,7 @@
   .row button { flex-shrink:0; }
   .wrap { overflow-wrap:anywhere; }
   html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-  /* buttons-top-2026-12-31 */
+  /* fast-save-2026-12-31 */
   .top-actions { margin: 0 0 14px; }
   .top-actions .row { flex-wrap: wrap; }
   .top-actions button { min-width: 0; }
@@ -155,6 +155,65 @@ function copyText(text, btn) {
   }
 }
 
+
+/* fast-save-2026-12-31: 화면 먼저, 서버 저장은 뒤에서 */
+var pendingSaves = [];
+try { pendingSaves = JSON.parse(localStorage.getItem('promptPendingSaves') || '[]'); } catch (e) { pendingSaves = []; }
+var saveBusy = false;
+var currentView = 'list';
+function persistPending() { try { localStorage.setItem('promptPendingSaves', JSON.stringify(pendingSaves)); } catch (e) {} }
+function persistCache() { try { localStorage.setItem('promptState', JSON.stringify(state)); } catch (e) {} }
+function applyPendingToState() {
+  pendingSaves.forEach(function (job) {
+    var d = job.data;
+    var item = { id: job.tempId, title: d.title, body: d.body, keywords: d.keywords, category: d.category, imageUrl: d.imageUrl || null, _pending: true };
+    var i = state.prompts.findIndex(function (x) { return x.id === job.tempId; });
+    if (i >= 0) state.prompts[i] = item; else state.prompts.unshift(item);
+  });
+}
+function setListStatus(msg, isErr) {
+  var el = document.getElementById('listStatus');
+  if (!el) return;
+  el.innerHTML = (isErr ? '<span class="err">' + esc(msg) + '</span> ' : esc(msg)) +
+    (pendingSaves.length && isErr ? '<button id="retrySave" style="padding:8px 14px;font-size:15px;min-height:0">다시 저장하기</button>' : '');
+  var rb = document.getElementById('retrySave');
+  if (rb) rb.onclick = function () { setListStatus('서버에 저장 중이에요…'); processSaveQueue(); };
+}
+function processSaveQueue() {
+  if (saveBusy || !pendingSaves.length) return;
+  saveBusy = true;
+  var job = pendingSaves[0];
+  run('savePrompt', teacherKey, job.data).then(function (saved) {
+    pendingSaves.shift(); persistPending(); saveBusy = false;
+    var i = state.prompts.findIndex(function (x) { return x.id === job.tempId; });
+    if (i >= 0) state.prompts[i] = saved; else state.prompts.unshift(saved);
+    persistCache();
+    if (currentView === 'list') {
+      if (pendingSaves.length) { setListStatus('서버에 저장 중이에요…'); }
+      else teacherListView('저장했어요.');
+    }
+    processSaveQueue();
+  }).catch(function (e) {
+    saveBusy = false; persistPending();
+    if (currentView === 'list') setListStatus('서버 저장이 안 됐어요. 작성한 내용은 이 기기에 남아 있어요. ' + e.message, true);
+  });
+}
+function shrinkPhoto(file, cb) {
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function () {
+    try {
+      var max = 800, w = img.width, h = img.height;
+      if (w > max || h > max) { var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      cb(c.toDataURL('image/jpeg', 0.8));
+    } catch (e) { URL.revokeObjectURL(url); cb(null); }
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
 function teacherLoginView(err) {
   app.innerHTML = '<h1>프롬프트 송신기</h1><div class="msg">불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.</div>' +
     '<button class="wide" id="retry">다시 불러오기</button>' +
@@ -168,17 +227,20 @@ function loadTeacher() {
   else app.innerHTML = '<h1>프롬프트 송신기</h1><div class="msg">불러오는 중이에요…</div>';
   run('getTeacherState', teacherKey).then(function (s) {
     state = s;
-    try { localStorage.setItem('promptState', JSON.stringify(s)); } catch (e) {}
-    teacherListView();
-  }).catch(function (e) { if (!cached) teacherLoginView(e.message); });
+    applyPendingToState();
+    persistCache();
+    teacherListView(pendingSaves.length ? '저장 안 된 프롬프트를 서버에 저장 중이에요…' : '');
+    processSaveQueue();
+  }).catch(function (e) { if (!cached) teacherLoginView(e.message); else { applyPendingToState(); teacherListView('서버에 연결이 안 돼요. 저장 안 된 내용은 이 기기에 남아 있어요.'); } });
 }
 function teacherListView(status) {
+  currentView = 'list';
   var cats = ['전체'].concat((state.categories.concat(["윤리", "소상공인"])));
   app.innerHTML = '' +
     '<div class="row"><input id="search" placeholder="키워드 검색"><button id="searchBtn">검색</button></div>' +
     '<div class="row"><input id="pw" placeholder="강의 암호 (숫자/단어)" value="' + esc(state.session.password || '') + '"><button id="pwBtn">보내기</button></div>' +
     '<div class="row"><input id="sentence" readonly placeholder="보내고 싶은 문장 (눌러서 쓰기)" value="' + esc(state.session.sentence || '') + '"></div>' +
-    '<div class="row"><button id="saveBtn" style="flex:1">프롬프트 저장</button><button class="sub" id="resetBtn" style="flex:1">수업 종료 · 초기화</button></div>' + '<div class="status">' + esc(status || '') + '</div>' +
+    '<div class="row"><button id="saveBtn" style="flex:1">프롬프트 저장</button><button class="sub" id="resetBtn" style="flex:1">수업 종료 · 초기화</button></div>' + '<div class="status" id="listStatus">' + esc(status || '') + '</div>' +
     '<div class="cats">' + cats.map(function (c) {
       return '<button data-cat="' + esc(c) + '" class="' + (filterCat === c ? 'on' : '') + '">' + esc(c) + '</button>';
     }).join('') + '</div><div id="list"></div>' +
@@ -194,7 +256,7 @@ function teacherListView(status) {
     document.getElementById('list').innerHTML = list.length ? list.map(function (p) {
       var sent = state.session.sentIds.indexOf(p.id) >= 0;
       return '<div class="item" data-id="' + p.id + '"><div class="txt"><b>' + esc(p.title) +
-        (sent ? ' <span class="badge">보냄</span>' : '') + '</b><span>' + esc(p.category) + ' · ' + esc(p.body) + '</span></div>' +
+        (sent ? ' <span class="badge">보냄</span>' : '') + (p._pending ? ' <span class="badge">저장 중</span>' : '') + '</b><span>' + esc(p.category) + ' · ' + esc(p.body) + '</span></div>' +
         (p.imageUrl ? '<img class="thumb" src="' + esc(p.imageUrl) + '">' : '<div class="thumb"></div>') + '</div>';
     }).join('') : '<p>프롬프트가 없어요. 아래 저장 버튼으로 추가하세요.</p>';
     Array.prototype.forEach.call(document.querySelectorAll('.item'), function (el) {
@@ -227,6 +289,7 @@ function teacherListView(status) {
   };
 }
 function sentenceView() {
+  currentView = 'sentence';
   app.innerHTML = '<h1>보낼 문장 쓰기</h1>' +
     '<div class="top-actions"><div class="row"><button class="sub" id="back">뒤로</button><button id="send" style="flex:1">보내기</button></div></div>' +
     '<textarea id="text" placeholder="수강생에게 보낼 문장을 쓰세요">' + esc(state.session.sentence || '') + '</textarea>' +
@@ -242,6 +305,7 @@ function sentenceView() {
   };
 }
 function teacherDetailView(p) {
+  currentView = 'detail';
   var sent = state.session.sentIds.indexOf(p.id) >= 0;
   app.innerHTML = '<h1>' + esc(p.title) + '</h1>' +
     '<div class="top-actions"><div class="row"><button class="sub" id="back">뒤로</button>' +
@@ -273,6 +337,7 @@ function teacherDetailView(p) {
   };
 }
 function saveView(p) {
+  currentView = 'save';
   var isNew = !p;
   p = p || { title: '', body: '', keywords: '', category: (state.categories.concat(["윤리", "소상공인"]))[0], imageUrl: null };
   app.innerHTML = '<h1>' + (isNew ? '프롬프트 저장' : '프롬프트 수정') + '</h1>' +
@@ -302,20 +367,25 @@ function saveView(p) {
       btn.disabled = false; btn.textContent = '저장하기'; return;
     }
     function doSave() {
-      run('savePrompt', teacherKey, data).then(function (saved) {
-        var i = state.prompts.findIndex(function (x) { return x.id === saved.id; });
-        if (i >= 0) state.prompts[i] = saved; else state.prompts.unshift(saved);
-        teacherListView('저장했어요.');
-      }).catch(function (e) {
-        document.getElementById('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
-        btn.disabled = false; btn.textContent = '저장하기';
-      });
+      var tempId = data.id || ('tmp-' + Date.now());
+      var item = { id: tempId, title: data.title, body: data.body, keywords: data.keywords, category: data.category, imageUrl: data.imageUrl || null, _pending: true };
+      var i = state.prompts.findIndex(function (x) { return x.id === tempId; });
+      if (i >= 0) state.prompts[i] = item; else state.prompts.unshift(item);
+      pendingSaves.push({ tempId: tempId, data: data });
+      persistPending(); persistCache();
+      teacherListView('저장했어요. 서버에 저장 중이에요…');
+      processSaveQueue();
     }
     var file = document.getElementById('photo').files[0];
     if (file) {
-      var reader = new FileReader();
-      reader.onload = function () { data.imageDataUrl = reader.result; doSave(); };
-      reader.readAsDataURL(file);
+      shrinkPhoto(file, function (dataUrl) {
+        if (dataUrl) { data.imageDataUrl = dataUrl; doSave(); }
+        else {
+          var reader = new FileReader();
+          reader.onload = function () { data.imageDataUrl = reader.result; doSave(); };
+          reader.readAsDataURL(file);
+        }
+      });
     } else doSave();
   };
 }
@@ -336,7 +406,7 @@ teacherKey=''; loadTeacher();
     var refreshing=false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(refreshing)return; refreshing=true;
-      try{ if(sessionStorage.getItem('swRefreshed')==='buttons-top-2026-12-31')return; sessionStorage.setItem('swRefreshed','buttons-top-2026-12-31'); }catch(e){}
+      try{ if(sessionStorage.getItem('swRefreshed')==='fast-save-2026-12-31')return; sessionStorage.setItem('swRefreshed','fast-save-2026-12-31'); }catch(e){}
       location.reload();
     });
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
