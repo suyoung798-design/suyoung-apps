@@ -17,16 +17,16 @@
 <meta name="apple-mobile-web-app-title" content="모아보드">
 <meta name="application-name" content="모아보드">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#222;background:#f7e94a}
-button{font:inherit;cursor:pointer;border:0;background:rgba(0,0,0,.06);border-radius:10px;padding:8px 13px;color:#222}
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#222;background:#F8F9FC}
+button{font:inherit;cursor:pointer;border:0;background:rgba(0,0,0,.06);border-radius:12px;padding:8px 13px;color:#222}
 button:hover{background:rgba(0,0,0,.12)}
 input,textarea,select{font:inherit}
 a{color:#1565c0;word-break:break-all}
 ::-webkit-scrollbar{width:0;height:0}*{scrollbar-width:none}
 /* 상단 */
-.topbar{position:sticky;top:0;z-index:20;background:var(--pagebg,#f7e94a);display:flex;align-items:flex-start;gap:12px;padding:14px 20px 8px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--pagebg,#F8F9FC);display:flex;align-items:flex-start;gap:12px;padding:10px 20px 6px}
 .brand{font-weight:900;font-size:19px;opacity:.55;cursor:pointer}
-.titles{flex:1;min-width:0;padding-top:26px}
+.titles{flex:1;min-width:0;padding-top:2px}
 .titles .byline{font-size:13px;opacity:.65}
 .titles h1{margin:2px 0 0;font-size:27px;line-height:1.25}
 .titles h1[contenteditable="true"]{cursor:text;border-radius:8px;padding:1px 6px;margin-left:-6px}
@@ -39,7 +39,7 @@ a{color:#1565c0;word-break:break-all}
 .profile{width:38px;height:38px;border-radius:50%;background:#ffb703;font-weight:800;display:flex;align-items:center;justify-content:center}
 #searchBox{display:none;border:0;border-radius:999px;padding:10px 16px;width:200px;background:rgba(255,255,255,.85)}
 .wrap{padding:10px 22px 130px}
-.notice{position:fixed;left:14px;bottom:14px;z-index:25;background:rgba(255,248,219,.95);border:1px solid #e5cf7a;padding:6px 10px;border-radius:999px;font-size:12px;max-width:min(430px,calc(100vw - 190px))}
+.notice{position:fixed;left:14px;bottom:64px;z-index:25;background:rgba(255,248,219,.95);border:1px solid #e5cf7a;padding:6px 10px;border-radius:999px;font-size:12px;max-width:min(430px,calc(100vw - 190px))}
 .notice button{margin-left:8px;background:#ffb703;font-weight:700;border-radius:999px}
 /* 목록 */
 .home{display:flex;gap:26px;align-items:flex-start}
@@ -47,7 +47,7 @@ a{color:#1565c0;word-break:break-all}
 .sidebar button{text-align:left;background:transparent;padding:11px 14px;border-radius:12px;font-size:15px}
 .sidebar button.on{background:rgba(0,0,0,.1);font-weight:800}
 .sidebar .sep{border-top:1px solid rgba(0,0,0,.15);margin:10px 4px}
-.boards{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.boards{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:18px}
 .board-card{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.15);cursor:pointer;text-align:left;padding:0}
 .board-card .thumb{height:130px;position:relative}
 .board-card .thumb .mini{position:absolute;background:#fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:6px 8px;font-size:11px;max-width:46%}
@@ -84,7 +84,7 @@ a{color:#1565c0;word-break:break-all}
 .mapfmt{position:relative;border-radius:20px;padding:26px;background:linear-gradient(135deg,#c8f2d0,#bfe3ff 55%,#ffe9c9);background-image:linear-gradient(rgba(255,255,255,.55) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.55) 2px,transparent 2px),linear-gradient(135deg,#c8f2d0,#bfe3ff 55%,#ffe9c9);background-size:64px 64px,64px 64px,100% 100%;min-height:60vh}
 .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
 .map-pin{position:relative}
-.map-pin:before{content:'📍';position:absolute;top:-18px;left:14px;font-size:26px;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.map-pin:before{content:'●';color:#e91e63;position:absolute;top:-18px;left:14px;font-size:26px;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 .map-pin .card{margin-bottom:0;border-radius:16px}
 .empty-note{background:rgba(255,255,255,.6);border:2px dashed rgba(0,0,0,.25);border-radius:16px;padding:28px;text-align:center;font-weight:700}
 /* 컬럼 */
@@ -220,6 +220,42 @@ body.sec-dragging .sections{scroll-snap-type:none}
  .topbtns .pillbtn span{display:none}
 }
 button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* 모아보드 개선: 아이콘·저장 상태·마감 배지·템플릿·모바일 */
+.icn{width:19px;height:19px;flex:0 0 auto;vertical-align:-3px}
+.iconbtn .icn{width:20px;height:20px}
+.pillbtn{display:inline-flex;align-items:center;gap:5px}
+.sidebar button{display:flex;align-items:center;gap:9px}
+.share-icons .ic .icn{width:24px;height:24px}
+.attach-row .ai .icn{width:22px;height:22px}
+#saveStatus{position:fixed;left:14px;bottom:14px;z-index:35;background:rgba(34,34,34,.88);color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;display:none;align-items:center;gap:8px;max-width:calc(100vw - 28px)}
+#saveStatus.show{display:flex}
+#saveStatus button{background:#ffd54f;color:#222;font-weight:800;border-radius:999px;padding:3px 10px;font-size:12.5px}
+.closed-banner{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);border:1.5px solid rgba(0,0,0,.18);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:700;font-size:14.5px}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:14px;max-width:980px;margin-bottom:26px}
+.tpl-card{background:#fff;border-radius:16px;padding:16px;text-align:left;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.tpl-card .swatch{height:54px;border-radius:10px;margin-bottom:11px}
+.tpl-card b{font-size:16.5px}.tpl-card p{margin:5px 0 0;color:#666;font-size:13.5px;line-height:1.5}
+.create-head{max-width:980px;margin:4px 0 12px;font-size:18px}
+.notfound{max-width:520px;margin:8vh auto;background:#fff;border-radius:20px;padding:38px 30px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.14)}
+.notfound h2{margin:0 0 10px;font-size:24px}.notfound p{color:#555;line-height:1.65;margin:0 0 22px}
+.card video,.card audio{width:100%;border-radius:10px;display:block;margin-bottom:10px}
+.topbtns{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){
+ .topbar{padding:8px 12px 4px;gap:8px}
+ .titles h1{font-size:21px}
+ .iconbtn{width:38px;height:38px}
+ .pillbtn{padding:8px 10px}
+ #searchBox{width:min(150px,38vw)}
+ .panel{width:100vw;padding:18px 16px 40px}
+ .composer{bottom:84px}
+ .field input[type=text],.field textarea,.field select,#cBody,.comment-add input{font-size:16px}
+ .boards{grid-template-columns:1fr}
+ .notice{max-width:calc(100vw - 28px);bottom:64px}
+ #secFab{right:14px;bottom:18px;padding:14px 18px}
+ .share-icons{gap:8px;flex-wrap:wrap}
+ .ov-nav{width:40px;height:40px}
+}
 </style>
 </head>
 <body>
@@ -233,6 +269,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="topbtns" id="topBtns"></div>
 </div>
 <div id="notice" class="notice" style="display:none"></div>
+<div id="saveStatus"></div>
 <main class="wrap" id="main"></main>
 <button id="secFab" style="display:none" onclick="addSection()">+ 섹션 추가</button>
 
@@ -244,10 +281,10 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div id="cAttachPrev"></div>
   <div class="attach-hint">다음 항목을 추가하세요: 이미지, 비디오, 오디오, 링크 또는 파일</div>
   <div class="attach-row">
-    <button onclick="pickFile(false)"><span class="ai">⬆️</span>업로드</button>
-    <button onclick="pickFile(true)"><span class="ai">📷</span>카메라</button>
-    <button onclick="pickFile(false,'image/*')"><span class="ai">🖼️</span>이미지</button>
-    <button onclick="toggleLinkPanel()"><span class="ai">🔗</span>링크</button>
+    <button onclick="pickFile(false)"><span class="ai" data-icon="upload"></span>업로드</button>
+    <button onclick="pickFile(true)"><span class="ai" data-icon="camera"></span>카메라</button>
+    <button onclick="pickFile(false,'image/*')"><span class="ai" data-icon="image"></span>이미지</button>
+    <button onclick="toggleLinkPanel()"><span class="ai" data-icon="link"></span>링크</button>
   </div>
   <div class="linkpanel" id="linkPanel">
     <input id="cLinkInput" placeholder="여기에 링크 붙여넣기 또는 직접 입력" onkeydown="if(event.key==='Enter')attachLink()">
@@ -272,15 +309,61 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 let api=params.get('api')||localStorage.getItem('board-api')||'';
 if(params.get('api'))localStorage.setItem('board-api',api);
-if(params.get('owner')==='1')localStorage.setItem('board-owner','1');
-const isOwner=()=>localStorage.getItem('board-owner')==='1';
-const APP_VERSION='2026-12-31-4';
+// 주소의 owner=1 만으로는 관리자 권한을 주지 않는다. 주소에서도 지운다.
+if(params.get('owner')){params.delete('owner');history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));}
+const APP_VERSION='2026-12-31-5';
+/* 통일된 선 아이콘 (SVG) */
+const ICON_PATHS={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ play:'<path d="M7 5v14l11-7z"/>',
+ qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/>',
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="5.5" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><path d="m8.2 10.8 6.6-4M8.2 13.2l6.6 4"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+ user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/>',
+ star:'<path d="m12 4 2.3 4.9 5.4.7-4 3.7 1.1 5.3L12 16l-4.8 2.6L8.3 13.3l-4-3.7 5.4-.7z"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',
+ upload:'<path d="M12 16V5m0 0-4 4m4-4 4 4"/><path d="M4 19h16"/>',
+ download:'<path d="M12 5v11m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7 10 4.5h4L15.5 7"/>',
+ image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/>',
+ link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.5-1.5"/>',
+ comment:'<path d="M4 5h16v11H9l-5 4z"/>',
+ pin:'<path d="M9 4h6l-1 7 3 3H7l3-3z"/><path d="M12 14v7"/>',
+ code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>',
+ doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+ ban:'<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
+ clipboard:'<rect x="6" y="4.5" width="12" height="16.5" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/>'
+};
+const icon=n=>`<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]||''}</svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
+/* 이 기기 식별값: 내가 쓴 게시물만 고치고 지울 수 있게 한다 */
+let clientId=localStorage.getItem('board-client-id');
+if(!clientId){clientId='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('board-client-id',clientId);}
+const readSet=k=>{try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'));}catch(e){return new Set();}};
+const writeSet=(k,set)=>{try{localStorage.setItem(k,JSON.stringify([...set]));}catch(e){}};
+let favIds=readSet('board-fav-ids'),hideRecentIds=readSet('board-hide-recent-ids'),ownedIds=readSet('board-owned-ids');
+const adminTokens=()=>{try{return JSON.parse(localStorage.getItem('board-admin-tokens')||'{}');}catch(e){return{};}};
+function setAdminToken(boardId,token){const t=adminTokens();if(token)t[boardId]=token;else delete t[boardId];try{localStorage.setItem('board-admin-tokens',JSON.stringify(t));}catch(e){}}
+/* 관리자 판정: PIN 토큰이 있거나, PIN 없는 기존 게시판을 만든 기기(옛 주인 표시·내가 만든 목록)일 때만 */
+const legacyOwnerDevice=()=>localStorage.getItem('board-owner')==='1';
+function isAdmin(b){
+  if(!b)return false;
+  if(adminTokens()[b.id])return true;
+  if(b.hasPin)return false;
+  return ownedIds.has(b.id)||legacyOwnerDevice();
+}
+const isOwner=()=>{const b=typeof board==='function'?board():null;return b?isAdmin(b):legacyOwnerDevice();};
+function markOwned(id){ownedIds.add(id);writeSet('board-owned-ids',ownedIds);}
 const cleanName=n=>{const v=String(n||'').trim();return v==='익명'?'':v;};
 const myName=()=>cleanName(localStorage.getItem('board-name'));
 let state={boards:[],folders:[]};
 let currentId=params.get('b')||'';
 let searchQ='',homeFilter='recent',createMode=false,newFormat='wall';
-const BG=['#f7e94a','#cfe7fb','#ffe5ec','#d7f5e3','#ede7f6','#fff3e0','#ffffff','#dfe7ef'];
+const BG=['#F8F9FC','#E5F2EA','#E6EDF8','#FFF3D9','#f7e94a','#cfe7fb','#ffe5ec','#d7f5e3','#ede7f6','#fff3e0','#ffffff','#dfe7ef'];
+const HOME_BG='#F8F9FC';
 const CARD_COLORS=[['보라','#e9dcff'],['빨강','#ffd9d9'],['노랑','#fff3bf'],['초록','#d3f9d8'],['파랑','#d0ebff'],['흰색','#ffffff']];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -300,6 +383,11 @@ function migrate(){
     b.sections=b.sections||[];b.posts=(b.posts||[]).filter(p=>!p.example);
     b.format=b.format||(b.sections.length?'columns':'wall');
     b.permission=b.permission||'writer';
+    if(b.closed==null)b.closed=false;
+    // 즐겨찾기·최근 숨김은 이 기기에서만 쓰는 표시라 서버 자료에서 분리한다
+    if(b.fav&&!favIds.has(b.id)){favIds.add(b.id);writeSet('board-fav-ids',favIds);}
+    if(b.hideRecent&&!hideRecentIds.has(b.id)){hideRecentIds.add(b.id);writeSet('board-hide-recent-ids',hideRecentIds);}
+    delete b.fav;delete b.hideRecent;
     b.posts.forEach((p,i)=>{if(p.ord==null)p.ord=p.at||i;if(!p.sectionId&&b.sections[0])p.sectionId=b.sections[0].id;});
   });
 }
@@ -307,17 +395,42 @@ function fetchTimeout(url,opts,ms){
   const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),ms||6000);
   return fetch(url,{...opts,signal:ctl.signal}).finally(()=>clearTimeout(timer));
 }
+let loadFailed=false,serverVersion=0,legacyServer=false;
+async function apiPost(payload,ms){
+  const r=await fetchTimeout(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)},ms||9000);
+  return r.json();
+}
+function localState(){
+  try{return JSON.parse(localStorage.getItem('padlet-boards-v1')||'{"boards":[]}');}catch(e){return{boards:[]};}
+}
 async function load(){
+  loadFailed=false;
   if(api){
     try{
-      const r=await fetchTimeout(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'getState'})},6000);
-      const j=await r.json();
-      if(j&&j.state){state=j.state;migrate();notice('');afterLoad();return;}
+      // 게시판 링크로 들어오면 그 게시판만 받아온다(다른 게시판 자료가 섞이지 않게)
+      let j=currentId?await apiPost({action:'getBoard',boardId:currentId},7000)
+                       :await apiPost({action:'getState'},7000);
+      if(currentId&&(!j||j.version!==2))j=await apiPost({action:'getState'},7000);
+      if(j&&j.version===2){
+        serverVersion=2;
+        if(currentId){
+          state={boards:j.board?[j.board]:[],folders:j.folders||[]};
+          if(j.notFound)loadFailed=false;
+        }else state=j.state;
+        migrate();notice('');snapshot=clone(state);afterLoad();startPolling();return;
+      }
+      if(j&&j.state){ // 옛 서버: 전체 상태 방식
+        legacyServer=true;state=j.state;migrate();
+        notice('저장 서버가 옛 버전이에요. 관리자 PIN·동시 저장 보호를 쓰려면 Apps Script를 새 코드로 다시 배포해주세요. <button onclick="openConnect()">연결 주소</button>');
+        snapshot=clone(state);afterLoad();return;
+      }
       throw new Error('bad');
-    }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
+    }catch(e){
+      loadFailed=true;
+      notice('저장 서버에 연결하지 못했어요. 이 기기에 저장된 내용만 보여요. <button onclick="load()">다시 연결</button>');
+    }
   }else notice('저장 연결 전 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');
-  try{state=JSON.parse(localStorage.getItem('padlet-boards-v1')||'{"boards":[]}');}catch(e){state={boards:[]};}
-  migrate();afterLoad();
+  state=localState();migrate();snapshot=clone(state);afterLoad();
 }
 function afterLoad(){
   const tpl=params.get('tpl');
@@ -326,41 +439,201 @@ function afterLoad(){
   const postId=params.get('post');
   if(postId&&board())openPostView(postId);
 }
-/* 저장은 화면 반응을 막지 않는다: 클릭 즉시 화면부터 바꾸고,
-   기기 저장과 서버 저장은 뒤에서 모아 한 번만 보낸다(최신 상태만). */
-let saveTimer=null,saveDirty=false,saveSending=false;
+/* ---------- 저장 엔진 ----------
+   화면은 즉시 바꾸고, 서버에는 바뀐 작업(op)만 보낸다.
+   서버가 잠금 안에서 순서대로 적용하므로 여러 명이 동시에 올려도 덮어쓰지 않는다. */
+const clone=o=>JSON.parse(JSON.stringify(o));
+let snapshot={boards:[],folders:[]};
+let saveTimer=null,saveDirty=false,saveSending=false,stateVersion=0;
+let deletedPostIds=new Set(),purgedBoardIds=new Set(),lastDraft=null,saveFailed=false;
+function setSaveStatus(kind,msg){
+  const el=$('saveStatus');if(!el)return;
+  if(!kind){el.className='';el.innerHTML='';return;}
+  el.className='show';
+  el.innerHTML=esc(msg)+(kind==='fail'?' <button onclick="retrySave()">다시 시도</button>':'');
+  if(kind==='done')setTimeout(()=>{if(el.textContent.includes('저장 완료'))setSaveStatus('');},2600);
+}
 function persistLocal(){
-  try{localStorage.setItem('padlet-boards-v1',JSON.stringify(state));}
-  catch(e){notice('이 기기 저장 공간이 부족해요. 저장 연결을 확인해주세요. <button onclick="openConnect()">연결 주소 넣기</button>');}
+  try{
+    (state.boards||[]).forEach(b=>{if(b.pin&&(!api||legacyServer)){delete b.pin;b.hasPin=false;}});
+    if(currentId&&api&&serverVersion===2){
+      // 게시판 하나만 받아온 상태로 기기 전체 목록을 덮지 않는다
+      const all=localState();all.folders=state.folders;
+      (state.boards||[]).forEach(b=>{
+        const i=(all.boards||[]).findIndex(x=>x.id===b.id);
+        if(i>=0)all.boards[i]=b;else all.boards.unshift(b);
+      });
+      const cleanAll=clone(all);cleanAll.boards.forEach(b=>delete b.pin);
+      localStorage.setItem('padlet-boards-v1',JSON.stringify(cleanAll));
+    }else{const clean=clone(state);clean.boards.forEach(b=>delete b.pin);
+      localStorage.setItem('padlet-boards-v1',JSON.stringify(clean));}
+  }catch(e){notice('이 기기 저장 공간이 부족해요. 저장 연결을 확인해주세요. <button onclick="openConnect()">연결 주소 넣기</button>');}
+}
+const BOARD_FIELDS=['title','desc','bg','format','folder','permission','closed','isTemplate','trashed','ownerName'];
+const POST_FIELDS=['title','body','name','img','file','fileName','link','linkTitle','linkDesc','linkImg','color','pinned','ord','sectionId'];
+function diffOps(){
+  const ops=[];
+  if(JSON.stringify(snapshot.folders||[])!==JSON.stringify(state.folders||[]))
+    ops.push({type:'setFolders',folders:state.folders||[]});
+  const snapById={};(snapshot.boards||[]).forEach(b=>snapById[b.id]=b);
+  const curIds=new Set();
+  (state.boards||[]).forEach(b=>{
+    curIds.add(b.id);
+    const old=snapById[b.id];
+    if(!old){ops.push({type:'createBoard',boardId:b.id,board:clone(b)});return;}
+    const patch={};
+    BOARD_FIELDS.forEach(f=>{if(JSON.stringify(old[f])!==JSON.stringify(b[f]))patch[f]=b[f];});
+    if(Object.keys(patch).length)ops.push({type:'updateBoard',boardId:b.id,patch});
+    if(JSON.stringify(old.sections||[])!==JSON.stringify(b.sections||[]))
+      ops.push({type:'setSections',boardId:b.id,sections:clone(b.sections||[])});
+    const oldPosts={};(old.posts||[]).forEach(x=>oldPosts[x.id]=x);
+    (b.posts||[]).forEach(post=>{
+      const op0=oldPosts[post.id];
+      if(!op0){ops.push({type:'addPost',boardId:b.id,post:clone(post)});return;}
+      const pp={};
+      POST_FIELDS.forEach(f=>{if(JSON.stringify(op0[f])!==JSON.stringify(post[f]))pp[f]=post[f];});
+      if(Object.keys(pp).length)ops.push({type:'updatePost',boardId:b.id,postId:post.id,patch:pp});
+      const dl=(post.likes||0)-(op0.likes||0);
+      for(let i=0;i<Math.abs(dl);i++)ops.push({type:'like',boardId:b.id,postId:post.id,delta:dl>0?1:-1});
+      const oldComments=op0.comments||[],newComments=post.comments||[];
+      if(newComments.length>oldComments.length)
+        newComments.slice(oldComments.length).forEach(c=>ops.push({type:'addComment',boardId:b.id,postId:post.id,comment:clone(c)}));
+    });
+    (old.posts||[]).forEach(post=>{
+      if(!(b.posts||[]).some(x=>x.id===post.id)&&deletedPostIds.has(post.id))
+        ops.push({type:'deletePost',boardId:b.id,postId:post.id});
+    });
+  });
+  (snapshot.boards||[]).forEach(b=>{
+    if(!curIds.has(b.id)&&purgedBoardIds.has(b.id))ops.push({type:'purgeBoard',boardId:b.id});
+  });
+  return ops;
+}
+function adminClaims(){
+  const claims={};
+  (state.boards||[]).forEach(b=>{if(!b.hasPin&&(ownedIds.has(b.id)||legacyOwnerDevice()))claims[b.id]=true;});
+  (snapshot.boards||[]).forEach(b=>{if(!b.hasPin&&(ownedIds.has(b.id)||legacyOwnerDevice()))claims[b.id]=true;});
+  return claims;
 }
 async function flushSave(){
   if(saveSending||!saveDirty)return;
-  saveDirty=false;
+  saveDirty=false;saveFailed=false;
   persistLocal();
-  if(!api)return;
-  saveSending=true;
+  if(!api){setSaveStatus('done','이 기기에 저장 완료');return;}
+  if(legacyServer){
+    saveSending=true;setSaveStatus('ing','저장 중…');
+    try{
+      const j=await apiPost({action:'save',state},9000);
+      if(!j||j.ok===false)throw new Error('save');
+      snapshot=clone(state);setSaveStatus('done','저장 완료');
+    }catch(e){saveFailed=true;setSaveStatus('fail','저장 실패 · 이 기기에는 저장됨');}
+    saveSending=false;if(saveDirty)scheduleSave(300);
+    return;
+  }
+  const ops=diffOps();
+  if(!ops.length){setSaveStatus('done','저장 완료');return;}
+  saveSending=true;setSaveStatus('ing','저장 중…');
+  const versionAtSend=stateVersion;
   try{
-    const r=await fetchTimeout(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'save',state})},8000);
-    const j=await r.json();
-    if(!j||j.ok===false)throw new Error('save');
-  }catch(e){notice('저장 연결 안 됨 · 이 기기에만 저장 <button onclick="openConnect()">연결 주소 넣기</button>');}
+    const j=await apiPost({action:'ops',ops,clientId,tokens:adminTokens(),adminClaims:adminClaims()},15000);
+    if(!j||j.ok===false)throw new Error((j&&j.error)||'save');
+    const failed=(j.results||[]).filter(r=>!r.ok);
+    // 서버 결과를 기준 상태로 삼고, 그 사이 새로 생긴 다른 사람 게시물은 화면에도 합친다
+    (j.boards||[]).forEach(sb=>{
+      const si=snapshot.boards.findIndex(x=>x.id===sb.id);
+      if(si>=0)snapshot.boards[si]=clone(sb);else snapshot.boards.unshift(clone(sb));
+      const li=state.boards.findIndex(x=>x.id===sb.id);
+      if(li>=0){
+        const local=state.boards[li];
+        (sb.posts||[]).forEach(sp=>{
+          if(!local.posts.some(x=>x.id===sp.id)&&!deletedPostIds.has(sp.id))local.posts.push(clone(sp));
+        });
+        if(stateVersion===versionAtSend&&!failed.length){
+          const keepPin=local.pin;state.boards[li]=clone(sb);if(keepPin)state.boards[li].pin=keepPin;
+        }
+      }else if(!purgedBoardIds.has(sb.id))state.boards.unshift(clone(sb));
+    });
+    if(j.folders)snapshot.folders=clone(j.folders);
+    deletedPostIds.clear();purgedBoardIds.clear();
+    migrate();persistLocal();
+    if(failed.length){
+      const closed=failed.some(r=>r.error==='closed');
+      const forbidden=failed.some(r=>r.error==='forbidden');
+      toast(closed?'게시물 작성이 마감됐거나 읽기 전용이라 저장되지 않았어요.':forbidden?'권한이 없어 저장되지 않았어요. 관리자 PIN을 확인해주세요.':'일부 내용이 저장되지 않았어요.');
+      // 거절된 변경은 서버 상태로 되돌리고, 작성 중이던 글은 작성창에 다시 넣어준다
+      (j.boards||[]).forEach(sb=>{
+        const li=state.boards.findIndex(x=>x.id===sb.id);
+        if(li>=0)state.boards[li]=clone(sb);
+      });
+      snapshot=clone(state);render();
+      if(lastDraft){restoreDraft();}
+      setSaveStatus('fail','저장 실패');
+    }else{
+      snapshot=clone(state);
+      // 방금 만든 게시판에 PIN을 정했으면 토큰을 받아 이 기기에 보관한다
+      for(const op of ops){
+        if(op.type==='createBoard'&&op.board&&op.board.pin){
+          try{
+            const v=await apiPost({action:'verifyPin',boardId:op.boardId,pin:op.board.pin},7000);
+            if(v&&v.ok&&v.token)setAdminToken(op.boardId,v.token);
+          }catch(e){}
+          const lb=state.boards.find(x=>x.id===op.boardId);if(lb)delete lb.pin;
+          const sb2=snapshot.boards.find(x=>x.id===op.boardId);if(sb2)delete sb2.pin;
+        }
+      }
+      lastDraft=null;setSaveStatus('done','저장 완료');
+      if(stateVersion!==versionAtSend&&diffOps().length){saveDirty=true;scheduleSave(200);}
+    }
+  }catch(e){
+    saveFailed=true;saveDirty=true;
+    setSaveStatus('fail','저장 실패 · 연결 확인 후 다시 시도해주세요');
+  }
   saveSending=false;
-  if(saveDirty)scheduleSave(300);
+  if(saveDirty&&!saveFailed)scheduleSave(300);
 }
+function retrySave(){saveFailed=false;saveDirty=true;flushSave();}
 function scheduleSave(ms){
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{saveTimer=null;
-    if(window.requestIdleCallback)requestIdleCallback(()=>flushSave(),{timeout:3000});
-    else flushSave();
-  },ms==null?1200:ms);
+  saveTimer=setTimeout(()=>{saveTimer=null;flushSave();},ms==null?500:ms);
 }
 function save(){
-  saveDirty=true;
+  stateVersion++;saveDirty=true;
+  persistLocal();
   scheduleSave();
   return Promise.resolve();
 }
+function restoreDraft(){
+  if(!lastDraft)return;
+  const d=lastDraft;lastDraft=null;
+  if(!board()||board().id!==d.boardId)return;
+  openComposer(d.editPostId||'',d.sectionId);
+  $('cTitle').value=d.title;$('cBody').value=d.body;draftAttach=clone(d.attach);
+  renderAttachPrev();updatePostBtn();
+  toast('작성한 내용을 그대로 돌려놨어요. 다시 게시해주세요.');
+}
 window.addEventListener('pagehide',()=>{if(saveDirty)persistLocal();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveDirty){clearTimeout(saveTimer);flushSave();}});
+/* 다른 참여자가 올린 게시물·댓글·좋아요를 주기적으로 받아온다 */
+let pollTimer=null;
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+    if(!api||serverVersion!==2||document.hidden||saveSending||saveDirty)return;
+    if($('composer').classList.contains('open')||$('panel').classList.contains('open'))return;
+    if(document.body.classList.contains('sec-dragging'))return;
+    const ae=document.activeElement;
+    if(ae&&(ae.id==='pageTitle'||ae.id==='searchBox'||ae.classList.contains('sec-name')||ae.closest('.comment-add')))return;
+    try{
+      const j=currentId?await apiPost({action:'getBoard',boardId:currentId},7000)
+                       :await apiPost({action:'getState'},7000);
+      if(!j||j.version!==2)return;
+      const next=currentId?{boards:j.board?[j.board]:[],folders:j.folders||[]}:j.state;
+      if(JSON.stringify(next)!==JSON.stringify(snapshot)){
+        state=next;migrate();snapshot=clone(state);persistLocal();render();
+      }
+    }catch(e){}
+  },20000);
+}
 const board=()=>state.boards.find(b=>b.id===currentId&&!b.trashed);
 const baseUrl=()=>location.origin+location.pathname;
 const boardLink=b=>baseUrl()+'?b='+b.id+(api?'&api='+encodeURIComponent(api):'');
@@ -386,14 +659,19 @@ function relTime(at){
 const domainOf=link=>{try{return new URL(link).hostname.replace(/^www\./,'');}catch(e){return link;}};
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
 const sortedPosts=b=>[...(b.posts||[])].sort((a,c)=>(c.pinned?1:0)-(a.pinned?1:0)||a.ord-c.ord);
-const canWrite=b=>isOwner()||b.permission!=='reader';
+const canWrite=b=>isAdmin(b)||(b.permission!=='reader'&&!b.closed);
+const canEditPost=(b,p)=>isAdmin(b)||(p.authorId&&p.authorId===clientId&&canWrite(b))||(!p.authorId&&!b.hasPin&&canWrite(b));
 
 /* ---------- 카드 ---------- */
 function attachHtml(p){
   const isPdf=p.file&&(/\.pdf($|\?)/i.test(p.file)||String(p.file).startsWith('data:application/pdf'));
   let h='';
   if(p.img)h+=`<img class="photo" loading="lazy" decoding="async" src="${esc(p.img)}" alt="">`;
-  if(isPdf)h+=`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge">PDF</span><span>${esc(p.fileName||'파일 열기')}</span></a>`;
+  const isVideo=p.file&&(/\.(mp4|webm|mov)($|\?)/i.test(p.file)||String(p.file).startsWith('data:video/'));
+  const isAudio=p.file&&(/\.(mp3|m4a|wav|ogg)($|\?)/i.test(p.file)||String(p.file).startsWith('data:audio/'));
+  if(isVideo)h+=`<video controls preload="metadata" src="${esc(p.file)}"></video>`;
+  else if(isAudio)h+=`<audio controls preload="metadata" src="${esc(p.file)}"></audio>`;
+  else if(isPdf)h+=`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge">PDF</span><span>${esc(p.fileName||'파일 열기')}</span></a>`;
   else if(p.file)h+=`<a class="pdfprev" href="${esc(p.file)}" target="_blank" rel="noopener"><span class="pdfbadge" style="background:#555">파일</span><span>${esc(p.fileName||'파일 열기')}</span></a>`;
   if(p.link)h+=`<a class="linkprev" href="${esc(p.link)}" target="_blank" rel="noopener">
     ${p.linkImg?`<img loading="lazy" decoding="async" src="${esc(p.linkImg)}" alt="" onerror="this.remove()">`:''}
@@ -403,25 +681,25 @@ function attachHtml(p){
   return h;
 }
 function cardHtml(p){
-  const name=cleanName(p.name);
+  const name=cleanName(p.name);const b=board();const editable=b&&canEditPost(b,p);
   return `<article class="card" data-postid="${p.id}" style="background:${esc(p.color||'#fff')}" draggable="true">
     <div class="num"></div>
     <div class="author">${name?`<div class="avatar">${esc(name.slice(0,1))}</div>`:''}
       <div class="who">${name?`<b>${esc(name)}</b>`:''}<span>${relTime(p.at)}</span></div>
-      ${p.pinned?'<span class="pinbadge">📌 고정</span>':''}
-      <button class="editbtn" onclick="openComposer('${p.id}')" title="게시물 편집">편집</button><button class="dots" onclick="openCardMenu('${p.id}')" title="게시물 메뉴">⋮</button></div>
+      ${p.pinned?`<span class="pinbadge">${icon('pin')} 고정</span>`:''}
+      ${editable?`<button class="editbtn" onclick="openComposer('${p.id}')" title="게시물 편집">편집</button>`:''}<button class="dots" onclick="openCardMenu('${p.id}')" title="게시물 메뉴">⋮</button></div>
     ${attachHtml(p)}
     <h3>${esc(p.title)}</h3>
     ${p.body?`<p>${linkify(p.body)}</p>`:''}
     <div class="cardfoot">
       <button class="react ${localStorage.getItem('liked-'+p.id)&&(p.likes||0)>0?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}',this)">♥ ${p.likes||0}</button>
-      <span class="meta ccount">💬 ${(p.comments||[]).length}</span>
+      <span class="meta ccount">${icon('comment')} ${(p.comments||[]).length}</span>
     </div>
     ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}</div>`).join('')}
-    <div class="comment-add">
+    ${b&&canWrite(b)?`<div class="comment-add">
       <input id="ci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',false,this)">
       <button onclick="addComment('${p.id}',false,this)">등록</button>
-    </div>
+    </div>`:''}
   </article>`;
 }
 function attachCardDrag(container){
@@ -431,6 +709,8 @@ function attachCardDrag(container){
       card.draggable=!e.target.closest('button,input,textarea,a,.comment-add');
     });
     card.addEventListener('dragstart',e=>{
+      const b0=board(),p0=b0&&b0.posts.find(x=>x.id===card.dataset.postid);
+      if(!p0||!canEditPost(b0,p0)){e.preventDefault();return;}
       if(e.target.closest('input,textarea,button,a')){e.preventDefault();return;}
       dragEl=card;card.classList.add('dragging');renumber(container);
     });
@@ -459,30 +739,34 @@ function renumber(container){
 function render(){
   if(createMode)return renderCreate();
   const b=board();
-  if(!b)return renderHome();
+  if(!b){
+    if(currentId)return renderNotFound();
+    return renderHome();
+  }
   document.body.style.background=b.bg||BG[0];document.documentElement.style.setProperty('--pagebg',b.bg||BG[0]);
   $('brand').style.display='';
   $('byline').textContent=`${cleanName(b.ownerName)||myName()||'김수영'} · ${relTime(b.createdAt)}`;
   const pt=$('pageTitle');pt.textContent=b.title||'제목 없는 게시판';
-  pt.contentEditable=isOwner()?'true':'false';pt.spellcheck=false;
-  pt.title=isOwner()?'눌러서 제목 바꾸기':'';
+  pt.contentEditable=isAdmin(b)?'true':'false';pt.spellcheck=false;
+  pt.title=isAdmin(b)?'눌러서 제목 바꾸기':'';
   $('boardDesc').textContent=b.desc||'';
   $('topBtns').innerHTML=`
     <input id="searchBox" placeholder="검색" value="${esc(searchQ)}" oninput="searchQ=this.value;debouncedBoardBody()">
-    <button class="iconbtn" onclick="toggleSearch()" title="검색">🔍</button>
-    <button class="pillbtn" onclick="openSlideshow()"><span>▶ 슬라이드쇼</span></button>
-    <button class="pillbtn" onclick="openQr()" title="이 게시판 QR 코드">▦<span> QR</span></button>
-    <button class="pillbtn" onclick="openShare()"><span>↗ 공유</span></button>
-    ${isOwner()?'<button class="iconbtn" onclick="openSetting()" title="설정">⚙️</button>':''}
+    <button class="iconbtn" onclick="toggleSearch()" title="검색">${icon('search')}</button>
+    <button class="pillbtn" onclick="openSlideshow()">${icon('play')}<span>슬라이드쇼</span></button>
+    <button class="pillbtn" onclick="openQr()" title="이 게시판 QR 코드">${icon('qr')}<span>QR</span></button>
+    <button class="pillbtn" onclick="openShare()">${icon('share')}<span>공유</span></button>
+    ${isAdmin(b)?`<button class="iconbtn" onclick="openSetting()" title="설정">${icon('gear')}</button>`
+      :(b.hasPin?`<button class="iconbtn" onclick="openAdminUnlock()" title="관리자 PIN 입력">${icon('lock')}</button>`:'')}
     <div class="profile" title="${esc(myName()||'나')}">${esc((myName()||'나').slice(0,1))}</div>`;
   const fab=$('secFab');fab.style.display=canWrite(b)?'':'none';
-  if(b.format==='columns'){fab.textContent='+ 섹션 추가';fab.onclick=addSection;}
+  if(b.format==='columns'&&isAdmin(b)){fab.textContent='+ 섹션 추가';fab.onclick=addSection;}
   else{fab.textContent='+ 게시물 추가';fab.onclick=()=>openComposer('');}
   renderBoardBody();
 }
 /* 게시판 제목 바로 고치기 (주인 기기에서만) */
 function beginTitleEdit(el){
-  const b=board();if(!b||!isOwner())return;
+  const b=board();if(!b||!isAdmin(b))return;
   if(!b.title)el.textContent='';
 }
 function titleEditKey(e,el){
@@ -490,7 +774,7 @@ function titleEditKey(e,el){
   else if(e.key==='Escape'){const b=board();el.textContent=(b&&b.title)||'제목 없는 게시판';el.blur();}
 }
 async function commitTitleEdit(el){
-  const b=board();if(!b||!isOwner())return;
+  const b=board();if(!b||!isAdmin(b))return;
   const v=el.textContent.trim().replace(/\s+/g,' ');
   if(v===(b.title||'')){el.textContent=b.title||'제목 없는 게시판';return;}
   b.title=v;b.updatedAt=Date.now();
@@ -512,59 +796,80 @@ let boardBodyTimer=null;
 function debouncedBoardBody(){clearTimeout(boardBodyTimer);boardBodyTimer=setTimeout(renderBoardBody,150);}
 function renderBoardBody(){
   const b=board();if(!b)return;
+  const banner=b.closed?`<div class="closed-banner">${icon('lock')} 게시물 작성이 마감됐어요. 기존 게시물은 계속 볼 수 있어요.${isAdmin(b)?' 설정에서 다시 열 수 있어요.':''}</div>`
+    :(b.permission==='reader'&&!isAdmin(b)?`<div class="closed-banner">${icon('lock')} 읽기 전용 게시판이에요.</div>`:'');
+  if(banner){renderBoardBodyInner(b,banner);return;}
+  renderBoardBodyInner(b,'');
+}
+function renderBoardBodyInner(b,banner){
   if(b.format==='columns'){
     const allPosts=filteredPosts(b);
-    $('main').innerHTML=`<div class="sections" id="sections">${b.sections.map(s=>{
+    $('main').innerHTML=banner+`<div class="sections" id="sections">${b.sections.map(s=>{
       const posts=allPosts.filter(p=>p.sectionId===s.id).sort((a,c)=>a.ord-c.ord);
       return `<section class="section" data-secid="${s.id}">
         <div class="sec-head" data-secid="${s.id}" title="길게 눌러 좌우로 옮길 수 있어요">
-          <input class="sec-name" id="secname-${s.id}" value="${esc(s.title)}" placeholder="섹션 이름" ${isOwner()?'':'readonly'} onchange="renameSectionTo('${s.id}',this.value)">
-          <button class="sec-plus" onclick="openComposer('','${s.id}')" title="이 섹션에 게시물 추가">+</button></div>
+          <input class="sec-name" id="secname-${s.id}" value="${esc(s.title)}" placeholder="섹션 이름" ${isAdmin(b)?'':'readonly'} onchange="renameSectionTo('${s.id}',this.value)">
+          ${canWrite(b)?`<button class="sec-plus" onclick="openComposer('','${s.id}')" title="이 섹션에 게시물 추가">+</button>`:''}</div>
         <div class="sec-cards" data-secid="${s.id}">${posts.map(cardHtml).join('')}</div>
       </section>`;
     }).join('')}
-    ${canWrite(b)?'<button class="ghost-sec" onclick="addSection()">+ 섹션 추가</button>':''}</div>`;
+    ${isAdmin(b)?'<button class="ghost-sec" onclick="addSection()">+ 섹션 추가</button>':''}</div>`;
     attachSectionDrag();
     document.querySelectorAll('.sec-cards').forEach(attachCardDrag);
   }else{
     const posts=filteredPosts(b);
     const empty=posts.length?'':'<div class="empty-note">아직 카드가 없어요. 오른쪽 아래 버튼으로 첫 카드를 붙여보세요.</div>';
     if(b.format==='grid'){
-      $('main').innerHTML=`<div class="gridfmt" id="fmtBody">${posts.map(cardHtml).join('')}</div>${empty}`;
+      $('main').innerHTML=banner+`<div class="gridfmt" id="fmtBody">${posts.map(cardHtml).join('')}</div>${empty}`;
     }else if(b.format==='table'){
-      $('main').innerHTML=`<div class="tablefmt" id="fmtBody">${posts.map(cardHtml).join('')}</div>${empty}`;
+      $('main').innerHTML=banner+`<div class="tablefmt" id="fmtBody">${posts.map(cardHtml).join('')}</div>${empty}`;
     }else if(b.format==='timeline'){
       const tp=[...posts].sort((a,c)=>(a.at||0)-(c.at||0));
-      $('main').innerHTML=`<div class="timelinefmt" id="fmtBody">${tp.map(p=>`<div class="tl-item"><p class="tl-date">${new Date(p.at||Date.now()).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}</p>${cardHtml(p)}</div>`).join('')}</div>${empty}`;
+      $('main').innerHTML=banner+`<div class="timelinefmt" id="fmtBody">${tp.map(p=>`<div class="tl-item"><p class="tl-date">${new Date(p.at||Date.now()).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}</p>${cardHtml(p)}</div>`).join('')}</div>${empty}`;
     }else if(b.format==='map'){
-      $('main').innerHTML=`<div class="mapfmt"><div class="map-grid" id="fmtBody">${posts.map(p=>`<div class="map-pin">${cardHtml(p)}</div>`).join('')}</div>${empty}</div>`;
+      $('main').innerHTML=banner+`<div class="mapfmt"><div class="map-grid" id="fmtBody">${posts.map(p=>`<div class="map-pin">${cardHtml(p)}</div>`).join('')}</div>${empty}</div>`;
     }else{
-      $('main').innerHTML=`<div class="wall" id="wall">${posts.map(cardHtml).join('')}</div>${empty}`;
+      $('main').innerHTML=banner+`<div class="wall" id="wall">${posts.map(cardHtml).join('')}</div>${empty}`;
     }
     attachCardDrag($('fmtBody')||$('wall'));
   }
 }
-function renderHome(){
-  document.body.style.background='#fdf6c9';document.documentElement.style.setProperty('--pagebg','#fdf6c9');
-  $('brand').style.display='';
+function renderNotFound(){
+  document.body.style.background=HOME_BG;document.documentElement.style.setProperty('--pagebg',HOME_BG);
   $('byline').textContent='';$('pageTitle').textContent='모아보드';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='';
-  $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">⚙ 저장 연결</button>
+  $('topBtns').innerHTML='';
+  $('secFab').style.display='none';
+  $('main').innerHTML=loadFailed
+    ?`<div class="notfound"><h2>저장 서버에 연결하지 못했어요</h2>
+      <p>네트워크 연결을 확인한 뒤 다시 시도해주세요.<br>게시판이 지워진 것은 아니에요.</p>
+      <div class="row" style="justify-content:center"><button class="bigbtn" style="width:auto;padding:13px 26px" onclick="load()">다시 연결</button>
+      <button class="pillbtn" style="padding:13px 22px" onclick="goHome()">홈으로 이동</button></div></div>`
+    :`<div class="notfound"><h2>게시판을 찾을 수 없습니다.</h2>
+      <p>삭제되었거나 유효하지 않은 게시판입니다.<br>게시판 주소를 다시 확인해 주세요.</p>
+      <button class="bigbtn" style="width:auto;padding:13px 30px" onclick="goHome()">홈으로 이동</button></div>`;
+}
+function renderHome(){
+  document.body.style.background=HOME_BG;document.documentElement.style.setProperty('--pagebg',HOME_BG);
+  $('brand').style.display='';
+  $('byline').textContent='';$('pageTitle').textContent='내 게시판';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='';
+  $('topBtns').innerHTML=`<button class="pillbtn" onclick="openConnect()">${icon('gear')} 저장 연결</button>
     <div class="profile">${esc((myName()||'나').slice(0,1))}</div>`;
   $('secFab').style.display='none';
-  let boards=state.boards.filter(x=>homeFilter==='trash'?x.trashed:!x.trashed);
-  if(homeFilter==='recent')boards=boards.filter(x=>!x.hideRecent);
-  if(homeFilter==='fav')boards=boards.filter(x=>x.fav);
-  if(homeFilter==='mine')boards=boards.filter(x=>x.mine!==false);
+  let boards=state.boards.filter(x=>legacyOwnerDevice()||ownedIds.has(x.id)||adminTokens()[x.id]);
+  boards=boards.filter(x=>homeFilter==='trash'?x.trashed:!x.trashed);
+  if(homeFilter==='recent')boards=boards.filter(x=>!hideRecentIds.has(x.id));
+  if(homeFilter==='fav')boards=boards.filter(x=>favIds.has(x.id));
+  if(homeFilter==='mine')boards=boards.filter(x=>ownedIds.has(x.id)||adminTokens()[x.id]||legacyOwnerDevice());
   if(homeFilter.startsWith('folder:'))boards=boards.filter(x=>x.folder===homeFilter.slice(7));
   boards.sort((a,c)=>(c.updatedAt||c.createdAt||0)-(a.updatedAt||a.createdAt||0));
-  const menu=[['recent','🕘 최근'],['mine','👤 내가 만든'],['fav','⭐ 즐겨찾기'],['trash','🗑️ 휴지통']];
+  const menu=[['recent',icon('clock')+' 최근'],['mine',icon('user')+' 내가 만든'],['fav',icon('star')+' 즐겨찾기'],['trash',icon('trash')+' 휴지통']];
   $('main').innerHTML=`<div class="home">
     <div class="sidebar">
       ${menu.map(([k,label])=>`<button class="${homeFilter===k?'on':''}" onclick="homeFilter='${k}';render()">${label}</button>`).join('')}
-      <label style="display:block"><button onclick="this.nextElementSibling.click()" style="width:100%">⬆️ 가져오기</button>
+      <label style="display:block"><button onclick="this.nextElementSibling.click()" style="width:100%">${icon('upload')} 가져오기</button>
       <input type="file" accept=".json,application/json" style="display:none" onchange="importTemplate(this)"></label>
       <div class="sep"></div>
-      ${state.folders.map(f=>`<button class="${homeFilter==='folder:'+f?'on':''}" onclick="homeFilter='folder:${esc(f)}';render()">📁 ${esc(f)}</button>`).join('')}
+      ${state.folders.map(f=>`<button class="${homeFilter==='folder:'+f?'on':''}" onclick="homeFilter='folder:${esc(f)}';render()">${icon('folder')} ${esc(f)}</button>`).join('')}
       <button onclick="newFolder()">+ 새 폴더</button>
     </div>
     <div class="boards">
@@ -573,31 +878,31 @@ function renderHome(){
         <div class="thumb" style="background:${esc(x.bg||BG[0])}">
           ${sortedPosts(x).slice(0,3).map((p,i)=>`<div class="mini" style="left:${8+i*30}%;top:${14+i*26}%">${esc(p.title.slice(0,14))}</div>`).join('')}
         </div>
-        <div class="info"><div class="info-top"><h3>${x.fav?'⭐ ':''}${esc(x.title||'제목 없는 게시판')}</h3>
+        <div class="info"><div class="info-top"><h3>${favIds.has(x.id)?icon('star')+' ':''}${esc(x.title||'제목 없는 게시판')}</h3>
           ${x.trashed?'':`<button class="board-menu-btn" title="게시판 메뉴" onclick="event.stopPropagation();openBoardMenu(event,'${x.id}')">⋮</button>`}</div>
           <div class="meta">${esc(cleanName(x.ownerName)||myName()||'김수영')} · ${relTime(x.updatedAt||x.createdAt)} · 카드 ${(x.posts||[]).length}개</div>
-          ${x.trashed?'':`<div class="row" style="margin-top:10px"><button onclick="event.stopPropagation();openQr('${x.id}')">▦ QR 코드</button></div>`}
+          ${x.trashed?'':`<div class="row" style="margin-top:10px"><button onclick="event.stopPropagation();openQr('${x.id}')">${icon('qr')} QR 코드</button></div>`}
           ${x.trashed?`<div class="row" style="margin-top:10px">
             <button onclick="event.stopPropagation();restoreBoard('${x.id}')">복원</button>
             <button class="danger" onclick="event.stopPropagation();purgeBoard('${x.id}')">완전 삭제</button></div>`:''}
         </div></div>`).join('')}
     </div></div>`;
 }
-async function toggleFav(id){const b=state.boards.find(x=>x.id===id);b.fav=!b.fav;await save();render();}
+function toggleFav(id){favIds.has(id)?favIds.delete(id):favIds.add(id);writeSet('board-fav-ids',favIds);render();}
 function closeBoardMenu(){const m=$('boardMenu');if(m){m.classList.remove('open');m.innerHTML='';}}
 function openBoardMenu(ev,id){
   const b=state.boards.find(x=>x.id===id);if(!b)return;
   const m=$('boardMenu');
   m.innerHTML=`
-    <button onclick="boardMenuFav('${id}')"><span>${b.fav?'★':'☆'}</span>${b.fav?'북마크 해제':'북마크 추가'}</button>
+    <button onclick="boardMenuFav('${id}')">${icon('star')}${favIds.has(id)?'북마크 해제':'북마크 추가'}</button>
     <div class="sep"></div>
-    <button onclick="boardMenuCopy('${id}')"><span>🔗</span>링크 복사</button>
+    <button onclick="boardMenuCopy('${id}')">${icon('link')}링크 복사</button>
     <div class="sep"></div>
-    <button onclick="boardMenuSlideshow('${id}')"><span>▷</span>슬라이드쇼 열기</button>
+    <button onclick="boardMenuSlideshow('${id}')">${icon('play')}슬라이드쇼 열기</button>
     <div class="sep"></div>
-    <button onclick="boardMenuHideRecent('${id}')"><span>⊘</span>최근 항목에서 제거</button>
-    <div class="sep"></div>
-    <button class="danger" onclick="boardMenuTrash('${id}')"><span>🗑</span>휴지통으로 이동</button>`;
+    <button onclick="boardMenuHideRecent('${id}')">${icon('ban')}최근 항목에서 제거</button>
+    ${isAdmin(b)?`<div class="sep"></div>
+    <button class="danger" onclick="boardMenuTrash('${id}')">${icon('trash')}휴지통으로 이동</button>`:''}`;
   m.classList.add('open');
   const r=ev.currentTarget.getBoundingClientRect();
   const mw=248,mh=m.offsetHeight||320;
@@ -608,19 +913,19 @@ function openBoardMenu(ev,id){
 document.addEventListener('click',e=>{if(!e.target.closest('#boardMenu,.board-menu-btn'))closeBoardMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBoardMenu();});
 addEventListener('resize',closeBoardMenu);
-async function boardMenuFav(id){closeBoardMenu();const b=state.boards.find(x=>x.id===id);b.fav=!b.fav;await save();render();toast(b.fav?'북마크에 추가했어요':'북마크를 해제했어요');}
+function boardMenuFav(id){closeBoardMenu();favIds.has(id)?favIds.delete(id):favIds.add(id);writeSet('board-fav-ids',favIds);render();toast(favIds.has(id)?'북마크에 추가했어요':'북마크를 해제했어요');}
 function boardMenuCopy(id){closeBoardMenu();const b=state.boards.find(x=>x.id===id);if(b)copyText(boardLink(b));}
 function boardMenuSlideshow(id){
   closeBoardMenu();const b=state.boards.find(x=>x.id===id);
   if(!b||!(b.posts||[]).length){toast('보여줄 카드가 아직 없어요');return;}
   currentId=id;slideReturnHome=true;render();openSlideshow();
 }
-async function boardMenuHideRecent(id){
-  closeBoardMenu();const b=state.boards.find(x=>x.id===id);if(!b)return;
-  b.hideRecent=true;await save();render();toast('최근 항목에서 제거했어요');
+function boardMenuHideRecent(id){
+  closeBoardMenu();hideRecentIds.add(id);writeSet('board-hide-recent-ids',hideRecentIds);render();toast('최근 항목에서 제거했어요');
 }
 async function boardMenuTrash(id){
   closeBoardMenu();const b=state.boards.find(x=>x.id===id);if(!b)return;
+  if(!isAdmin(b)){toast('관리자만 휴지통으로 옮길 수 있어요.');return;}
   b.trashed=true;await save();render();
   toast('게시판을 휴지통으로 옮겼어요','실행 취소',async()=>{b.trashed=false;await save();render();});
 }
@@ -629,9 +934,12 @@ async function newFolder(){
   if(!state.folders.includes(name.trim()))state.folders.push(name.trim());
   await save();render();
 }
-async function restoreBoard(id){const b=state.boards.find(x=>x.id===id);b.trashed=false;await save();render();}
+async function restoreBoard(id){const b=state.boards.find(x=>x.id===id);if(!b||!isAdmin(b)){toast('관리자만 복원할 수 있어요.');return;}b.trashed=false;await save();render();}
 async function purgeBoard(id){
+  const b=state.boards.find(x=>x.id===id);
+  if(b&&!isAdmin(b)){toast('관리자만 완전히 지울 수 있어요.');return;}
   if(!confirm('완전히 지울까요? 되돌릴 수 없어요.'))return;
+  purgedBoardIds.add(id);
   state.boards=state.boards.filter(x=>x.id!==id);await save();render();
 }
 
@@ -652,12 +960,27 @@ function fmtPreview(kind){
   if(kind==='map')return `<div style="position:absolute;inset:0;background:linear-gradient(135deg,#d3f9d8,#d0ebff)"></div>`+c(18,20,16,22)+c(62,52,16,22);
   return c(4,8,42,52)+c(52,8,42,34)+c(52,50,42,42)+c(4,68,42,26);
 }
+const BOARD_TEMPLATES=[
+ {key:'exhibit',name:'AI 이미지 작품 전시',desc:'수강생 작품을 격자로 전시해요.',title:'AI 이미지 작품 전시',boardDesc:'만든 작품을 올려주세요.',format:'grid',bg:'#E6EDF8',sections:[]},
+ {key:'prompt',name:'프롬프트 공유',desc:'좋은 프롬프트를 종류별로 모아 공유해요.',title:'프롬프트 공유',boardDesc:'잘 되는 프롬프트를 공유해주세요.',format:'columns',bg:'#E5F2EA',sections:['이미지','영상','업무']},
+ {key:'intro',name:'수강생 자기소개',desc:'사진과 함께 자기소개 카드를 붙여요.',title:'수강생 자기소개',boardDesc:'이름과 한 줄 소개를 올려주세요.',format:'wall',bg:'#FFF3D9',sections:[]},
+ {key:'question',name:'실시간 질문 게시판',desc:'강의 중 질문을 받고 답변을 모아요.',title:'실시간 질문 게시판',boardDesc:'궁금한 점을 질문 섹션에 올려주세요.',format:'columns',bg:'#E6EDF8',sections:['질문','답변']},
+ {key:'idea',name:'아이디어 브레인스토밍',desc:'아이디어를 자유롭게 붙이고 모아요.',title:'아이디어 브레인스토밍',boardDesc:'떠오르는 아이디어를 자유롭게 올려주세요.',format:'columns',bg:'#FFF3D9',sections:['아이디어','더 발전시키기']},
+ {key:'review',name:'강의 후기 및 만족도',desc:'좋은 점과 아쉬운 점을 나눠 받아요.',title:'강의 후기 및 만족도',boardDesc:'솔직한 후기를 남겨주세요.',format:'columns',bg:'#E5F2EA',sections:['좋은 점','아쉬운 점','다음에 배우고 싶은 것']},
+ {key:'blank',name:'빈 게시판',desc:'아무것도 없이 빈 게시판으로 시작해요.',title:'',boardDesc:'',format:'wall',bg:'#F8F9FC',sections:[]}
+];
 function renderCreate(){
-  document.body.style.background='#fdf6c9';document.documentElement.style.setProperty('--pagebg','#fdf6c9');
+  document.body.style.background=HOME_BG;document.documentElement.style.setProperty('--pagebg',HOME_BG);
   $('byline').textContent='';$('pageTitle').textContent='게시판 만들기';$('pageTitle').contentEditable='false';$('pageTitle').title='';$('boardDesc').textContent='형식을 골라주세요.';
   $('topBtns').innerHTML=`<button class="pillbtn" onclick="createMode=false;render()">✕ 닫기</button>`;
   $('secFab').style.display='none';
-  $('main').innerHTML=`<div class="fmt-grid">${FORMATS.map(([k,name,desc])=>`
+  $('main').innerHTML=`<h3 class="create-head">교육용 템플릿으로 시작하기</h3>
+  <div class="tpl-grid">${BOARD_TEMPLATES.map(t=>`
+    <button class="tpl-card" onclick="openTemplateCreate('${t.key}')">
+      <div class="swatch" style="background:${t.bg}"></div><b>${t.name}</b><p>${t.desc}</p>
+    </button>`).join('')}</div>
+  <h3 class="create-head">형식만 골라 시작하기</h3>
+  <div class="fmt-grid">${FORMATS.map(([k,name,desc])=>`
     <button class="fmt" onclick="openCreatePanel('${k}')">
       <div class="prev">${fmtPreview(k)}</div><b>${name}</b><p>${desc}</p>
     </button>`).join('')}</div>`;
@@ -669,32 +992,62 @@ function pickSw(el,name){el.parentElement.querySelectorAll('.sw').forEach(x=>x.c
 const picked=name=>document.querySelector(`.sw.sel[data-${name}]`)?.dataset[name];
 function openPanel(html){$('panel').innerHTML=html;$('panel').classList.add('open');}
 function closePanel(){$('panel').classList.remove('open');}
-function openCreatePanel(format){
+let createPreset=null,creatingBoard=false;
+function openTemplateCreate(key){
+  const t=BOARD_TEMPLATES.find(x=>x.key===key);if(!t)return;
+  createPreset=t;openCreatePanel(t.format,t);
+}
+function openCreatePanel(format,preset){
+  if(!preset)createPreset=null;
   newFormat=FORMATS.some(f=>f[0]===format)?format:'wall';
-  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>새 게시판</h2>
-  <div class="field"><label>제목</label><input type="text" id="nbTitle" placeholder="게시판 제목"></div>
-  <div class="field"><label>설명</label><input type="text" id="nbDesc" placeholder="설명 한 줄 (선택)"></div>
+  const t=preset||{};
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>${t.name?esc(t.name):'새 게시판'}</h2>
+  <div class="field"><label>제목</label><input type="text" id="nbTitle" placeholder="게시판 제목" value="${esc(t.title||'')}"></div>
+  <div class="field"><label>설명</label><input type="text" id="nbDesc" placeholder="설명 한 줄 (선택)" value="${esc(t.boardDesc||'')}"></div>
   <div class="field"><label>형식</label><select id="nbFormat">
     ${FORMATS.map(([k,name])=>`<option value="${k}" ${newFormat===k?'selected':''}>${name}${k==='columns'?' (섹션)':''}</option>`).join('')}
   </select></div>
-  <div class="field"><label>배경색</label>${swatches(BG,BG[0],'bg')}</div>
-  <button class="bigbtn" onclick="createBoard()">완료</button>`);
+  ${t.sections&&t.sections.length?`<p class="small">기본 섹션: ${t.sections.map(esc).join(' · ')}</p>`:''}
+  <div class="field"><label>배경색</label>${swatches(BG,t.bg||BG[0],'bg')}</div>
+  <div class="field"><label>관리자 PIN (선택)</label>
+    <input type="password" id="nbPin" inputmode="numeric" autocomplete="new-password" placeholder="4자리 이상 숫자">
+    <p class="small">PIN을 정하면 다른 기기에서도 PIN을 넣어야 설정·삭제 같은 관리자 기능을 쓸 수 있어요. 공유 링크에는 PIN이 들어가지 않아요.</p></div>
+  <button class="bigbtn" id="createBoardBtn" onclick="createBoard()">완료</button>`);
   $('nbTitle').focus();
 }
 async function createBoard(){
+  if(creatingBoard)return;
+  const pin=($('nbPin').value||'').trim();
+  if(pin&&pin.length<4){toast('관리자 PIN은 4자리 이상으로 정해주세요.');return;}
+  creatingBoard=true;
+  const btn=$('createBoardBtn');if(btn){btn.disabled=true;btn.textContent='만드는 중…';}
   const format=$('nbFormat').value;
+  const t=createPreset||{};
   const b={id:uid(),title:$('nbTitle').value.trim(),desc:$('nbDesc').value.trim(),
-    bg:picked('bg')||BG[0],format,permission:'writer',ownerName:myName()||'김수영',
-    createdAt:Date.now(),updatedAt:Date.now(),sections:[],posts:[]};
-  state.boards.unshift(b);localStorage.setItem('board-owner','1');
-  createMode=false;closePanel();await save();openBoard(b.id);
+    bg:picked('bg')||BG[0],format,permission:'writer',closed:false,ownerName:myName()||'김수영',
+    createdAt:Date.now(),updatedAt:Date.now(),
+    sections:format==='columns'?(t.sections||[]).map(name=>({id:uid(),title:name})):[],posts:[]};
+  if(pin&&api&&!legacyServer){b.pin=pin;b.hasPin=true;}
+  else if(pin)toast('관리자 PIN은 저장 서버를 새 코드로 다시 배포한 뒤 설정에서 정할 수 있어요.');
+  state.boards.unshift(b);markOwned(b.id);createPreset=null;
+  createMode=false;closePanel();await save();creatingBoard=false;openBoard(b.id);
 }
-function openBoard(id){currentId=id;searchQ='';const b=board();if(b&&b.hideRecent){b.hideRecent=false;save();}if(b)history.replaceState(null,'',boardLink(b)+(isOwner()?'&owner=1':''));render();}
-function goHome(){currentId='';searchQ='';createMode=false;closeComposer();history.replaceState(null,'',baseUrl()+(api?'?api='+encodeURIComponent(api):'')+(isOwner()?(api?'&':'?')+'owner=1':''));render();}
+function openBoard(id){currentId=id;searchQ='';const b=board();if(hideRecentIds.has(id)){hideRecentIds.delete(id);writeSet('board-hide-recent-ids',hideRecentIds);}if(b)history.replaceState(null,'',boardLink(b));render();}
+async function goHome(){
+  currentId='';searchQ='';createMode=false;closeComposer();
+  history.replaceState(null,'',baseUrl()+(api?'?api='+encodeURIComponent(api):''));
+  // 게시판 하나로 들어온 경우 홈 목록은 전체를 다시 받아온다
+  if(api&&serverVersion===2&&snapshot.boards.length<=1&&!saveDirty){
+    try{const j=await apiPost({action:'getState'},7000);
+      if(j&&j.state){state=j.state;migrate();snapshot=clone(state);persistLocal();}}catch(e){}
+  }
+  render();
+}
 
 /* ---------- 섹션 ---------- */
 function addSection(){
   const b=board();if(!b)return;
+  if(!isAdmin(b)){toast('섹션은 관리자만 추가할 수 있어요.');return;}
   if(b.format!=='columns')b.format='columns';
   b.sections=b.sections||[];
   const sec={id:uid(),title:''};b.sections.push(sec);
@@ -705,6 +1058,7 @@ function addSection(){
   save();
 }
 async function renameSectionTo(id,title){
+  if(!isAdmin(board()))return;
   const s=board().sections.find(x=>x.id===id);if(!s)return;
   s.title=title.trim();await save();
 }
@@ -715,9 +1069,10 @@ function attachSectionDrag(){
     head.addEventListener('contextmenu',e=>{
       // 길게 누르기(터치·펜) 중에는 섹션 메뉴가 열리지 않게 막고, 마우스 우클릭만 메뉴를 연다.
       if(secEl.dataset.longPress==='1'||head.dataset.pointerType==='touch'||head.dataset.pointerType==='pen'){e.preventDefault();return;}
-      if(isOwner()){e.preventDefault();openSectionMenu(head.dataset.secid);}
+      if(isAdmin(board())){e.preventDefault();openSectionMenu(head.dataset.secid);}
     });
     secEl.addEventListener('pointerdown',e=>{
+      if(!isAdmin(board()))return;
       if(e.button!==undefined&&e.button!==0)return;
       // + 버튼, 카드, 댓글·버튼·링크 위에서는 시작하지 않는다. 섹션 이름 칸은 길게 누르기 대상에 포함한다.
       if(e.target.closest('.sec-plus')||e.target.closest('.card')||e.target.closest('button,textarea,a,select'))return;
@@ -847,6 +1202,8 @@ let editPostId='',insertAfterId=null,insertBeforeId=null,composerSectionId='';
 let draftAttach={img:'',file:'',fileName:'',link:'',linkTitle:'',linkDesc:'',linkImg:''};
 function openComposer(id,sectionId){
   const b=board();if(!b)return;
+  if(id){const p0=b.posts.find(x=>x.id===id);if(p0&&!canEditPost(b,p0)){toast('내가 쓴 게시물만 고칠 수 있어요.');return;}}
+  else if(!canWrite(b)){toast(b.closed?'게시물 작성이 마감됐어요.':'읽기 전용 게시판이라 쓸 수 없어요.');return;}
   editPostId=id||'';
   const p=id?b.posts.find(x=>x.id===id):null;
   draftAttach=p?{img:p.img||'',file:p.file||'',fileName:p.fileName||'',link:p.link||'',linkTitle:p.linkTitle||'',linkDesc:p.linkDesc||'',linkImg:p.linkImg||''}
@@ -858,9 +1215,9 @@ function openComposer(id,sectionId){
   $('linkPanel').classList.remove('open');
   composerSectionId=p?(p.sectionId||''):((sectionId)||'');
   b.sections=b.sections||[];
-  if(!b.sections.length){b.sections.push({id:uid(),title:''});}
-  if(!b.sections.some(s=>s.id===composerSectionId))composerSectionId=b.sections[0].id;
-  b.posts.forEach(x=>{if(!x.sectionId)x.sectionId=b.sections[0].id;});
+  if(!b.sections.length&&isAdmin(b)){b.sections.push({id:uid(),title:''});}
+  if(!b.sections.some(s=>s.id===composerSectionId))composerSectionId=b.sections[0]?b.sections[0].id:'';
+  if(b.sections[0])b.posts.forEach(x=>{if(!x.sectionId)x.sectionId=b.sections[0].id;});
   updatePostBtn();
   renderAttachPrev();
   $('composer').classList.add('open');
@@ -903,7 +1260,7 @@ async function attachLink(){
 }
 function pickFile(camera,accept){
   const input=$('cFile');
-  input.accept=accept||'image/*,.pdf,application/pdf';
+  input.accept=accept||'image/*,video/*,audio/*,.pdf,application/pdf';
   if(camera)input.setAttribute('capture','environment');else input.removeAttribute('capture');
   input.click();
 }
@@ -926,14 +1283,24 @@ const readFileData=file=>new Promise(res=>{
 });
 async function uploadToDrive(dataUrl,fileName){
   if(!api||!dataUrl)return'';
-  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),8000);
+  const b=board();
   try{
-    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'uploadFile',dataUrl,fileName}),signal:ctl.signal});
-    const j=await r.json();return (j&&j.url)||'';
-  }catch(e){return'';}finally{clearTimeout(timer);}
+    const j=await apiPost({action:'uploadFile',dataUrl,fileName,boardId:b?b.id:'',clientId,
+      tokens:adminTokens(),adminClaims:adminClaims()},20000);
+    if(j&&j.error==='too-large'){toast('파일이 너무 커서 올리지 못했어요. 10MB 이하로 줄여주세요.');return'';}
+    if(j&&j.error==='closed'){toast('게시물 작성이 마감돼 파일을 올릴 수 없어요.');return'';}
+    return (j&&j.url)||'';
+  }catch(e){return'';}
 }
+const MAX_FILE_BYTES=10*1024*1024;
 async function fileChosen(input){
   const file=input.files[0];input.value='';if(!file)return;
+  if(file.size>MAX_FILE_BYTES&&!file.type.startsWith('image/')){
+    toast('파일이 너무 커요. 10MB 이하 파일만 올릴 수 있어요. 작성한 내용은 그대로 있어요.');return;
+  }
+  if(file.size>25*1024*1024){
+    toast('사진이 너무 커요. 더 작은 사진으로 다시 골라주세요. 작성한 내용은 그대로 있어요.');return;
+  }
   $('cAttachPrev').innerHTML='<div class="uploading">업로드 중...</div>';
   try{
     if(file.type.startsWith('image/')){
@@ -942,26 +1309,31 @@ async function fileChosen(input){
       draftAttach.img=img;draftAttach.file='';draftAttach.fileName=file.name;
       renderAttachPrev();updatePostBtn();
       const up=await uploadToDrive(img,file.name);if(up)draftAttach.img=up;
+      else if(api&&img.length>2500000){draftAttach.img='';toast('사진 업로드에 실패했어요. 연결을 확인하고 다시 골라주세요. 작성한 글은 그대로 있어요.');}
     }else{
       const data=await readFileData(file);
       if(!data)throw new Error('read');
       draftAttach.file=data;draftAttach.fileName=file.name;draftAttach.img='';
       renderAttachPrev();updatePostBtn();
       const up=await uploadToDrive(data,file.name);if(up)draftAttach.file=up;
+      else if(api&&data.length>2500000){draftAttach.file='';draftAttach.fileName='';toast('파일 업로드에 실패했어요. 연결을 확인하고 다시 골라주세요. 작성한 글은 그대로 있어요.');}
     }
-  }catch(e){toast('파일을 불러오지 못했어요. 다른 파일로 다시 해주세요.');}
+  }catch(e){toast('파일을 불러오지 못했어요. 다른 파일로 다시 해주세요. 작성한 내용은 그대로 있어요.');}
   renderAttachPrev();updatePostBtn();
 }
+let posting=false;
 async function savePost(){
+  if(posting)return;
   const b=board();if(!b)return;
+  if(!editPostId&&!canWrite(b)){toast(b.closed?'게시물 작성이 마감됐어요.':'읽기 전용 게시판이라 쓸 수 없어요.');return;}
   const title=$('cTitle').value.trim();
   const body=$('cBody').value.trim();
   if(!title&&!body&&!draftAttach.img&&!draftAttach.file&&!draftAttach.link)return;
   const name=myName();
   const base={title,body,name,...draftAttach};
   b.sections=b.sections||[];
-  if(!b.sections.length){b.sections.push({id:uid(),title:''});}
-  base.sectionId=composerSectionId&&b.sections.some(s=>s.id===composerSectionId)?composerSectionId:b.sections[0].id;
+  if(!b.sections.length&&isAdmin(b)){b.sections.push({id:uid(),title:''});}
+  base.sectionId=composerSectionId&&b.sections.some(s=>s.id===composerSectionId)?composerSectionId:(b.sections[0]?b.sections[0].id:'');
   if(editPostId){
     Object.assign(b.posts.find(x=>x.id===editPostId),base);
   }else{
@@ -971,13 +1343,18 @@ async function savePost(){
     if(insertBeforeId){const i=posts.findIndex(p=>p.id===insertBeforeId);ord=((posts[i-1]?.ord??(posts[i]?.ord||0)-2)+(posts[i]?.ord||0))/2;}
     b.posts.push({id:uid(),...base,likes:0,comments:[],at:Date.now(),ord});
   }
+  if(!editPostId)b.posts[b.posts.length-1].authorId=clientId;
   b.updatedAt=Date.now();
   const newId=editPostId||b.posts[b.posts.length-1].id;
+  lastDraft={boardId:b.id,editPostId,title,body,attach:clone(draftAttach),sectionId:base.sectionId};
+  posting=true;$('postBtn').disabled=true;$('postBtn').textContent='게시 중…';
   closeComposer();render();
   const card=document.querySelector(`[data-postid="${newId}"]`);
   if(card)card.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
   toast('게시했어요');
   await save();
+  posting=false;$('postBtn').textContent='게시';updatePostBtn();
+
 }
 
 
@@ -1038,21 +1415,21 @@ function openCardMenu(id){
   openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>${esc(p.title)}</h2>
   <div class="menu-list">
     <button onclick="closePanel();openPostView('${id}')">게시물 열기</button>
-    <button onclick="downloadPost('${id}')">⬇ 게시물 다운로드</button>
+    <button onclick="downloadPost('${id}')">${icon('download')} 게시물 다운로드</button>
     <button onclick="window.open(postLink(board(),board().posts.find(x=>x.id==='${id}')),'_blank')">새 탭에서 게시물 열기</button>
     <button onclick="copyText(postLink(board(),board().posts.find(x=>x.id==='${id}')))">게시물 링크 복사</button>
     <button onclick="closePanel();openSlideshow('${id}')">이 게시물부터 슬라이드쇼 시작</button>
   </div>
-  <div class="field" style="margin-top:10px"><label>카드 색상</label>
-    <div class="color-dots">${CARD_COLORS.map(([name,c])=>`<button title="${name}" style="background:${c}" onclick="setCardColor('${id}','${c}')"></button>`).join('')}</div></div>
+  ${canEditPost(board(),p)?`<div class="field" style="margin-top:10px"><label>카드 색상</label>
+    <div class="color-dots">${CARD_COLORS.map(([name,c])=>`<button title="${name}" style="background:${c}" onclick="setCardColor('${id}','${c}')"></button>`).join('')}</div></div>`:''}
   <div class="menu-list">
-    <button onclick="closePanel();openComposer('${id}')">게시물 편집</button>
-    <button onclick="addAround('${id}','before')">이전에 게시물 추가</button>
+    ${canEditPost(board(),p)?`<button onclick="closePanel();openComposer('${id}')">게시물 편집</button>`:''}
+    ${canWrite(board())?`<button onclick="addAround('${id}','before')">이전에 게시물 추가</button>
     <button onclick="addAround('${id}','after')">다음에 게시물 추가</button>
-    <button onclick="duplicatePost('${id}')">게시물 복제</button>
+    <button onclick="duplicatePost('${id}')">게시물 복제</button>`:''}
     <button onclick="copyPostToBoard('${id}')">다른 게시판으로 복사</button>
-    <button onclick="togglePin('${id}')">${p.pinned?'고정 해제':'게시물 고정'}</button>
-    <button style="color:#c00" onclick="deletePost('${id}')">게시물 삭제</button>
+    ${isAdmin(board())?`<button onclick="togglePin('${id}')">${p.pinned?'고정 해제':'게시물 고정'}</button>`:''}
+    ${canEditPost(board(),p)?`<button style="color:#c00" onclick="deletePost('${id}')">게시물 삭제</button>`:''}
   </div>`);
 }
 async function setCardColor(id,color){
@@ -1069,19 +1446,19 @@ function addAround(id,where){
 async function duplicatePost(id){
   const b=board(),p=b.posts.find(x=>x.id===id);
   const copy=JSON.parse(JSON.stringify(p));
-  copy.id=uid();copy.at=Date.now();copy.ord=p.ord+0.001;copy.likes=0;copy.comments=[];
+  copy.id=uid();copy.at=Date.now();copy.ord=p.ord+0.001;copy.likes=0;copy.comments=[];copy.authorId=clientId;
   b.posts.push(copy);closePanel();await save();render();toast('게시물을 복제했어요');
 }
 function copyPostToBoard(id){
   const others=state.boards.filter(x=>x.id!==currentId&&!x.trashed);
   if(!others.length){toast('복사할 다른 게시판이 없어요');return;}
   openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>다른 게시판으로 복사</h2>
-  <div class="menu-list">${others.map(x=>`<button onclick="doCopyPostToBoard('${id}','${x.id}')">📋 ${esc(x.title||'제목 없는 게시판')}</button>`).join('')}</div>`);
+  <div class="menu-list">${others.map(x=>`<button onclick="doCopyPostToBoard('${id}','${x.id}')">${icon('clipboard')} ${esc(x.title||'제목 없는 게시판')}</button>`).join('')}</div>`);
 }
 async function doCopyPostToBoard(id,targetId){
   const p=board().posts.find(x=>x.id===id),t=state.boards.find(x=>x.id===targetId);
   const copy=JSON.parse(JSON.stringify(p));
-  copy.id=uid();copy.at=Date.now();copy.ord=Date.now();copy.likes=0;copy.comments=[];
+  copy.id=uid();copy.at=Date.now();copy.ord=Date.now();copy.likes=0;copy.comments=[];copy.authorId=clientId;
   copy.sectionId=(t.sections[0]||{}).id;
   t.posts.push(copy);t.updatedAt=Date.now();
   closePanel();await save();toast('다른 게시판으로 복사했어요');
@@ -1092,9 +1469,13 @@ async function togglePin(id){
 }
 async function deletePost(id){
   const b=board(),idx=b.posts.findIndex(p=>p.id===id);
+  if(idx<0)return;
+  if(!canEditPost(b,b.posts[idx])){toast('내가 쓴 게시물만 지울 수 있어요.');return;}
   const removed=b.posts[idx];
+  deletedPostIds.add(id);
   b.posts.splice(idx,1);closePanel();await save();render();
   toast('1개 게시물 삭제됨','실행 취소',async()=>{
+    deletedPostIds.delete(id);
     b.posts.splice(Math.min(idx,b.posts.length),0,removed);
     await save();render();
   });
@@ -1118,13 +1499,14 @@ function addComment(id,fromView,el){
   const text=input.value.trim();if(!text)return;
   const p=board().posts.find(x=>x.id===id);
   if(!p)return;
+  if(!canWrite(board())){toast(board().closed?'게시물 작성이 마감됐어요.':'읽기 전용 게시판이라 댓글을 쓸 수 없어요.');return;}
   p.comments=p.comments||[];
-  const c={name:myName(),text,at:Date.now()};
+  const c={name:myName(),text,at:Date.now(),authorId:clientId};
   p.comments.push(c);
   input.value='';
   const html=`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}${fromView?`<div class="meta">${relTime(c.at)}</div>`:''}</div>`;
   if(box)box.insertAdjacentHTML('beforebegin',html);
-  document.querySelectorAll('.card[data-postid="'+id+'"] .ccount').forEach(m=>{m.textContent='💬 '+p.comments.length;});
+  document.querySelectorAll('.card[data-postid="'+id+'"] .ccount').forEach(m=>{m.innerHTML=icon('comment')+' '+p.comments.length;});
   const h3=document.querySelector('.ov-side h3');
   if(fromView&&h3)h3.textContent='댓글 '+p.comments.length;
   save();
@@ -1147,12 +1529,12 @@ function openPostView(id){
       ${p.body?`<p style="white-space:pre-wrap;line-height:1.6">${linkify(p.body)}</p>`:''}
     </div>
     <div class="ov-side">
-      <button class="pillbtn" style="width:100%;margin-bottom:10px" onclick="downloadPost('${p.id}')">⬇ 게시물 다운로드</button>
+      <button class="pillbtn" style="width:100%;margin-bottom:10px;justify-content:center" onclick="downloadPost('${p.id}')">${icon('download')} 게시물 다운로드</button>
       <button class="react ${localStorage.getItem('liked-'+p.id)&&(p.likes||0)>0?'liked':''}" data-likeid="${p.id}" onclick="likePost('${p.id}',this)">♥ ${p.likes||0}</button>
       <h3>댓글 ${(p.comments||[]).length}</h3>
       ${(p.comments||[]).map(c=>`<div class="comment">${cleanName(c.name)?`<b>${esc(cleanName(c.name))}</b> `:''}${esc(c.text)}<div class="meta">${relTime(c.at)}</div></div>`).join('')||'<p class="small">아직 댓글이 없어요.</p>'}
-      <div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true,this)">
-      <button onclick="addComment('${p.id}',true,this)">등록</button></div>
+      ${canWrite(b)?`<div class="comment-add"><input id="vci-${p.id}" placeholder="댓글 추가" onkeydown="if(event.key==='Enter')addComment('${p.id}',true,this)">
+      <button onclick="addComment('${p.id}',true,this)">등록</button></div>`:''}
     </div></div>`;
   $('overlay').classList.add('open');
 }
@@ -1194,7 +1576,7 @@ function openQr(id){
   const link=boardLink(b);
   $('overlay').innerHTML=`<div class="qr-hero" style="background:${esc(b.bg||BG[0])}">
     <div class="qr-actions">
-      <button class="pillbtn" onclick="downloadQr('${b.id}')">⬇ QR 이미지 다운로드</button>
+      <button class="pillbtn" onclick="downloadQr('${b.id}')">${icon('download')} QR 이미지 다운로드</button>
       <button class="pillbtn" onclick="copyText(boardLink(state.boards.find(x=>x.id==='${b.id}')))">링크 복사</button>
     </div>
     <button class="ov-x" onclick="closeOverlay()">✕</button>
@@ -1230,23 +1612,30 @@ function openShare(){
   const link=boardLink(b);
   openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>이 게시판 공유하기</h2>
   <div class="share-icons">
-    <button onclick="copyText(boardLink(board()))"><span class="ic">🔗</span>링크 복사</button>
-    <button onclick="document.getElementById('qrBox').scrollIntoView({behavior:'smooth'})"><span class="ic">▦</span>QR 코드</button>
-    <button onclick="copyText('<iframe src=&quot;'+boardLink(board())+'&quot; width=&quot;100%&quot; height=&quot;600&quot;></iframe>','삽입 코드를 복사했어요')"><span class="ic">&lt;/&gt;</span>삽입</button>
-    <button onclick="window.print()"><span class="ic">📄</span>PDF로 내보내기</button>
+    <button onclick="copyText(boardLink(board()))"><span class="ic">${icon('link')}</span>링크 복사</button>
+    <button onclick="document.getElementById('qrBox').scrollIntoView({behavior:'smooth'})"><span class="ic">${icon('qr')}</span>QR 코드</button>
+    <button onclick="copyText('<iframe src=&quot;'+boardLink(board())+'&quot; width=&quot;100%&quot; height=&quot;600&quot;></iframe>','삽입 코드를 복사했어요')"><span class="ic">${icon('code')}</span>삽입</button>
+    <button onclick="window.print()"><span class="ic">${icon('doc')}</span>PDF로 내보내기</button>
   </div>
   <div id="qrBox" style="text-align:center;margin-bottom:16px">
     <img src="${qrDataUrl(link)}" alt="이 게시판 QR 코드">
     <p class="small">이 게시판만의 QR 코드예요. 휴대폰 카메라로 찍으면 이 게시판으로 바로 들어와 카드를 붙일 수 있어요.</p>
     <div class="row" style="justify-content:center">
-      <button onclick="downloadQr()">⬇ QR 이미지 다운로드</button>
+      <button onclick="downloadQr()">${icon('download')} QR 이미지 다운로드</button>
       <button onclick="openQr()">크게 보기</button>
     </div></div>
   <div class="field"><label>링크가 있는 방문자</label>
-    <select id="permSel" onchange="setPermission(this.value)">
+    <select id="permSel" onchange="setPermission(this.value)" ${isAdmin(b)?'':'disabled'}>
       <option value="writer" ${b.permission!=='reader'?'selected':''}>작성자 (카드 붙이기 가능)</option>
       <option value="reader" ${b.permission==='reader'?'selected':''}>읽기 전용</option>
-    </select></div>
+    </select>
+    ${isAdmin(b)?'':'<p class="small">권한 변경은 관리자만 할 수 있어요.</p>'}</div>
+  <div class="field"><label>게시물 작성</label>
+    <select id="closedSel" onchange="setClosed(this.value)" ${isAdmin(b)?'':'disabled'}>
+      <option value="open" ${!b.closed?'selected':''}>작성 허용</option>
+      <option value="closed" ${b.closed?'selected':''}>작성 마감</option>
+    </select>
+    <p class="small">${b.closed?'지금은 작성 마감 상태예요. 기존 게시물은 계속 볼 수 있어요.':'마감하면 참여자는 게시물을 새로 올릴 수 없고, 기존 게시물만 볼 수 있어요.'}</p></div>
   <div class="field"><label>보드 링크</label>
     <div class="linkbox">${esc(link)}</div>
     <div class="row" style="margin-top:8px"><button class="bigbtn" style="margin:0" onclick="copyText(boardLink(board()))">보드 링크 복사</button></div></div>
@@ -1259,15 +1648,24 @@ function openShare(){
       <button onclick="copyBoard(board().id)">이 게시판 복사</button>
     </div></div>`);
 }
-async function setPermission(v){board().permission=v;await save();render();toast('방문자 권한을 바꿨어요');}
+async function setPermission(v){
+  if(!isAdmin(board())){toast('권한 변경은 관리자만 할 수 있어요.');return;}
+  board().permission=v;await save();render();toast('방문자 권한을 바꿨어요');
+}
+async function setClosed(v){
+  const b=board();if(!isAdmin(b)){toast('작성 마감은 관리자만 바꿀 수 있어요.');return;}
+  b.closed=(v==='closed');await save();render();
+  toast(b.closed?'게시물 작성을 마감했어요':'게시물 작성을 다시 열었어요');
+}
 async function copyBoard(id){
   const src=state.boards.find(b=>b.id===id);if(!src)return;
   const copy=JSON.parse(JSON.stringify(src));
   copy.id=uid();copy.title=(src.title||'게시판')+' 복사본';copy.createdAt=Date.now();copy.updatedAt=Date.now();copy.trashed=false;
+  delete copy.pin;copy.hasPin=false;copy.closed=false;
   const idMap={};
   copy.sections=(copy.sections||[]).map(s=>{const nid=uid();idMap[s.id]=nid;return{id:nid,title:s.title};});
   copy.posts=(copy.posts||[]).map(p=>({...p,id:uid(),sectionId:idMap[p.sectionId]||(copy.sections[0]||{}).id}));
-  state.boards.unshift(copy);closePanel();await save();render();
+  state.boards.unshift(copy);markOwned(copy.id);closePanel();await save();render();
   toast('게시판을 복사했어요. 복사본에도 새 공유 링크가 생겼어요');
 }
 function downloadTemplateData(t){
@@ -1297,13 +1695,14 @@ async function useTemplate(){
   const t=window._tpl;
   const b={id:uid(),title:t.title||'',desc:t.desc||'',bg:t.bg||BG[0],format:t.format||'wall',
     permission:'writer',ownerName:myName()||'김수영',createdAt:Date.now(),updatedAt:Date.now(),sections:(t.sections||[]).map(x=>({id:uid(),title:x.title||''})),posts:[]};
-  state.boards.unshift(b);localStorage.setItem('board-owner','1');
+  state.boards.unshift(b);markOwned(b.id);
   closePanel();await save();openBoard(b.id);
 }
 
 /* ---------- 설정·연결 ---------- */
 function openSetting(){
   const b=board();if(!b)return;
+  if(!isAdmin(b)){openAdminUnlock();return;}
   openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>게시판 설정</h2>
   <div class="field"><label>제목</label><input type="text" id="sTitle" value="${esc(b.title)}"></div>
   <div class="field"><label>설명</label><input type="text" id="sDesc" value="${esc(b.desc||'')}"></div>
@@ -1314,7 +1713,17 @@ function openSetting(){
     <option value="">폴더 없음</option>
     ${state.folders.map(f=>`<option value="${esc(f)}" ${b.folder===f?'selected':''}>${esc(f)}</option>`).join('')}
   </select></div>
+  <div class="field"><label>게시물 작성</label>
+    <select id="sClosed">
+      <option value="open" ${!b.closed?'selected':''}>작성 허용</option>
+      <option value="closed" ${b.closed?'selected':''}>작성 마감</option>
+    </select></div>
   <button class="bigbtn" onclick="saveSetting()">저장</button>
+  <div class="field" style="margin-top:20px"><label>관리자 PIN</label>
+    <p class="small">${b.hasPin?'PIN이 설정돼 있어요. 다른 기기에서는 PIN을 넣어야 관리자 기능을 쓸 수 있어요.':'아직 PIN이 없어요. PIN을 정하면 다른 기기에서도 안전하게 관리자 기능을 쓸 수 있어요.'}</p>
+    <div class="row"><input type="password" id="sPin" inputmode="numeric" autocomplete="new-password" placeholder="${b.hasPin?'새 PIN (4자리 이상)':'PIN 정하기 (4자리 이상)'}" style="flex:1;padding:11px;border:1px solid #ddd;border-radius:12px;min-width:0">
+    <button onclick="savePin()">${b.hasPin?'PIN 바꾸기':'PIN 설정'}</button>
+    ${b.hasPin?'<button class="danger" onclick="removePin()">PIN 없애기</button>':''}</div></div>
   <div class="menu-list" style="margin-top:16px">
     <button onclick="toggleTemplateMark()">${b.isTemplate?'템플릿 표시 해제':'템플릿으로 표시하기'}</button>
     <button onclick="downloadTemplate(board().id)">템플릿 다운로드</button>
@@ -1322,12 +1731,13 @@ function openSetting(){
     <button onclick="clearPosts()">게시물 지우기</button>
     <button style="color:#c00" onclick="deleteBoard()">게시판 삭제 (휴지통으로)</button>
   </div>
-  <p class="small">설정은 주인 기기에서만 보여요. 참가자에게는 게시판 공유 링크만 보내세요.</p>`);
+  <p class="small">설정은 관리자만 바꿀 수 있어요. 참가자에게는 게시판 공유 링크만 보내세요. 공유 링크에는 PIN이 들어가지 않아요.</p>`);
 }
 async function saveSetting(){
   const b=board();
   b.title=$('sTitle').value.trim();b.desc=$('sDesc').value.trim();
   b.format=$('sFormat').value;b.bg=picked('bg')||b.bg;b.folder=$('sFolder').value;
+  b.closed=$('sClosed').value==='closed';
   if(b.format==='columns'&&!b.sections.length)b.sections.push({id:uid(),title:''});
   b.updatedAt=Date.now();
   closePanel();await save();render();
@@ -1337,8 +1747,60 @@ async function toggleTemplateMark(){
   await save();toast(b.isTemplate?'템플릿으로 표시했어요':'템플릿 표시를 해제했어요');openSetting();
 }
 async function clearPosts(){
+  if(!isAdmin(board())){toast('관리자만 게시물을 모두 지울 수 있어요.');return;}
   if(!confirm('이 게시판의 게시물을 모두 지울까요?'))return;
+  board().posts.forEach(p=>deletedPostIds.add(p.id));
   board().posts=[];closePanel();await save();render();
+}
+/* ---------- 관리자 PIN ---------- */
+function openAdminUnlock(){
+  const b=board();if(!b)return;
+  openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>관리자 확인</h2>
+  <p class="small">이 게시판은 관리자 PIN이 설정돼 있어요. PIN을 넣으면 이 기기에서 설정·삭제 같은 관리자 기능을 쓸 수 있어요.</p>
+  <div class="field"><label>관리자 PIN</label>
+    <input type="password" id="unlockPin" inputmode="numeric" autocomplete="current-password" placeholder="PIN 입력"
+      onkeydown="if(event.key==='Enter')unlockAdmin()"></div>
+  <button class="bigbtn" id="unlockBtn" onclick="unlockAdmin()">확인</button>`);
+  $('unlockPin').focus();
+}
+async function unlockAdmin(){
+  const b=board();if(!b)return;
+  if(!api||legacyServer){toast('저장 서버를 새 코드로 다시 배포해야 PIN을 확인할 수 있어요.');return;}
+  const pin=$('unlockPin').value.trim();if(!pin)return;
+  $('unlockBtn').disabled=true;$('unlockBtn').textContent='확인 중…';
+  try{
+    const j=await apiPost({action:'verifyPin',boardId:b.id,pin},7000);
+    if(j&&j.ok&&j.token){
+      setAdminToken(b.id,j.token);closePanel();render();toast('관리자 확인이 됐어요');
+    }else toast('PIN이 맞지 않아요. 다시 확인해주세요.');
+  }catch(e){toast('서버에 연결하지 못했어요. 다시 시도해주세요.');}
+  const btn=$('unlockBtn');if(btn){btn.disabled=false;btn.textContent='확인';}
+}
+async function savePin(){
+  const b=board();if(!b||!isAdmin(b))return;
+  const pin=($('sPin').value||'').trim();
+  if(pin.length<4){toast('PIN은 4자리 이상으로 정해주세요.');return;}
+  if(!api||legacyServer){toast('저장 서버를 새 코드로 다시 배포한 뒤에 PIN을 설정할 수 있어요.');return;}
+  try{
+    const j=await apiPost({action:'setPin',boardId:b.id,pin,token:adminTokens()[b.id]||''},7000);
+    if(j&&j.ok){
+      b.hasPin=true;if(j.token)setAdminToken(b.id,j.token);
+      const sb=snapshot.boards.find(x=>x.id===b.id);if(sb)sb.hasPin=true;
+      toast('관리자 PIN을 설정했어요');openSetting();render();
+    }else toast('PIN을 설정하지 못했어요. 다시 시도해주세요.');
+  }catch(e){toast('서버에 연결하지 못했어요. 다시 시도해주세요.');}
+}
+async function removePin(){
+  const b=board();if(!b||!isAdmin(b))return;
+  if(!confirm('관리자 PIN을 없앨까요? 다른 기기에서 관리자 기능을 막을 수 없게 돼요.'))return;
+  try{
+    const j=await apiPost({action:'setPin',boardId:b.id,pin:'',token:adminTokens()[b.id]||''},7000);
+    if(j&&j.ok){
+      b.hasPin=false;setAdminToken(b.id,'');markOwned(b.id);
+      const sb=snapshot.boards.find(x=>x.id===b.id);if(sb)sb.hasPin=false;
+      toast('관리자 PIN을 없앴어요');openSetting();render();
+    }else toast('PIN을 없애지 못했어요.');
+  }catch(e){toast('서버에 연결하지 못했어요.');}
 }
 async function deleteBoard(){
   const b=board();b.trashed=true;currentId='';
@@ -1347,13 +1809,24 @@ async function deleteBoard(){
 }
 function openConnect(){
   openPanel(`<button class="x" onclick="closePanel()">✕</button><h2>저장 연결</h2>
-  <p class="small">처음 한 번 Apps Script 배포 후 받은 Web app URL을 여기에 붙여넣으세요. 한 번 넣으면 이 기기에서는 계속 기억해요.</p>
+  <p class="small">처음 한 번 Apps Script 배포 후 받은 Web app URL을 여기에 붙여넣으세요. 한 번 넣으면 이 기기에서는 계속 기억해요. 연결 주소를 넣는 것만으로는 관리자 권한이 생기지 않아요. 관리자 기능은 게시판 PIN으로 확인해요.</p>
   <div class="field"><label>연결 주소</label><input type="text" id="apiInput" value="${esc(api)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
   <button class="bigbtn" onclick="saveApi()">연결하기</button>`);
 }
 function saveApi(){
-  api=$('apiInput').value.trim();localStorage.setItem('board-api',api);localStorage.setItem('board-owner','1');
+  api=$('apiInput').value.trim();localStorage.setItem('board-api',api);
   closePanel();load();
+}
+if(window.visualViewport){
+  const fitComposer=()=>{
+    const c=$('composer');if(!c.classList.contains('open'))return;
+    const vv=window.visualViewport;
+    const keyboard=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    c.style.bottom=(keyboard>40?keyboard+10:84)+'px';
+    c.style.maxHeight=Math.max(220,vv.height-110)+'px';
+  };
+  window.visualViewport.addEventListener('resize',fitComposer);
+  window.visualViewport.addEventListener('scroll',fitComposer);
 }
 if(localStorage.getItem('board-name')&&cleanName(localStorage.getItem('board-name'))==='')localStorage.removeItem('board-name');
 if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload();});navigator.serviceWorker.register('sw.js?v='+APP_VERSION,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}
