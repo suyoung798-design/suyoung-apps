@@ -300,6 +300,26 @@ summary{font-size:17px}
   .plan li{padding:20px}
 }
 @media (prefers-reduced-motion:reduce){.btn:hover,.role-btn:hover,.opt-btn:hover,.scale-btn:hover,.mode-card:hover,.chip:hover{transform:none}}
+/* editorial + motion polish: Taste/Impeccable/Hallmark/Emil/Unslop, design only */
+.hero .kicker,.result-hero .kicker{letter-spacing:.14em;font-size:14px;text-transform:uppercase}
+.hero h1{font-size:clamp(38px,6vw,68px)}
+.page-title{font-size:clamp(30px,4.6vw,42px);line-height:1.16}
+.page-sub{max-width:38em}
+legend{letter-spacing:-.015em}
+.btn,.role-btn,.opt-btn,.scale-btn,.mode-card,.chip,.risk-item{transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s,background .18s,box-shadow .18s}
+.btn:active,.role-btn:active,.opt-btn:active,.scale-btn:active,.mode-card:active,.chip:active{transform:scale(.98)}
+.screen{animation:rise .32s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.role-grid,.opt-grid{gap:14px}
+.scale-btn .score{font-size:20px}
+.score-big{letter-spacing:-.02em}
+.ring .ring-num b{font-size:38px;letter-spacing:-.02em}
+.group-title{font-size:22px;letter-spacing:-.015em}
+.result-task h4{font-size:21px;letter-spacing:-.015em}
+.plan .period{font-size:15px;letter-spacing:.04em}
+.hero{background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.4px),radial-gradient(560px 320px at 88% -10%,rgba(128,245,210,.32),transparent 62%),radial-gradient(520px 360px at -8% 108%,rgba(52,91,255,.5),transparent 60%),linear-gradient(135deg,#0B1739 0%,#14265C 58%,#1D3A8F 100%);background-size:22px 22px,auto,auto,auto}
+@media (max-width:820px){.hero h1{font-size:clamp(34px,9.5vw,44px)}.page-title{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}.btn,.role-btn,.opt-btn,.scale-btn,.mode-card,.chip,.risk-item{transition:none}}
 @page{size:A4 portrait;margin:13mm}
 @media print{
   body{background:#fff;font-size:10.5pt}
