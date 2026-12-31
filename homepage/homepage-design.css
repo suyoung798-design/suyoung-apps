@@ -368,3 +368,8 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector .hero-grid.hero-short .promise,.connector .hero-grid.hero-short .hero-lead{margin-bottom:14px}
   .connector .hero-grid.hero-short .hero-award{margin-bottom:14px}
 }
+
+/* PC hero subtitle: keep AI CONNECTOR on one line (mobile rules above unchanged). */
+@media(min-width:901px){
+  .connector h1 span{white-space:nowrap;max-width:none;word-spacing:normal}
+}
