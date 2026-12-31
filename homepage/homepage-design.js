@@ -424,26 +424,46 @@
 })();
 
 
-/* Match mobile hero panel heights using actual rendered dimensions.
-   The second panel includes the caption and the following credential strip. */
+/* Keep the mobile text screen complete in Chrome and in-app webviews.
+   Match the following portrait + proof strip to the actual copy height. */
 (function(){
   var grid=document.querySelector('.connector .hero-grid');
   var copy=grid&&grid.querySelector('.hero-copy');
   var proof=document.querySelector('.hero-proof');
+  var header=document.querySelector('.site-header');
   if(!grid||!copy||!proof)return;
   var mobile=window.matchMedia('(max-width:900px)');
   var scheduled=false;
+  function set(name,value){
+    if(grid.style.getPropertyValue(name)!==value)grid.style.setProperty(name,value);
+  }
   function sync(){
     scheduled=false;
-    if(!mobile.matches){grid.style.removeProperty('--hero-visual-height');return;}
-    var target=Math.max(260,Math.round((copy.getBoundingClientRect().height-proof.getBoundingClientRect().height)*100)/100);
-    var value=target+'px';
-    if(grid.style.getPropertyValue('--hero-visual-height')!==value)grid.style.setProperty('--hero-visual-height',value);
+    if(!mobile.matches){
+      grid.style.removeProperty('--hero-screen-height');
+      grid.style.removeProperty('--hero-visual-height');
+      return;
+    }
+    var vv=window.visualViewport;
+    // Do not resize the layout in response to a user's pinch zoom.
+    if(!vv||Math.abs(vv.scale-1)<0.02){
+      var viewport=vv&&vv.height>0?vv.height:window.innerHeight;
+      var headerHeight=header?header.getBoundingClientRect().height:74;
+      // Round upwards to avoid a sliver of the next portrait at the fold.
+      if(viewport>0)set('--hero-screen-height',Math.max(0,Math.ceil(viewport-headerHeight)+2)+'px');
+    }
+    var target=Math.max(300,Math.round((copy.getBoundingClientRect().height-proof.getBoundingClientRect().height)*100)/100);
+    set('--hero-visual-height',target+'px');
   }
   function schedule(){if(!scheduled){scheduled=true;window.requestAnimationFrame(sync);}}
   sync();
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('load',schedule);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',schedule,{passive:true});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule).catch(function(){});
-  if('ResizeObserver' in window){var observer=new ResizeObserver(schedule);observer.observe(copy);observer.observe(proof);}
+  if('ResizeObserver' in window){
+    var observer=new ResizeObserver(schedule);
+    observer.observe(copy);observer.observe(proof);
+    if(header)observer.observe(header);
+  }
 })();
