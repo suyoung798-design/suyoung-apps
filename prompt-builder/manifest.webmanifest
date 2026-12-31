@@ -1,0 +1,14 @@
+{
+  "name": "AI 프롬프트 조립기",
+  "short_name": "프롬프트 조립기",
+  "description": "버튼 몇 번으로 완성하는 나만의 AI 프롬프트",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8fc",
+  "theme_color": "#1d6fe0",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
