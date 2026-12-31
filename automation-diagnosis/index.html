@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI 업무자동화 진단 | AI 커넥터 김수영 강사</title>
-<meta name="description" content="반복업무를 최대 3개까지 비교하고, 무엇부터 시작할지 확인하세요. 무료 · 회원가입 없음 · 응답은 현재 탭에서만 사용합니다.">
+<meta name="description" content="반복업무를 최대 3개까지 비교하고, 무엇부터 시작할지 확인하세요. 무료 · 회원가입 없음 · 응답은 이 탭에만 임시 저장합니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI 업무자동화 진단 | 내 업무, 어디까지 AI에게 맡길 수 있을까?">
 <meta property="og:description" content="반복업무를 최대 3개까지 비교하고, 무엇부터 시작할지 확인하세요. 간편 진단과 정밀 진단 중 선택할 수 있어요.">
@@ -205,6 +205,8 @@ textarea.copy-fallback{width:100%;min-height:160px;border:1.5px solid var(--line
 .review-row{display:flex;justify-content:space-between;gap:16px;align-items:center;
   border-bottom:1px solid var(--line);padding:14px 0;flex-wrap:wrap}
 #print-area{display:none}
+.result-top-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
+.install-box{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 @media (max-width:820px){
   .hero{grid-template-columns:1fr;padding:36px 24px}
   .hero-art{display:none}
@@ -229,9 +231,17 @@ textarea.copy-fallback{width:100%;min-height:160px;border:1.5px solid var(--line
   #print-area h3{font-size:11.5pt;margin:10pt 0 4pt}
   #print-area p,#print-area li{font-size:10.5pt;line-height:1.5}
   #print-area ul{margin:4pt 0;padding-left:16pt}
-  #print-area .p-page{page-break-after:always}
-  #print-area .p-page:last-child{page-break-after:auto}
+  #print-area{font-weight:400}
+  #print-area h1,#print-area h2,#print-area h3,#print-area b,#print-area strong,#print-area dt{font-weight:700}
+  #print-area .p-page{break-after:auto;page-break-after:auto}
   #print-area .p-block{break-inside:avoid}
+  #print-area .p-keep{break-inside:avoid}
+  #print-area .design-grid{display:grid;grid-template-columns:120px 1fr;gap:4pt 12pt}
+  #print-area .design-grid dt{font-weight:700}
+  #print-area .design-grid dd{margin:0;font-weight:400}
+  #print-area .p-prompt{white-space:pre-wrap;border:1pt solid #bbb;border-radius:6pt;padding:8pt 10pt;font-size:10pt;line-height:1.55;font-weight:400}
+  #print-area .p-head{border-bottom:2pt solid var(--ink);padding-bottom:6pt;margin-bottom:10pt}
+  #print-area .p-head .p-brand{font-size:10pt;font-weight:700;color:var(--ink)}
   #print-area .bar{border:1pt solid #666;background:#fff}
   #print-area .bar>div{background:#345BFF;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   #print-area .p-meta{color:#333;font-size:10pt;margin-top:6pt}
@@ -651,7 +661,7 @@ function classify(task,st,score){
   else if(row===1) firstAction="확인 전 보류입니다. 먼저 자료 사용이 허용되는 범위를 확인하세요.";
   else if(row===2&&task.S===0) firstAction="실제 자료 없이 빈 양식을 만드세요. 필수 항목과 선택 항목을 나누면 됩니다.";
   else if(row===2) firstAction="업무 범위를 줄이세요. 반복되는 한 단계만 골라 다시 비교해 보세요.";
-  else if(row===3) firstAction=name+"은 가상 예시로만 연습하세요. 실제 자료를 넣거나 결과를 업무에 적용하지 마세요.";
+  else if(row===3) firstAction=name+josa(name,["은","는"])+" 가상 예시로만 연습하세요. 실제 자료를 넣거나 결과를 업무에 적용하지 마세요.";
   else if(row===4) firstAction=name+"의 초안만 만들어 보세요. 담당자가 확인하고 승인한 뒤 직접 처리하세요.";
   else firstAction=name+" 한 건을 작은 범위에서 시험하세요. 기존 방식의 결과와 대조한 뒤 계속할지 정하세요.";
   if(task.V===0) firstAction+=" 결과를 검토할 사람과 원본 대조 방법도 정하세요.";
@@ -706,11 +716,17 @@ function simCalc(e,sim){
   return {net,after:e.currentMonthly-net};
 }
 function fmt1(x){
-  const r=Math.round(x*10)/10;
+  const r=Math.sign(x)*Math.round(Math.abs(x)*10)/10;
   return (r===0?0:r).toFixed(1);
 }
+function josa(word,pair){
+  const w=String(word||"").trim();
+  const ch=w.charCodeAt(w.length-1);
+  if(!(ch>=0xAC00&&ch<=0xD7A3)) return pair[1];
+  return ((ch-0xAC00)%28)?pair[0]:pair[1];
+}
 function netText(net,assume){
-  const r=Math.round(net*10)/10;
+  const r=Math.sign(net)*Math.round(Math.abs(net)*10)/10;
   const pre=assume?"가정상 ":"";
   if(r>0) return pre+"월 "+fmt1(r)+"시간 절감";
   if(r<0) return pre+"월 "+fmt1(-r)+"시간 추가 소요";
@@ -750,7 +766,8 @@ const EDU_TEXT={
  "바이브코딩":"자주 쓰는 입력 양식이나 계산표를 작은 웹 도구로 만들고 예외값으로 시험해 보세요."
 };
 function educationFor(st,res){
-  if(!res.rep||res.rep.cls.group==="maint") return null;
+  if(!res.rep) return null;
+  if(res.rep.cls.group==="maint"&&st.edu!=="search"&&st.edu!=="tool") return null;
   if(st.edu==="hide") return null;
   let name=null;
   if(st.edu==="search") name="GEO·AEO 마케팅";
@@ -800,7 +817,7 @@ function plan30(st,res){
     if(i===0&&weakNote) lines.push(weakNote);
     if(precise){
       lines.push("확인자: "+(st.scope==="team"?"담당자와 승인자":"본인(담당자)")+"가 결과를 원본과 대조합니다.");
-      lines.push("판단 기준: "+metric+"와 오류 여부를 기록해 다음 단계 진행을 정합니다.");
+      lines.push("판단 기준: "+metric+josa(metric,["과","와"])+" 오류 여부를 기록해 다음 단계 진행을 정합니다.");
     }
     return {period:p,title:titles[i],lines:precise?lines:[lines.join(" ")]};
   });
@@ -886,7 +903,27 @@ function optBtn(selected,label,onclick,cls){
   return '<button type="button" class="opt-btn '+(cls||"")+'" aria-pressed="'+(!!selected)+
     '" onclick="'+onclick+'"><span class="tick" aria-hidden="true">'+(selected?"✓":"")+"</span>"+esc(label)+"</button>";
 }
+const SAVE_KEY="automation-diagnosis-draft-v1";
+function saveDraft(){
+  try{
+    if(state.isDemo||!state.dirty) return;
+    sessionStorage.setItem(SAVE_KEY,JSON.stringify(state));
+  }catch(e){}
+}
+function clearDraft(){try{sessionStorage.removeItem(SAVE_KEY);}catch(e){}}
+function restoreDraft(){
+  try{
+    const raw=sessionStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const st=JSON.parse(raw);
+    if(!st||st.isDemo||!Array.isArray(st.tasks)) return false;
+    state=Object.assign(newState(),st);
+    uidSeq=Math.max(1,...state.tasks.map(t=>(t.uid||0)+1));
+    return true;
+  }catch(e){return false;}
+}
 function render(focusTop){
+  saveDraft();
   const app=document.getElementById("app");
   document.getElementById("step-label").textContent=STEP_LABELS[state.screen]||"";
   const views={intro:viewIntro,role:viewRole,scope:viewScope,mode:viewMode,
@@ -909,8 +946,10 @@ function viewIntro(){
     '<div class="cta"><button type="button" class="btn primary" onclick="startDiagnosis()">무료 진단 시작하기</button>'+
     '<button type="button" class="btn secondary" onclick="openDemo()">예시 결과 보기</button></div>'+
     '<div class="notes"><span>무료 · 회원가입 없음 · 응답은 현재 탭에서만 사용</span>'+
-    '<span>새로고침하거나 탭을 닫으면 응답이 사라집니다.</span>'+
+    '<span>새로고침하면 복구되고, 탭을 닫으면 사라집니다. 공용 컴퓨터에서는 탭을 닫아 주세요.</span>'+
     '<span>실명·회사명·연락처·실제 거래 내역은 입력받지 않습니다.</span></div>'+
+    '<div class="install-box"><button type="button" class="btn ghost small-btn" id="install-btn" onclick="installApp()">앱 설치</button>'+
+    '<span class="small" id="install-hint">홈 화면에 추가하면 앱처럼 열 수 있어요.</span></div>'+
     '</div><div class="hero-art" aria-hidden="true">'+
     '<svg width="300" height="300" viewBox="0 0 300 300" fill="none">'+
     '<rect x="52" y="66" width="150" height="190" rx="12" fill="#16265C" stroke="#345BFF" stroke-width="2" transform="rotate(-7 127 161)"/>'+
@@ -923,8 +962,16 @@ function viewIntro(){
     '<path d="M194 208l14 14 27-30" stroke="#0B1739" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
     '</svg></div></section>';
 }
+let deferredInstall=null;
+if(typeof window!=="undefined"){
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+}
+function installApp(){
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(()=>{deferredInstall=null;});return;}
+  toast("브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 눌러 주세요.");
+}
 function startDiagnosis(){
-  if(state.isDemo){state=newState();draftSnapshot=null;}
+  if(state.isDemo){state=newState();draftSnapshot=null;clearDraft();}
   navigate("role");
 }
 function openDemo(){
@@ -933,12 +980,12 @@ function openDemo(){
   navigate("result");
 }
 function closeDemo(){
-  if(draftSnapshot){state=draftSnapshot;draftSnapshot=null;state.screen="result";}
+  if(draftSnapshot){state=draftSnapshot;draftSnapshot=null;}
   else state=newState();
-  navigate(state.screen);
+  navigate(state.screen||"intro");
 }
 function startMineFromDemo(){
-  state=newState();draftSnapshot=null;
+  state=newState();draftSnapshot=null;clearDraft();
   navigate("role");
 }
 
@@ -957,7 +1004,7 @@ function viewRole(){
     '<h2 class="page-title" data-focus tabindex="-1">오늘은 어떤 역할로 일하시나요?</h2>'+
     '<p class="page-sub">오늘 진단할 업무에 가장 가까운 하나를 고르세요. 강사이면서 1인 기업이라면 수업 준비는 강사·교육자, 견적 관리는 1인 기업·프리랜서를 선택하세요.</p>'+
     '<div class="role-grid" role="group" aria-label="역할 선택">'+cards+"</div>"+
-    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+
+    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+backToResultBtn()+
     '<div class="right"><button type="button" class="btn primary" '+(state.role?"":"disabled")+
     ' onclick="navigate(\'scope\')">다음</button></div></div></div>';
 }
@@ -1004,7 +1051,7 @@ function viewScope(){
       ["시간 절약","누락 줄이기","빠른 답변","홍보 꾸준히 하기"].map(g=>
         optBtn(state.goal===g,g,"pickGoal('"+g+"')")).join("")+
     "</div></fieldset>"+timingHtml+
-    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+
+    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+backToResultBtn()+
     '<div class="right"><button type="button" class="btn primary" '+(ready?"":"disabled")+
     ' onclick="navigate(\'mode\')">다음</button></div></div></div>';
 }
@@ -1038,7 +1085,7 @@ function viewMode(){
       "<ul><li>간편 결과에 준비도·영역별 분석 추가</li><li>상세한 30일 계획</li></ul></button>"+
     "</div>"+
     '<p class="small" style="margin-top:16px">문항 수는 업무별 입력을 제외한 수이며, 두 방식 모두 다음 단계에서 업무를 1~3개 입력합니다.</p>'+
-    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+
+    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+backToResultBtn()+
     '<div class="right"><button type="button" class="btn primary" '+(state.mode?"":"disabled")+
     ' onclick="startQuestions()">문항 시작하기</button></div></div></div>';
 }
@@ -1090,7 +1137,7 @@ function viewQuestions(){
       '<div class="progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진행률"><div style="width:'+pct+'%"></div></div></div>'+
       qs.map(questionHtml).join("")+
       (state.safetyWarn?safetyNoticeHtml():"")+
-      '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+
+      '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+backToResultBtn()+
       '<div class="right"><button type="button" class="btn ghost" onclick="switchToPrecise()">정밀 진단으로 바꾸기</button>'+
       '<button type="button" class="btn primary" '+(done?"":"disabled")+' onclick="questionsNext()">'+
       (state.safetyWarn?"업무 입력 계속":"다음")+"</button></div></div></div>";
@@ -1106,7 +1153,7 @@ function viewQuestions(){
     '<div class="progress" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100" aria-label="진행률"><div style="width:'+pct+'%"></div></div></div>'+
     qs.map(questionHtml).join("")+
     (state.safetyWarn?safetyNoticeHtml():"")+
-    '<div class="nav-row"><button type="button" class="btn ghost" onclick="questionsPrev()">이전</button>'+
+    '<div class="nav-row"><button type="button" class="btn ghost" onclick="questionsPrev()">이전</button>'+backToResultBtn()+
     '<div class="right"><button type="button" class="btn ghost" onclick="switchToSimple()">업무 우선순위만 보기</button>'+
     '<button type="button" class="btn primary" onclick="questionsNext()">'+
     (state.safetyWarn?"업무 입력 계속":state.area<3?"다음 영역":"업무 입력으로")+"</button></div></div></div>";
@@ -1130,6 +1177,7 @@ function questionsNext(){
   if(state.mode==="simple"){
     if(state.answers.D1===undefined||state.answers.D2===undefined) return;
     if(dRestricted(state)&&!state.safetyWarn){state.safetyWarn=true;render(false);return;}
+    if(state.editing){finishEdit();return;}
     navigate("tasks");return;
   }
   const area=AREAS[state.area];
@@ -1139,6 +1187,7 @@ function questionsNext(){
     return;
   }
   const proceed=()=>{
+    if(state.editing&&state.area>=3){finishEdit();return;}
     if(state.area<3){state.area++;state.safetyWarn=false;render(true);return;}
     if(dRestricted(state)&&!state.safetyWarn){state.safetyWarn=true;render(false);return;}
     navigate("tasks");
@@ -1164,7 +1213,7 @@ function viewReview(){
   }).join("");
   return '<div class="narrow"><h2 class="page-title" data-focus tabindex="-1">답변 검토</h2>'+
     '<p class="page-sub">미확인·미응답 문항이 있으면 준비도는 ‘진단 보류’로 표시됩니다.</p>'+rows+
-    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+
+    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+backToResultBtn()+
     '<div class="right"><button type="button" class="btn primary" onclick="navigate(\'tasks\')">업무 입력으로</button></div></div></div>';
 }
 function editArea(id){
@@ -1228,7 +1277,7 @@ function taskCardHtml(t,idx){
     '" placeholder="예: 단골 문의" oninput="setAlias('+t.uid+',this.value)" onchange="renderKeepFocus()">'+
     '<p class="small">실명·회사명·연락처 등 민감정보는 적지 마세요.</p></div>'+
     '<div class="inline-fields"><div class="field"><label for="freq-'+t.uid+'">처리 횟수</label>'+
-    '<div class="stepper"><input type="number" id="freq-'+t.uid+'" inputmode="decimal" autocomplete="off" value="'+esc(t.freq)+
+    '<div class="stepper"><input type="number" id="freq-'+t.uid+'" inputmode="decimal" step="0.25" min="0" autocomplete="off" value="'+esc(t.freq)+
     '" oninput="setFreq('+t.uid+',this.value)">'+
     '<select aria-label="횟수 단위" style="width:110px;flex:none" onchange="setUnit('+t.uid+',this.value)">'+
     '<option value="week"'+(t.unit==="week"?" selected":"")+">주당</option>"+
@@ -1236,7 +1285,7 @@ function taskCardHtml(t,idx){
     '<p class="small">'+(state.scope==="team"?"팀 전체 처리 건수를 적어 주세요.":"주당 0.25~500회, 월 1~2,000회")+"</p></div>"+
     '<div class="field"><label for="min-'+t.uid+'">1회 처리시간 (분)</label>'+
     '<div class="stepper"><button type="button" aria-label="1분 줄이기" onclick="stepMinutes('+t.uid+',-1)">−</button>'+
-    '<input type="number" id="min-'+t.uid+'" inputmode="numeric" autocomplete="off" value="'+esc(t.minutes)+
+    '<input type="number" id="min-'+t.uid+'" inputmode="numeric" step="1" min="1" max="480" autocomplete="off" value="'+esc(t.minutes)+
     '" oninput="setMinutes('+t.uid+',this.value)">'+
     '<button type="button" aria-label="1분 늘리기" onclick="stepMinutes('+t.uid+',1)">+</button></div>'+
     '<p class="small">1~480분'+(state.scope==="team"?" · 건당 총 투입 인분으로 적어 주세요":"")+"</p></div></div>"+
@@ -1245,8 +1294,20 @@ function taskCardHtml(t,idx){
     '<p class="q-help">해당하는 것을 모두 고르세요. ‘해당 없음’은 다른 항목과 함께 고를 수 없습니다.</p>'+
     '<div class="risk-list">'+risks+"</div></fieldset>"+dup+"</section>";
 }
+function countedTasks(){
+  const seen=new Set(),out=[];
+  for(const t of state.tasks){
+    const k=t.type?dupKey(t):null;
+    if(k&&seen.has(k)&&!t.dupConfirm) continue;
+    if(k) seen.add(k);
+    out.push(t);
+  }
+  return out;
+}
 function totalsHtml(){
-  const Ms=state.tasks.map(taskWeeklyMinutes).filter(v=>v!==null);
+  const counted=countedTasks();
+  const excluded=state.tasks.length-counted.length;
+  const Ms=counted.map(taskWeeklyMinutes).filter(v=>v!==null);
   if(!Ms.length) return "";
   const weeklyH=Ms.reduce((a,b)=>a+b,0)/60;
   let extra="";
@@ -1260,7 +1321,8 @@ function totalsHtml(){
       "시간으로 60시간을 넘습니다. 업무끼리 시간이 겹쳐 중복 계산된 것은 아닌지 확인했습니다.</span></label>";
   }
   return '<div class="card" style="margin-bottom:20px"><b class="num">'+
-    (state.scope==="team"?"우리 팀":"내 업무")+" 주간 총 투입시간 "+fmt1(weeklyH)+"시간</b>"+extra+"</div>";
+    (state.scope==="team"?"우리 팀":"내 업무")+" 주간 총 투입시간 "+fmt1(weeklyH)+"시간</b>"+
+    (excluded?'<p class="small">중복 확인 전 업무 '+excluded+'개는 합산에서 제외했습니다.</p>':"")+extra+"</div>";
 }
 function viewTasks(){
   const cards=state.tasks.map(taskCardHtml).join("");
@@ -1270,7 +1332,7 @@ function viewTasks(){
     (state.role==="07"&&state.timing==="future"?" 예정 업무는 가상 빈도·시간으로 적어 주세요.":"")+"</p>"+
     '<div id="task-errors"></div>'+cards+'<div id="task-totals">'+totalsHtml()+'</div>'+
     (state.tasks.length<3?'<button type="button" class="btn ghost" onclick="addTask()">다른 업무 비교하기</button>':"")+
-    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+
+    '<div class="nav-row"><button type="button" class="btn ghost" onclick="goBack()">이전</button>'+backToResultBtn()+
     '<div class="right"><button type="button" class="btn primary" onclick="tasksNext()">결과 보기</button></div></div></div>';
 }
 function findTask(uid){return state.tasks.find(t=>t.uid===uid);}
@@ -1289,6 +1351,7 @@ function stepMinutes(uid,d){
   const el=document.getElementById("min-"+uid);if(el)el.focus();
 }
 function refreshTaskTimes(){
+  saveDraft();
   const tot=document.getElementById("task-totals");
   if(tot) tot.innerHTML=totalsHtml();
   const cards=document.querySelectorAll(".task-card");
@@ -1302,7 +1365,10 @@ function refreshTaskTimes(){
       const fs=cards[i].querySelector("fieldset");
       cards[i].insertBefore(el,fs);
     }
-    el.textContent="주간 "+fmt1(M/60)+"시간 · 월간 "+fmt1(M*52/12/60)+"시간"+
+    const f=Number(t.freq),mm=Number(t.minutes);
+    const invalid=!Number.isInteger(mm)||mm<1||mm>480||(t.unit==="week"?(f<0.25||f>500):(f<1||f>2000));
+    el.textContent=invalid?"횟수와 시간을 범위 안에서 입력해 주세요.":
+      "주간 "+fmt1(M/60)+"시간 · 월간 "+fmt1(M*52/12/60)+"시간"+
       (state.scope==="team"?" (팀 전체 기준)":"");
   });
 }
@@ -1337,12 +1403,12 @@ function validateTasks(){
     else if(t.unit==="week"&&(f<0.25||f>500)) errors.push({uid:t.uid,field:"freq",msg:n+": 주당 횟수는 0.25~500회 사이로 입력해 주세요."});
     else if(t.unit==="month"&&(f<1||f>2000)) errors.push({uid:t.uid,field:"freq",msg:n+": 월 횟수는 1~2,000회 사이로 입력해 주세요."});
     const m=Number(t.minutes);
-    if(t.minutes===""||!isFinite(m)||m<1||m>480) errors.push({uid:t.uid,field:"min",msg:n+": 1회 처리시간은 1~480분 사이로 입력해 주세요."});
+    if(t.minutes===""||!isFinite(m)||!Number.isInteger(m)||m<1||m>480) errors.push({uid:t.uid,field:"min",msg:n+": 1회 처리시간은 1~480분 사이로 입력해 주세요."});
     for(const f2 of RSVB) if(t[f2.key]===null) errors.push({uid:t.uid,field:null,msg:n+": ‘"+f2.label.split(" —")[0]+"’을 선택해 주세요."});
     if(!t.risks.length) errors.push({uid:t.uid,field:null,msg:n+": 위험 확인에서 하나 이상 선택해 주세요."});
     if(hasDup(t)&&!t.dupConfirm) errors.push({uid:t.uid,field:"alias",msg:n+": 같은 유형·별칭의 업무가 있어요. 별개의 업무인지 확인해 주세요."});
   });
-  const Ms=state.tasks.map(taskWeeklyMinutes).filter(v=>v!==null);
+  const Ms=countedTasks().map(taskWeeklyMinutes).filter(v=>v!==null);
   const weeklyH=Ms.reduce((a,b)=>a+b,0)/60;
   if(state.scope==="mine"&&weeklyH>168)
     errors.push({uid:null,field:null,msg:"내 업무 주간 총합이 "+fmt1(weeklyH)+"시간으로 168시간을 넘습니다. 횟수와 시간을 다시 입력해 주세요."});
@@ -1369,6 +1435,7 @@ function tasksNext(){
     box.scrollIntoView({block:"center"});
     return;
   }
+  state.editing=false;
   navigate("result");
 }
 
@@ -1451,8 +1518,8 @@ function simFieldHtml(e,key,label,min,max,unit){
   const unset=v===null||v===undefined;
   return '<div class="sim-field"><label for="sim-'+key+"-"+e.task.uid+'">'+label+" ("+unit+")</label>"+
     '<input type="number" id="sim-'+key+"-"+e.task.uid+'" min="'+min+'" max="'+max+'" autocomplete="off" '+
-    'placeholder="미설정" value="'+(unset?"":v)+'" oninput="setSim('+e.task.uid+",'"+key+"',this.value,"+min+","+max+')">'+
-    '<input type="range" aria-label="'+label+' 슬라이더" min="'+min+'" max="'+max+'" step="1" value="'+(unset?min:v)+
+    'placeholder="미설정" value="'+(unset?"":v)+'" oninput="setSim('+e.task.uid+",'"+key+"',this.value,"+min+","+max+')" onchange="this.value=(state.sim['+e.task.uid+']&&state.sim['+e.task.uid+'].'+key+'!==null&&state.sim['+e.task.uid+'].'+key+'!==undefined)?state.sim['+e.task.uid+'].'+key+':\'\'">'+
+    '<input type="range" aria-label="'+label+' 슬라이더" min="'+min+'" max="'+max+'" step="1" style="opacity:'+(unset?"0.35":"1")+'" value="'+(unset?min:v)+
     '" oninput="setSim('+e.task.uid+",'"+key+"',this.value,"+min+","+max+')">'+
     '<button type="button" class="link-btn" onclick="clearSim('+e.task.uid+",'"+key+'\')">미설정으로</button></div>';
 }
@@ -1538,6 +1605,12 @@ function setSim(uid,key,val,min,max){
   if(v!==null&&isFinite(v)) v=Math.min(max,Math.max(min,v));
   else if(v!==null) v=null;
   state.sim[uid][key]=v;state.dirty=true;
+  const numEl=document.getElementById("sim-"+key+"-"+uid);
+  if(numEl&&document.activeElement!==numEl) numEl.value=(v===null?"":v);
+  const wrap=numEl?numEl.closest(".sim-field"):null;
+  const rangeEl=wrap?wrap.querySelector('input[type="range"]'):null;
+  if(rangeEl&&document.activeElement!==rangeEl) rangeEl.value=(v===null?min:v);
+  if(rangeEl) rangeEl.style.opacity=(v===null?"0.35":"1");
   const res=buildResult(state);
   const e=res.enriched.find(x=>x.task.uid===uid);
   const out=document.getElementById("sim-out-"+uid);
@@ -1575,7 +1648,10 @@ function educationHtml(st,res){
     [["auto","자동 추천"],["search","검색 노출 개선"],["tool","입력·계산 도구 제작"],["hide","추천 숨기기"]]
       .map(o=>'<option value="'+o[0]+'"'+(state.edu===o[0]?" selected":"")+">"+o[1]+"</option>").join("")+
     "</select></div></details>";
-  if(!edu) return '<div class="card" style="margin-top:24px">'+sel+"</div>";
+  if(!edu){
+    if(st.edu==="hide") return '<div class="card" style="margin-top:24px"><p class="small">교육 추천을 숨겼습니다.</p>'+sel+"</div>";
+    return '<div class="card" style="margin-top:24px"><p class="small">지금 단계에서는 맞춤 교육 추천이 없습니다. 관심 분야를 고르면 해당 교육을 보여드립니다.</p>'+sel+"</div>";
+  }
   return '<h3 class="section-title">맞춤 교육 추천</h3><div class="card">'+
     (edu.prefix?'<p><span class="badge practice">'+esc(edu.prefix)+"</span></p>":"")+
     "<p style=\"margin-top:8px\"><b>"+esc(edu.name)+"</b> — "+esc(edu.text)+"</p>"+
@@ -1590,7 +1666,7 @@ function viewResult(){
   const st=state,res=buildResult(st),role=roleById(st.role),rep=res.rep;
   const noExec=res.groups.exec.length===0;
   const repReason=rep?"주간 "+fmt1(rep.M/60)+"시간을 쓰고 있고, 기여도가 높은 요소는 "+
-    rep.top2.join("과 ")+"입니다. 확인할 사람은 "+checkerText(st)+"입니다.":"";
+    rep.top2[0]+josa(rep.top2[0],["과","와"])+" "+rep.top2[1]+"입니다. 확인할 사람은 "+checkerText(st)+"입니다.":"";
   const cNote=(rep&&role.cType===rep.task.type)?"<p style=\"margin-top:12px\">"+esc(role.cText)+"</p>":"";
   let groupsHtml="";
   for(const g of ["exec","practice","maint"]){
@@ -1615,6 +1691,9 @@ function viewResult(){
     (st.role==="07"?"<span>"+(st.timing==="future"?"앞으로 할 업무":"현재 하는 업무")+"</span>":"")+
     "<span>"+(st.mode==="precise"?"정밀 진단":"간편 진단")+"</span>"+
     '<span>진단일 '+seoulDate()+"</span><span>버전 "+APP_VERSION+"</span></div></section>"+
+    '<div class="result-top-actions">'+
+    '<button type="button" class="btn ghost small-btn" onclick="printReport()">보고서 인쇄·PDF 저장</button>'+
+    '<button type="button" class="btn ghost small-btn" onclick="copyResult()">결과 복사</button></div>'+
     readinessHtml(st,res)+
     '<h3 class="section-title">업무별 우선순위와 제한 사유</h3>'+groupsHtml+
     simSummaryHtml(st,res)+
@@ -1627,7 +1706,7 @@ function viewResult(){
     (st.isDemo?"":'<button type="button" class="btn ghost" onclick="resetAll()">처음부터 다시</button>')+
     "</div>"+
     '<textarea class="copy-fallback" id="copy-result-fb" hidden readonly aria-label="복사용 결과"></textarea>'+
-    '<p class="small" style="margin-top:16px">인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 남길 수 있습니다. 인쇄가 안 되면 Chrome 또는 Safari로 열어 주세요. 새로 열면 응답이 사라지니 먼저 결과를 복사해 두세요.</p>'+
+    '<p class="small" style="margin-top:16px">인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 남길 수 있습니다. 인쇄가 안 되면 Chrome 또는 Safari로 열어 주세요. 탭을 닫으면 응답이 사라지니 먼저 결과를 복사해 두세요.</p>'+
     '<footer class="footer"><p><b>AI 커넥터 김수영 강사 | AI&amp;디지털 커넥트 연구소</b></p>'+
     "<p>맞춤형 기업교육 · 업무자동화 컨설팅</p>"+
     '<p style="margin-top:12px"><a class="btn primary" href="'+HOMEPAGE+'" target="_blank" rel="noopener">교육·컨설팅 문의하기</a></p>'+
@@ -1637,21 +1716,27 @@ function viewEdit(){
   return '<div class="narrow"><h2 class="page-title" data-focus tabindex="-1">응답 수정</h2>'+
     '<p class="page-sub">고칠 부분을 고르세요. 바꾸면 점수와 계획이 모두 다시 계산됩니다.</p>'+
     '<div class="opt-grid">'+
-    optBtn(false,"역할","navigate('role')")+
-    optBtn(false,"범위와 목표","navigate('scope')")+
-    optBtn(false,"진단 방식","navigate('mode')")+
+    optBtn(false,"역할","startEdit('role')")+
+    optBtn(false,"범위와 목표","startEdit('scope')")+
+    optBtn(false,"진단 방식","startEdit('mode')")+
     optBtn(false,"진단 문항","editQuestions()")+
-    optBtn(false,"반복업무 입력","navigate('tasks')")+
+    optBtn(false,"반복업무 입력","startEdit('tasks')")+
     optBtn(false,"결과로 돌아가기","navigate('result')")+
     "</div></div>";
 }
+function startEdit(screen){state.editing=true;navigate(screen);}
 function editQuestions(){
-  if(state.mode==="precise"){state.area=0;navigate("questions");}
-  else navigate("questions");
+  state.editing=true;
+  if(state.mode==="precise"){state.area=0;}
+  navigate("questions");
 }
+function backToResultBtn(){
+  return state.editing?'<button type="button" class="btn ghost" onclick="finishEdit()">수정 마치고 결과로</button>':"";
+}
+function finishEdit(){state.editing=false;navigate("result");}
 function resetAll(){
   showConfirm("처음부터 다시 시작할까요?","입력한 응답과 결과가 모두 삭제됩니다.","삭제하고 시작",()=>{
-    state=newState();draftSnapshot=null;
+    state=newState();draftSnapshot=null;clearDraft();
     navigate("intro");
   });
 }
@@ -1777,7 +1862,9 @@ function renderPrint(){
     simBlock+="<p>사용자가 입력한 가정에 따른 모의계산이며 실제 절감 효과는 시험 후 확인하세요.</p>";
   }
   const edu=educationFor(st,res);
+  const promptBlock=rep?'<div class="p-block"><h2>'+(rep.cls.group==="maint"?"점검표":"실습 프롬프트")+'</h2><div class="p-prompt">'+esc(promptFor(rep,st))+"</div></div>":"";
   el.innerHTML=
+    '<div class="p-head"><p class="p-brand">AI 업무자동화 진단 보고서</p><p class="p-meta">브라우저 인쇄 설정에서 ‘머리글과 바닥글’을 끄면 날짜·주소가 나오지 않습니다.</p></div>'+
     '<div class="p-page"><h1>'+esc(role.report)+
     (st.isDemo?" (가상 사례)":"")+
     (st.role==="07"&&st.timing==="future"?" (창업 전 가정 시나리오)":"")+"</h1>"+
@@ -1792,28 +1879,30 @@ function renderPrint(){
     '<div class="p-block">'+readinessBlock+"</div>"+
     '<div class="p-block"><h2>업무별 그룹과 제한 사유</h2>'+groupsBlock+"</div>"+
     (simBlock?'<div class="p-block">'+simBlock+"</div>":"")+
-    "</div>"+
-    '<div class="p-page"><h2>대표 업무 한 장 설계서</h2>'+
+    '<div class="p-block"><h2>대표 업무 한 장 설계서</h2>'+
     (rep?designHtml(rep,st):"")+
     "<h2>30일 계획</h2><ul>"+
-    plan30(st,res).map(p=>"<li><b>"+p.period+" "+esc(p.title)+"</b><br>"+
+    plan30(st,res).map(p=>'<li class="p-keep"><b>'+p.period+" "+esc(p.title)+"</b><br>"+
       p.lines.map(esc).join("<br>")+"</li>").join("")+"</ul>"+
-    (edu?"<h2>맞춤 교육 추천</h2><p>"+(edu.prefix?"("+esc(edu.prefix)+") ":"")+
-      "<b>"+esc(edu.name)+"</b> — "+esc(edu.text)+"</p>":"")+
+    "</div>"+promptBlock+
+    (edu?'<div class="p-block"><h2>맞춤 교육 추천</h2><p>'+(edu.prefix?"("+esc(edu.prefix)+") ":"")+
+      "<b>"+esc(edu.name)+"</b> — "+esc(edu.text)+"</p></div>":"")+
     '<div class="p-foot"><p>AI 커넥터 김수영 강사 | AI&amp;디지털 커넥트 연구소 · 맞춤형 기업교육 · 업무자동화 컨설팅</p>'+
     "<p>"+HOMEPAGE+" · 버전 "+APP_VERSION+" · 진단일 "+seoulDate()+"</p></div></div>";
 }
 
 /* ---------- 초기화 ---------- */
 function init(){
-  history.replaceState({screen:"intro"},"");
+  const restored=restoreDraft();
+  history.replaceState({screen:state.screen},"");
+  document.addEventListener("input",()=>saveDraft(),true);
+  document.addEventListener("change",()=>saveDraft(),true);
+  window.addEventListener("pagehide",()=>saveDraft());
   window.addEventListener("popstate",ev=>{
     const s=ev.state&&ev.state.screen;
     if(s){state.screen=s;render(true);}
   });
-  window.addEventListener("beforeunload",ev=>{
-    if(state.dirty&&!state.isDemo){ev.preventDefault();ev.returnValue="";}
-  });
+  if(restored&&state.dirty) setTimeout(()=>toast("작성 중이던 내용을 복구했어요. 이 탭을 닫으면 사라집니다."),300);
   document.addEventListener("keydown",ev=>{
     if(ev.key==="Escape"&&document.getElementById("modal-back")) closeModal();
   });
