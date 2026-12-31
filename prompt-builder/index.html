@@ -321,12 +321,12 @@ const MENUS=[
  tasks:["포스터","전단지","카드뉴스","썸네일","인물 사진","제품 사진","일러스트"],
  formats:["이미지 생성 프롬프트","구성 요소별 정리"],
  conds:[["내 사진 참고하기","첨부한 내 사진을 참고해 만들어 줘.",["인물 사진","제품 사진","일러스트","포스터","전단지","카드뉴스","썸네일"]],
- ["얼굴·헤어스타일 유지","첨부한 사진 속 인물의 얼굴과 헤어스타일을 그대로 유지해 줘.",["인물 사진","일러스트"]],
- ["실제 연령대 유지","첨부한 사진 속 인물의 실제 연령대를 그대로 유지해 줘. 더 젊게 만들지 마.",["인물 사진","일러스트"]],
- ["의상만 바꾸기","첨부한 사진에서 의상만 바꾸고 나머지는 그대로 유지해 줘.",["인물 사진","일러스트"]],
- ["배경만 바꾸기","첨부한 사진에서 배경만 바꾸고 인물은 그대로 유지해 줘.",["인물 사진","제품 사진","일러스트"]],
- ["포즈만 바꾸기","첨부한 사진에서 포즈만 바꾸고 얼굴과 의상은 그대로 유지해 줘.",["인물 사진","일러스트"]],
- ["실제 사진처럼","실제 사진과 같은 사실적인 표현으로 만들어 줘."],["밝고 선명하게","밝고 선명한 색감으로 표현해 줘."],["여백 충분히","글자를 넣을 수 있게 여백을 충분히 둬.",["포스터","전단지","카드뉴스","썸네일"]],["손가락·얼굴 오류 방지","손가락 개수와 얼굴 형태가 자연스럽게 나오게 해 줘.",["인물 사진","일러스트"]]],
+ ["얼굴·헤어스타일 유지","첨부한 사진 속 인물의 얼굴과 헤어스타일을 그대로 유지해 줘.",["인물 사진"]],
+ ["실제 연령대 유지","첨부한 사진 속 인물의 실제 연령대를 그대로 유지해 줘. 더 젊게 만들지 마.",["인물 사진"]],
+ ["의상만 바꾸기","첨부한 사진에서 의상만 바꾸고 나머지는 그대로 유지해 줘.",["인물 사진"]],
+ ["배경만 바꾸기","첨부한 사진에서 배경만 바꾸고 나머지는 그대로 유지해 줘.",["인물 사진","제품 사진","일러스트"]],
+ ["포즈만 바꾸기","첨부한 사진에서 포즈만 바꾸고 얼굴과 의상은 그대로 유지해 줘.",["인물 사진"]],
+ ["실제 사진처럼","실제 사진과 같은 사실적인 표현으로 만들어 줘.",["포스터","전단지","카드뉴스","썸네일","인물 사진","제품 사진"]],["밝고 선명하게","밝고 선명한 색감으로 표현해 줘."],["여백 충분히","글자를 넣을 수 있게 여백을 충분히 둬.",["포스터","전단지","카드뉴스","썸네일"]],["손가락·얼굴 오류 방지","손가락 개수와 얼굴 형태가 자연스럽게 나오게 해 줘.",["인물 사진"]]],
  fields:[{id:"refChange",label:"📷 사진에서 바꿀 부분 (사진 첨부할 때)",type:"text",ph:"예: 산타 옷을 입히고 크리스마스 배경으로 바꿔 줘",tpl:"첨부한 사진에서 바꿀 부분: {v}"},
          {id:"refKeep",label:"📷 사진에서 유지할 부분",type:"text",ph:"예: 얼굴, 헤어스타일, 안경",tpl:"첨부한 사진에서 유지할 부분: {v}"},
          {id:"ratio",label:"이미지 비율",type:"select",opts:["1:1 (정사각형)","4:5 (인스타 세로)","9:16 (스토리·릴스)","16:9 (유튜브 가로)","A4 세로형"],tpl:"이미지 비율은 {v}{으로} 해 줘."},
@@ -346,7 +346,7 @@ const MENUS=[
  ["얼굴·헤어스타일 유지","첨부한 사진 속 인물의 얼굴과 헤어스타일을 영상 내내 그대로 유지해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
  ["실제 연령대 유지","첨부한 사진 속 인물의 실제 연령대를 그대로 유지해 줘. 더 젊게 만들지 마.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
  ["의상만 바꾸기","첨부한 사진에서 의상만 바꾸고 나머지는 그대로 유지해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
- ["배경만 바꾸기","첨부한 사진에서 배경만 바꾸고 인물은 그대로 유지해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
+ ["배경만 바꾸기","첨부한 사진에서 배경만 바꾸고 나머지는 그대로 유지해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
  ["포즈·움직임만 바꾸기","첨부한 사진 속 인물은 그대로 두고 포즈와 움직임만 바꿔 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
  ["첫 3초 시선 집중","첫 3초에 시선을 붙잡는 장면이나 문구로 시작해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트"]],["자막 포함","장면마다 자막 문구를 포함해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스","스토리보드"]],["내레이션 포함","내레이션 대사를 포함해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["배경음악 설명","어울리는 배경음악 분위기를 설명해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["마무리 문구","마지막에 기억에 남는 마무리 문구를 넣어 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["장면별 프롬프트","장면별로 나눠 영상 생성 프롬프트를 작성해 줘.",["쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],["카메라 움직임","장면마다 카메라 움직임을 적어 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]]],
  fields:[{id:"refChange",label:"📷 사진에서 바꿀 부분 (사진 첨부할 때)",type:"text",ph:"예: 산타 옷을 입고 선물 상자를 드는 모습으로",tpl:"첨부한 사진에서 바꿀 부분: {v}",taskIn:["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]},
@@ -463,6 +463,9 @@ const VERBS={"유튜브 제목":"추천해 줘","썸네일 문구":"추천해 �
 "PPT 구성":"구성해 줘","교안":"구성해 줘","강의안":"구성해 줘","퀴즈":"만들어 줘","활동지":"만들어 줘","학습자료":"만들어 줘",
 "바이브코딩":"구현해 줘","웹앱 제작":"구현해 줘","여행 계획":"세워 줘","자유 질문":"답해 줘","취미·생활정보":"추천해 줘"};
 function verbFor(){return VERBS[S.task]||"작성해 줘";}
+const PHOTO_LABELS=["내 사진 참고하기","얼굴·헤어스타일 유지","실제 연령대 유지","의상만 바꾸기","배경만 바꾸기","포즈만 바꾸기","포즈·움직임만 바꾸기"];
+function photoRefOn(){return PHOTO_LABELS.some(l=>S.conds.has(l))||!!(S.fields.refChange||"").trim()||!!(S.fields.refKeep||"").trim();}
+function isPersonTask(){return S.menu==="video"||S.task==="인물 사진";}
 function renumber(){
   let n=0;
   document.querySelectorAll(".step").forEach(el=>{
@@ -500,7 +503,7 @@ function changeTask(v){
     if(!confirm("같은 작업을 다시 눌렀어요. 작업을 해제하면 고른 조건·세부 입력·출력 형식이 지워져요. 해제할까요?")){renderAll();return;}
   }
   if(v!==S.task){S.task=v;S.conds=new Set();S.fields={};S.format="";S.formatCustom="";$("formatCustom").value="";
-    S.showMoreCond=(S.menu==="image"||S.menu==="video");S.showFormat=false;}
+    S.showMoreCond=false;S.showFormat=false;}
   renderAll();
 }
 function renderTasks(){
@@ -519,7 +522,9 @@ function renderConds(){
   $("condGuide").classList.toggle("hidden",show);
   if(!show){$("fields").innerHTML="";return;}
   const beginner=S.mode==="beginner";
-  const availConds=condsFor(m);const visibleConds=(beginner&&!S.showMoreCond)?availConds.slice(0,3):availConds;
+  const availConds=condsFor(m);
+  const visCount=(S.menu==="image"||S.menu==="video")?6:3;
+  const visibleConds=(beginner&&!S.showMoreCond)?availConds.slice(0,visCount):availConds;
   visibleConds.forEach(([label])=>{
     const b=document.createElement("button");b.type="button";
     b.className="chip"+(S.conds.has(label)?" on":"");b.textContent=label;b.setAttribute("aria-pressed",S.conds.has(label)?"true":"false");
@@ -528,18 +533,20 @@ function renderConds(){
   });
   const fb=$("fields");fb.innerHTML="";
   const allFields=fieldsFor(m);
-  const hasMore=availConds.length>3||allFields.length>0;
+  const photoFieldTasks=["인물 사진","제품 사진","일러스트","영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"];
+  const collapsedFields=photoFieldTasks.includes(S.task)?allFields.filter(f=>f.id==="refChange"||f.id==="refKeep"):[];
+  const hasMore=availConds.length>visCount||allFields.length>collapsedFields.length;
   const tg=$("condToggle");
   tg.classList.toggle("hidden",!(beginner&&hasMore));
   tg.textContent=S.showMoreCond?"조건 접기":"조건 더 보기";
   tg.onclick=()=>{S.showMoreCond=!S.showMoreCond;renderConds();renumber();};
   const hiddenApplied=(beginner&&!S.showMoreCond)?(
-    availConds.slice(3).filter(([l])=>S.conds.has(l)).length+
-    allFields.filter(f=>String(S.fields[f.id]||"").trim()).length):0;
+    availConds.slice(visCount).filter(([l])=>S.conds.has(l)).length+
+    allFields.filter(f=>!collapsedFields.includes(f)&&String(S.fields[f.id]||"").trim()).length):0;
   const note=$("condHiddenNote");
   note.classList.toggle("hidden",!hiddenApplied);
   note.textContent=hiddenApplied?("접힌 조건 "+hiddenApplied+"개가 적용 중이에요. '조건 더 보기'를 눌러 확인해 주세요."):"";
-  (beginner&&!S.showMoreCond?[]:allFields).forEach(f=>{
+  (beginner&&!S.showMoreCond?collapsedFields:allFields).forEach(f=>{
     const wrap=document.createElement("div");
     const lab=document.createElement("label");lab.className="f";lab.textContent=f.label;lab.htmlFor="field-"+f.id;wrap.appendChild(lab);
     let inp;
@@ -591,8 +598,7 @@ function renderAI(){
     const t=currentText();
     if(!t){e.preventDefault();toast("먼저 프롬프트를 만들어 주세요");return;}
     if(S.copiedText!==t&&!confirm("아직 복사하지 않았어요. 먼저 '복사하기'를 눌러야 붙여 넣을 수 있어요. 그래도 AI 서비스를 열까요?")){e.preventDefault();return;}
-    const photoOn=[...S.conds].some(c=>c.includes("사진"))||(S.fields.refChange||"").trim();
-    if(photoOn)toast("AI 서비스에서 내 사진을 먼저 첨부한 뒤 붙여 넣어 주세요");
+    if(photoRefOn())toast("AI 서비스에서 내 사진을 먼저 첨부한 뒤 붙여 넣어 주세요");
   };});
 }
 function renderFollow(){
@@ -620,22 +626,34 @@ function buildPrompt(){
   const obj=S.task;
   if(target)main+=target+eulReul(target)+" 대상으로 ";
   const verb=verbFor();
+  const topicClean=topic.replace(/[.?!…]+$/,"").trim();
   if(obj==="자유 질문"){
-    main+=topic?("다음 질문에 답해 줘: \""+topic.replace(/[.?!]+$/,"")+"\""):"다음 질문에 답해 줘. (주제 칸에 질문을 적어 주세요)";
-    if(!/[.?!]$/.test(main))main+=".";
+    if(topic)main+="다음 질문에 답해 줘: \""+topic+(/[.?!]$/.test(topic)?"":".")+"\"";
+    else main+="다음 질문에 답해 줘. (주제 칸에 질문을 적어 주세요)";
   }else{
-    if(topic)main+=topic+eulReul(topic)+" 주제로 ";
     const norm=x=>String(x).replace(/\s+/g,"");
-    const dup=topic&&(norm(topic).includes(norm(obj))||norm(obj).includes(norm(topic)));
+    const exact=topicClean&&norm(topicClean)===norm(obj);
+    const dup=topicClean&&!exact&&(norm(topicClean).includes(norm(obj))||norm(obj).includes(norm(topicClean)));
     const special={"영상 기획":"영상 기획안을 작성해 줘","데이터 분석":"데이터를 분석해 줘","PPT 구성":"PPT를 구성해 줘"};
-    if(dup)main+=verb+".";
-    else if(special[obj])main+=special[obj]+".";
-    else main+=obj+eulReul(obj)+" "+verb+".";
+    if(exact)main+=obj+eulReul(obj)+" "+verb+".";
+    else{
+      if(topicClean)main+=topicClean+eulReul(topicClean)+" 주제로 ";
+      if(dup)main+=verb+".";
+      else if(special[obj])main+=special[obj]+".";
+      else main+=obj+eulReul(obj)+" "+verb+".";
+    }
   }
   lines.push(main);
   const purpose=pickVal(S.purpose,S.purposeCustom);
   if(purpose){const pMap={"신청 늘리기":"목적은 신청을 늘리는 것이야.","고객 유입":"목적은 고객을 모으는 것이야.","구매 유도":"목적은 구매를 유도하는 것이야.","이해도 향상":"목적은 이해도를 높이는 것이야.","문제 해결":"목적은 문제를 해결하는 것이야.","아이디어 발굴":"목적은 새로운 아이디어를 찾는 것이야.","홍보 및 마케팅":"목적은 홍보와 마케팅이야.","교육 및 학습":"목적은 교육과 학습이야.","업무효율화":"목적은 업무를 효율적으로 만드는 것이야.","정보 전달":"목적은 정보를 전달하는 것이야."};
-    lines.push(pMap[purpose]||("목적은 "+purpose+iyaYa(purpose)+"."));}
+    if(pMap[purpose])lines.push(pMap[purpose]);
+    else{
+      const gi=purpose.match(/^(.+?)\s+(\S+기)$/);
+      const gi1=purpose.match(/^(\S+하기)$/);
+      if(gi)lines.push("목적은 "+gi[1]+eulReul(gi[1])+" "+gi[2].slice(0,-1)+"는 것이야.");
+      else if(gi1)lines.push("목적은 "+gi1[1].slice(0,-1)+"는 것이야.");
+      else lines.push("목적: "+purpose+".");
+    }}
   if(S.mode==="expert"){
     const sub=$("subTarget").value.trim();
     if(sub)lines.push("특히 "+sub+eulReul(sub)+" 고려해 줘.");
@@ -643,7 +661,6 @@ function buildPrompt(){
     const ref=$("reference").value.trim();if(ref)lines.push("참고 자료: "+ref);
   }
   /* 사진 참고 블록 */
-  const PHOTO_LABELS=["내 사진 참고하기","얼굴·헤어스타일 유지","실제 연령대 유지","의상만 바꾸기","배경만 바꾸기","포즈만 바꾸기","포즈·움직임만 바꾸기"];
   const photoSel=PHOTO_LABELS.filter(l=>S.conds.has(l));
   const refChange=(S.fields.refChange||"").trim(),refKeep=(S.fields.refKeep||"").trim();
   if(photoSel.length||refChange||refKeep){
@@ -652,12 +669,12 @@ function buildPrompt(){
     if(S.conds.has("실제 연령대 유지"))keep.push("실제 연령대(더 젊게 만들지 마)");
     if(refKeep)keep.push(refKeep);
     if(S.conds.has("의상만 바꾸기"))change.push("의상만 바꾸고 나머지는 그대로 유지");
-    if(S.conds.has("배경만 바꾸기"))change.push("배경만 바꾸고 인물은 그대로 유지");
+    if(S.conds.has("배경만 바꾸기"))change.push("배경만 바꾸고 나머지는 그대로 유지");
     if(S.conds.has("포즈만 바꾸기"))change.push("포즈만 바꾸고 얼굴과 의상은 그대로 유지");
     if(S.conds.has("포즈·움직임만 바꾸기"))change.push("포즈와 움직임만 바꾸고 인물은 그대로 유지");
     if(refChange)change.push(refChange);
-    if(!change.length&&topic)change.push("\""+topic+"\" 모습으로 바꿔 줘");
-    const pl=["[첨부한 사진 참고]","첨부한 사진을 기준으로 만들어 줘. 사진 속 인물은 다른 사람으로 바꾸지 마."];
+    if(!change.length&&topicClean)change.push(isPersonTask()?("\""+topicClean+"\" 모습으로 바꿔 줘"):("주제(\""+topicClean+"\")에 맞게 바꿔 줘"));
+    const pl=["[첨부한 사진 참고]",isPersonTask()?"첨부한 사진을 기준으로 만들어 줘. 사진 속 인물은 다른 사람으로 바꾸지 마.":"첨부한 사진을 기준으로 만들어 줘. 사진 속 원래 대상은 다른 것으로 바꾸지 마."];
     if(keep.length)pl.push("- 유지할 부분: "+keep.join(", "));
     if(change.length)pl.push("- 바꿀 부분: "+change.join(" / "));
     pl.push("- 지정하지 않은 부분은 원본 사진과 같게 유지해 줘.");
@@ -673,12 +690,16 @@ function buildPrompt(){
     if(f.id==="angle"){const aMap={"정면":"카메라는 정면을 바라보는 구도로 해 줘.","약간 위에서":"카메라는 약간 위에서 내려다보는 구도로 해 줘.","클로즈업":"얼굴이 크게 보이는 클로즈업 구도로 해 줘.","전신":"전신이 다 보이는 구도로 해 줘.","삼분할 구도":"삼분할 구도로 배치해 줘.","중앙 구도":"피사체를 화면 중앙에 배치해 줘."};
       conds.push(aMap[v]||fillTpl(f.tpl,v));return;}
     if(f.id==="chart"){conds.push(v==="표만"?"결과는 표로 정리해 줘.":("결과를 "+v+euroRo(v)+" 보여 주는 방법도 알려 줘."));return;}
+    if(v==="알아서 정해 줘"){const autoMap={appEnv:"실행 환경은 알아서 정해 줘.",appDeploy:"배포 방식은 알아서 정해 줘.",appKeep:"기존 파일 유지 여부는 알아서 정해 줘."};
+      conds.push(autoMap[f.id]||"알아서 정해 줘.");return;}
+    if(f.id==="appKeep"&&v==="새로 만들어도 됨"){conds.push("기존 파일은 유지하지 않아도 되고 새로 만들어도 돼.");return;}
+    if(f.id==="appTest"&&v==="둘 다 포함"){conds.push("직접 눌러 확인하는 방법과 오류 안내 문구를 둘 다 포함해 줘.");return;}
     if(f.id==="textIn"){const tMap={"글자 없이":"이미지 안에 글자를 넣지 마.","제목 글자 포함":"이미지 안에 제목 글자를 넣어 줘.","글자 넣을 빈자리만":"글자를 넣을 빈자리만 남겨 줘."};
       conds.push(tMap[v]||fillTpl(f.tpl,v));return;}
     conds.push(fillTpl(f.tpl,v));
   });
   const tone=pickVal(S.tone,S.toneCustom);
-  if(tone)conds.push("말투와 분위기는 "+tone+" 해 줘.");
+  if(tone)conds.push(/(하게|도록|있게|스럽게|답게)$/.test(tone)?("말투와 분위기는 "+tone+" 해 줘."):("말투와 분위기는 "+tone+euroRo(tone)+" 해 줘."));
   if(S.mode==="expert"){
     const lenMap={"짧게 핵심만":"분량은 짧게 핵심만 작성해 줘.","A4 반쪽 정도":"분량은 A4 반쪽 정도로 해 줘.",
       "A4 한 장 정도":"분량은 A4 한 장 정도로 해 줘.","자세하게 길게":"분량은 자세하고 길게 작성해 줘."};
@@ -700,7 +721,7 @@ function buildPrompt(){
       "슬라이드별 구성":"슬라이드별로 나눠 구성해 줘.",
       "스토리보드":"스토리보드 형식으로 정리해 줘.",
       "Q&A":"Q&A 형식으로 정리해 줘."};
-    lines.push(fmtMap[fmt]||(/(없이|않고|말고)$/.test(fmt)?(fmt+" 정리해 줘."):(fmt+euroRo(fmt)+" 정리해 줘.")));
+    lines.push(fmtMap[fmt]||(/(없이|않고|말고|게|히|으로|로)$/.test(fmt)?(fmt+" 정리해 줘."):(fmt+euroRo(fmt)+" 정리해 줘.")));
   }
   return lines.join("\n\n").replace(/\n\n- /g,"\n- ");
 }
@@ -724,8 +745,7 @@ function checkNotice(){
   const tone=pickVal(S.tone,S.toneCustom);
   if(S.conds.has("공식적인 문체")&&/(친근|재미|감성)/.test(tone))
     msgs.push("⚠ '공식적인 문체' 조건과 말투 '"+tone+"'이 서로 어긋날 수 있어요.");
-  const photoOn=[...S.conds].some(c=>c.includes("사진")||c.includes("유지")||c.includes("바꾸기"))||(S.fields.refChange||"").trim()||(S.fields.refKeep||"").trim();
-  if(photoOn)msgs.push("📷 사진 참고 조건이 들어갔어요. 복사한 뒤 AI 서비스에서 내 사진을 먼저 첨부하고 이 프롬프트를 붙여 넣어 주세요.");
+  if(photoRefOn())msgs.push("📷 사진 참고 조건이 들어갔어요. 복사한 뒤 AI 서비스에서 내 사진을 먼저 첨부하고 이 프롬프트를 붙여 넣어 주세요.");
   const onlyCount=["의상만 바꾸기","배경만 바꾸기","포즈만 바꾸기","포즈·움직임만 바꾸기"].filter(c=>S.conds.has(c)).length;
   if(onlyCount>1)msgs.push("⚠ '의상만·배경만·포즈만'처럼 '만 바꾸기'를 여러 개 골랐어요. 바꿀 부분을 하나로 정하거나 '사진에서 바꿀 부분' 칸에 적어 주세요.");
   if(S.fields.textIn==="글자 없이"&&S.conds.has("여백 충분히"))
@@ -819,8 +839,9 @@ function setMode(mode){
   $("modeBeginner").setAttribute("aria-pressed",mode==="beginner"?"true":"false");
   $("modeExpert").setAttribute("aria-pressed",mode==="expert"?"true":"false");
   if(mode==="beginner"){const m=menu();
-    if(m&&S.task&&(condsFor(m).slice(3).some(([l])=>S.conds.has(l))||
-      fieldsFor(m).some(f=>String(S.fields[f.id]||"").trim())))S.showMoreCond=true;}
+    const vc=(S.menu==="image"||S.menu==="video")?6:3;
+    if(m&&S.task&&(condsFor(m).slice(vc).some(([l])=>S.conds.has(l))||
+      fieldsFor(m).some(f=>f.id!=="refChange"&&f.id!=="refKeep"&&String(S.fields[f.id]||"").trim())))S.showMoreCond=true;}
   $("modeBeginner").classList.toggle("on",mode==="beginner");
   $("modeExpert").classList.toggle("on",mode==="expert");
   $("expertCard").classList.toggle("hidden",mode!=="expert");
@@ -844,7 +865,10 @@ function addRecent(text){
 function savedItem(item,actions){
   const div=document.createElement("div");div.className="saved-item";
   const t=document.createElement("div");t.className="t";
-  t.innerHTML="<b>"+esc(item.name||item.text.split("\n")[0])+"</b><span>"+esc(item.text.replace(/\n/g," "))+"</span>";
+  const firstLine=item.text.split("\n")[0];
+  const rest=item.text.split("\n").slice(1).join(" ").trim();
+  const preview=item.name?item.text.replace(/\n/g," "):(rest||"");
+  t.innerHTML="<b>"+esc(item.name||firstLine)+"</b>"+(preview?"<span>"+esc(preview)+"</span>":"");
   div.appendChild(t);
   actions.forEach(([label,fn])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;div.appendChild(b);});
   return div;
@@ -975,8 +999,9 @@ function applyClassParams(){
     if(fmt){if(formatsFor(m).includes(fmt))S.format=fmt;
       else{S.format="__custom";$("formatCustom").value=fmt;S.formatCustom=fmt;}
       S.showFormat=true;}
-    if(condsFor(m).slice(3).some(([l])=>S.conds.has(l))||
-       fieldsFor(m).some(f=>String(S.fields[f.id]||"").trim()))S.showMoreCond=true;
+    const vc2=(mid==="image"||mid==="video")?6:3;
+    if(condsFor(m).slice(vc2).some(([l])=>S.conds.has(l))||
+       fieldsFor(m).some(f=>f.id!=="refChange"&&f.id!=="refKeep"&&String(S.fields[f.id]||"").trim()))S.showMoreCond=true;
   }
   const tgt=(p.get("target")||"").slice(0,100);
   if(tgt){if(TARGETS.includes(tgt))S.target=tgt;
