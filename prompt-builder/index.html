@@ -18,12 +18,12 @@
 :root{--blue:#1d6fe0;--blue-d:#1559b8;--mint:#e6f4f1;--sky:#e8f1fd;--ink:#243044;--mut:#5b6b82;--line:#d8e2ef;--yel:#ffd23e;--bg:#f4f8fc;--card:#fff;--r:16px}
 html{font-size:16px}
 body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-header{position:relative;background:linear-gradient(135deg,#1d6fe0,#12a5a0);color:#fff;padding:13px 16px 11px;text-align:center}
+header{position:relative;background:linear-gradient(135deg,#1559b8,#0b7a76);color:#fff;padding:13px 16px 11px;text-align:center}
 header h1{margin:0;font-size:1.5rem;letter-spacing:-.5px}
 header p{margin:2px 0 0;font-size:.95rem;opacity:.95}
 #installBtn{position:absolute;top:10px;right:10px;z-index:2}
-@media(max-width:640px){header h1{font-size:1.32rem;padding:0 92px}header p{padding:0 8px}}
-#installBtn{border:1.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:7px 12px;min-height:38px;font-size:.9rem;font-weight:700}
+@media(max-width:640px){header h1{font-size:1.3rem;padding:0 84px}header p{padding:0 8px}}
+#installBtn{border:1.5px solid rgba(255,255,255,.8);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:7px 12px;min-height:44px;font-size:.9rem;font-weight:700}
 .wrap{max-width:1240px;margin:0 auto;padding:12px 12px 110px}
 .layout{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:980px){.layout{grid-template-columns:1.15fr .85fr;align-items:start}.result-col{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:2px}#result{max-height:42vh}}
@@ -53,6 +53,8 @@ button{font-family:inherit;font-size:1rem;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;min-height:46px;font-size:1rem;color:var(--ink)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.chip.on::before{content:"✓ "}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1559b8;outline-offset:2px}
 label.f{display:block;font-weight:700;margin:14px 0 6px}
 label.f:first-of-type{margin-top:0}
 input[type=text],input[type=number],textarea,select{width:100%;font-family:inherit;font-size:1rem;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
@@ -76,12 +78,12 @@ input:focus,textarea:focus,select:focus{outline:3px solid #bcd7fb;border-color:v
 .ai-btn small{display:block;font-weight:400;color:var(--mut);font-size:.8rem}
 .follow{display:flex;flex-wrap:wrap;gap:8px}
 .follow button{border:2px solid #bfe3dd;background:var(--mint);border-radius:999px;padding:9px 14px;min-height:44px;font-size:.96rem;color:var(--ink)}
-details.card summary{font-size:1.12rem;font-weight:700;cursor:pointer;padding:2px 0}
+details.card summary{font-size:1.12rem;font-weight:700;cursor:pointer;padding:10px 0;min-height:44px}
 .saved-item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .saved-item .t{flex:1;min-width:0}
 .saved-item .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .saved-item .t span{color:var(--mut);font-size:.88rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.saved-item button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;min-height:42px}
+.saved-item{flex-wrap:wrap}.saved-item button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;min-height:44px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#243044;color:#fff;padding:13px 22px;border-radius:999px;font-size:1.02rem;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .bottombar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:50}
@@ -116,6 +118,7 @@ footer a{color:var(--blue);font-weight:700}
           <button class="btn" id="modeExpert" type="button">전문가 모드</button>
         </div>
         <p class="hint" style="margin:9px 0 0">메뉴를 고르고 주제만 적으면 프롬프트가 바로 완성돼요.</p>
+        <p class="hint hidden" id="iosInstall" style="margin:9px 0 0">📱 아이폰에서는 사파리 아래쪽 공유 버튼(⬆)을 누른 뒤 '홈 화면에 추가'를 고르면 앱처럼 설치돼요.</p>
       </section>
 
       <section class="card">
@@ -129,7 +132,7 @@ footer a{color:var(--blue);font-weight:700}
 
       <section class="card" id="topicCard">
         <h2><span class="step"></span>주제를 적어 주세요</h2>
-        <input type="text" id="topic" placeholder="예: 겨울철 디지털 안전 무료 교육 안내" autocomplete="off">
+        <input type="text" id="topic" maxlength="200" placeholder="예: 겨울철 디지털 안전 무료 교육 안내" autocomplete="off">
         <p class="hint" id="topicHint" style="margin-top:8px"></p>
         <details class="privacy"><summary>🔒 개인정보 및 내부 기밀정보는 입력하지 마세요. <span style="color:var(--blue)">자세히</span></summary><div class="more">주민등록번호·전화번호·계좌번호 같은 개인정보와 회사 내부 기밀은 주제뿐 아니라 배경 정보·참고 자료·꼭 포함할 사항 등 어느 칸에도 입력하지 마세요. 입력한 내용은 외부 서버로 전송되지 않지만, 즐겨찾기와 최근 사용 내역은 이 기기에 그대로 저장돼요. 공용 컴퓨터에서는 아래 '이 기기에 저장하지 않기'를 켜 주세요.</div></details>
       </section>
@@ -137,17 +140,17 @@ footer a{color:var(--blue);font-weight:700}
       <section class="card">
         <h2><span class="step"></span>누구를 위한 내용인가요?</h2>
         <div class="chips" id="targets"></div>
-        <input type="text" id="targetCustom" class="hidden" placeholder="대상을 직접 적어 주세요. 예: 50대 자영업자" style="margin-top:10px">
+        <input type="text" id="targetCustom" maxlength="100" class="hidden" placeholder="대상을 직접 적어 주세요. 예: 50대 자영업자" style="margin-top:10px">
       </section>
 
       <section class="card hidden" id="purposeToneCard">
         <h2><span class="step"></span>목적과 말투 <span style="font-weight:400;color:var(--mut);font-size:.92rem">(선택)</span></h2>
-        <label class="f">작업 목적</label>
+        <label class="f" for="purposes">작업 목적</label>
         <div class="chips" id="purposes"></div>
-        <input type="text" id="purposeCustom" class="hidden" placeholder="목적을 직접 적어 주세요" style="margin-top:10px">
-        <label class="f">말투와 분위기</label>
+        <input type="text" id="purposeCustom" maxlength="100" class="hidden" placeholder="목적을 직접 적어 주세요" style="margin-top:10px">
+        <label class="f" for="tones">말투와 분위기</label>
         <div class="chips" id="tones"></div>
-        <input type="text" id="toneCustom" class="hidden" placeholder="말투를 직접 적어 주세요" style="margin-top:10px">
+        <input type="text" id="toneCustom" maxlength="100" class="hidden" placeholder="말투를 직접 적어 주세요" style="margin-top:10px">
       </section>
 
       <p class="hint" id="condGuide" style="text-align:center;padding:4px 0">작업을 선택하면 필요한 조건과 출력 형식이 나타나요.</p>
@@ -164,7 +167,7 @@ footer a{color:var(--blue);font-weight:700}
         <h2><span class="step"></span>어떤 형식으로 받을까요? <span style="font-weight:400;color:var(--mut);font-size:.92rem">(선택)</span></h2>
         <div id="formatBody">
           <div class="chips" id="formats"></div>
-          <input type="text" id="formatCustom" class="hidden" placeholder="원하는 형식을 직접 적어 주세요" style="margin-top:10px">
+          <input type="text" id="formatCustom" maxlength="100" class="hidden" placeholder="원하는 형식을 직접 적어 주세요" style="margin-top:10px">
         </div>
         <button class="toggle-btn hidden" id="formatToggle" type="button">출력 형식 고르기</button>
       </section>
@@ -172,50 +175,50 @@ footer a{color:var(--blue);font-weight:700}
       <section class="card hidden" id="expertCard">
         <h2><span class="step"></span>전문가 설정</h2>
         <p class="hint">배경 정보·참고 자료·꼭 포함할 사항에도 개인정보와 내부 기밀은 넣지 마세요.</p>
-        <label class="f">AI 역할</label>
+        <label class="f" for="roles">AI 역할</label>
         <div class="chips" id="roles"></div>
-        <input type="text" id="roleCustom" class="hidden" placeholder="역할을 직접 적어 주세요. 예: 20년 경력의 세무 전문가" style="margin-top:10px">
+        <input type="text" id="roleCustom" maxlength="100" class="hidden" placeholder="역할을 직접 적어 주세요. 예: 20년 경력의 세무 전문가" style="margin-top:10px">
         <div class="grid2">
-          <div><label class="f">결과물 분량</label>
+          <div><label class="f" for="length">결과물 분량</label>
             <select id="length"><option value="">지정 안 함</option><option>짧게 핵심만</option><option>A4 반쪽 정도</option><option>A4 한 장 정도</option><option>자세하게 길게</option></select></div>
-          <div><label class="f">세부 대상</label>
-            <input type="text" id="subTarget" placeholder="예: 스마트폰을 처음 쓰는 분"></div>
+          <div><label class="f" for="subTarget">세부 대상</label>
+            <input type="text" id="subTarget" maxlength="200" placeholder="예: 스마트폰을 처음 쓰는 분"></div>
         </div>
-        <label class="f">배경 정보</label>
-        <textarea id="background" rows="2" placeholder="알고 있어야 할 배경을 적어 주세요"></textarea>
-        <label class="f">참고 자료</label>
-        <textarea id="reference" rows="2" placeholder="참고할 내용을 붙여 넣거나 적어 주세요"></textarea>
+        <label class="f" for="background">배경 정보</label>
+        <textarea id="background" maxlength="1000" rows="2" placeholder="알고 있어야 할 배경을 적어 주세요"></textarea>
+        <label class="f" for="reference">참고 자료</label>
+        <textarea id="reference" maxlength="1000" rows="2" placeholder="참고할 내용을 붙여 넣거나 적어 주세요"></textarea>
         <div class="grid2">
-          <div><label class="f">꼭 포함할 사항</label><input type="text" id="must" placeholder="예: 신청 방법과 문의 전화"></div>
-          <div><label class="f">제외할 사항</label><input type="text" id="exclude" placeholder="예: 전문 용어, 영어 표현"></div>
+          <div><label class="f" for="must">꼭 포함할 사항</label><input type="text" id="must" maxlength="300" placeholder="예: 신청 방법과 문의 전화"></div>
+          <div><label class="f" for="exclude">제외할 사항</label><input type="text" id="exclude" maxlength="300" placeholder="예: 전문 용어, 영어 표현"></div>
         </div>
-        <label class="f">작업 절차</label>
-        <input type="text" id="procedure" placeholder="예: 먼저 목차를 보여주고 승인받으면 본문 작성">
-        <label class="f">결과물 예시</label>
-        <textarea id="example" rows="2" placeholder="원하는 결과와 비슷한 예시를 적어 주세요"></textarea>
-        <label class="f">추가 요청 사항</label>
-        <textarea id="extra" rows="2" placeholder="더 부탁할 내용을 적어 주세요"></textarea>
+        <label class="f" for="procedure">작업 절차</label>
+        <input type="text" id="procedure" maxlength="300" placeholder="예: 먼저 목차를 보여주고 승인받으면 본문 작성">
+        <label class="f" for="example">결과물 예시</label>
+        <textarea id="example" maxlength="1000" rows="2" placeholder="원하는 결과와 비슷한 예시를 적어 주세요"></textarea>
+        <label class="f" for="extra">추가 요청 사항</label>
+        <textarea id="extra" maxlength="1000" rows="2" placeholder="더 부탁할 내용을 적어 주세요"></textarea>
       </section>
 
       <details class="card" id="teacherCard">
         <summary>👩‍🏫 강사용 실습 모드 (실습 링크·QR 만들기)</summary>
         <p class="hint" style="margin-top:10px">강의 실습 화면을 미리 설정해 링크와 QR코드로 나눠줄 수 있어요. 교육생 입력 내용은 서로 섞이지 않아요.</p>
         <div class="grid2">
-          <div><label class="f">강의명</label><input type="text" id="tClass" placeholder="예: 소상공인 AI 마케팅 실습"></div>
-          <div><label class="f">교육 대상</label><input type="text" id="tTarget" placeholder="예: 소상공인"></div>
-          <div><label class="f">실습 메뉴</label><select id="tMenu"></select></div>
-          <div><label class="f">세부 작업</label><select id="tTask"></select></div>
+          <div><label class="f" for="tClass">강의명</label><input type="text" id="tClass" maxlength="80" placeholder="예: 소상공인 AI 마케팅 실습"></div>
+          <div><label class="f" for="tTarget">교육 대상</label><input type="text" id="tTarget" maxlength="80" placeholder="예: 소상공인"></div>
+          <div><label class="f" for="tMenu">실습 메뉴</label><select id="tMenu"></select></div>
+          <div><label class="f" for="tTask">세부 작업</label><select id="tTask"></select></div>
         </div>
-        <label class="f">예시 주제</label>
-        <input type="text" id="tTopic" placeholder="예: 우리 가게 겨울 할인 행사">
-        <label class="f">실습 안내 문구</label>
-        <input type="text" id="tNote" placeholder="예: 주제에 우리 가게 이름을 넣어 보세요">
+        <label class="f" for="tTopic">예시 주제</label>
+        <input type="text" id="tTopic" maxlength="150" placeholder="예: 우리 가게 겨울 할인 행사">
+        <label class="f" for="tNote">실습 안내 문구</label>
+        <input type="text" id="tNote" maxlength="200" placeholder="예: 주제에 우리 가게 이름을 넣어 보세요">
         <p class="hint" style="margin-top:10px">위에서 고른 추가 조건·세부 입력·출력 형식·목적·말투가 함께 들어갑니다. 단, 위 메뉴·작업과 실습 메뉴·작업이 다르면 조건이 빠지고 그 사실을 알려 드려요.</p>
         <div class="btnrow">
           <button class="btn primary" id="makeLink" type="button">실습 링크·QR 만들기</button>
         </div>
         <div id="linkArea" class="hidden">
-          <label class="f">실습 링크</label>
+          <label class="f" for="shareLink">실습 링크</label>
           <input type="text" id="shareLink" readonly>
           <div class="btnrow"><button class="btn yellow" id="copyLink" type="button">링크 복사</button>
           <button class="btn" id="qrDownload" type="button">QR 이미지 저장</button></div>
@@ -239,7 +242,7 @@ footer a{color:var(--blue);font-weight:700}
       <section class="card" id="resultCard">
         <h2>✨ 완성 프롬프트<span class="edited-badge" id="editedBadge">직접 수정 중 · 선택 변경 미반영</span></h2>
         <textarea id="result" rows="11" placeholder="메뉴와 작업을 고르면 여기에 프롬프트가 실시간으로 완성돼요."></textarea>
-        <div class="notice" id="notice"></div>
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
         <div class="btnrow">
           <button class="btn yellow" id="copyBtn" type="button">📋 복사하기</button>
           <button class="btn" id="saveTxt" type="button">텍스트 파일 저장</button>
@@ -277,7 +280,7 @@ footer a{color:var(--blue);font-weight:700}
   <button class="btn" id="seeResult" type="button">✨ 결과 보기</button>
   <button class="btn yellow" id="copyBtn2" type="button">📋 프롬프트 복사</button>
 </div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 var qrcode=function(){var i=function(r,t){var u=r,a=y[t],c=null,h=0,n=null,f=[],s={},g=function(r,t){c=function(r){for(var t=new Array(r),e=0;e<r;e+=1){t[e]=new Array(r);for(var n=0;n<r;n+=1)t[e][n]=null}return t}(h=4*u+17),e(0,0),e(h-7,0),e(0,h-7),i(),o(),v(r,t),7<=u&&l(r),null==n&&(n=w(u,a,f)),d(n,t)},e=function(r,t){for(var e=-1;e<=7;e+=1)if(!(r+e<=-1||h<=r+e))for(var n=-1;n<=7;n+=1)t+n<=-1||h<=t+n||(c[r+e][t+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var r=8;r<h-8;r+=1)null==c[r][6]&&(c[r][6]=r%2==0);for(var t=8;t<h-8;t+=1)null==c[6][t]&&(c[6][t]=t%2==0)},i=function(){for(var r=p.getPatternPosition(u),t=0;t<r.length;t+=1)for(var e=0;e<r.length;e+=1){var n=r[t],o=r[e];if(null==c[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)c[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},l=function(r){for(var t=p.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!r&&1==(t>>e&1);c[Math.floor(e/3)][e%3+h-8-3]=n}for(e=0;e<18;e+=1){n=!r&&1==(t>>e&1);c[e%3+h-8-3][Math.floor(e/3)]=n}},v=function(r,t){for(var e=a<<3|t,n=p.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!r&&1==(n>>o&1);o<6?c[o][8]=i:o<8?c[o+1][8]=i:c[h-15+o][8]=i}for(o=0;o<15;o+=1){i=!r&&1==(n>>o&1);o<8?c[8][h-o-1]=i:o<9?c[8][15-o-1+1]=i:c[8][15-o-1]=i}c[h-8][8]=!r},d=function(r,t){for(var e=-1,n=h-1,o=7,i=0,a=p.getMaskFunction(t),u=h-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==c[n][u-f]){var g=!1;i<r.length&&(g=1==(r[i]>>>o&1)),a(n,u-f)&&(g=!g),c[n][u-f]=g,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||h<=n){n-=e,e=-e;break}}},w=function(r,t,e){for(var n=k.getRSBlocks(r,t),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),p.getLengthInBits(a.getMode(),r)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(r,t){for(var e=0,n=0,o=0,i=new Array(t.length),a=new Array(t.length),u=0;u<t.length;u+=1){var f=t[u].dataCount,g=t[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,g),i[u]=new Array(f);for(var c=0;c<i[u].length;c+=1)i[u][c]=255&r.getBuffer()[c+e];e+=f;var h=p.getErrorCorrectPolynomial(g),l=B(i[u],h.getLength()-1).mod(h);for(a[u]=new Array(h.getLength()-1),c=0;c<a[u].length;c+=1){var s=c+l.getLength()-a[u].length;a[u][c]=0<=s?l.getAt(s):0}}var v=0;for(c=0;c<t.length;c+=1)v+=t[c].totalCount;var d=new Array(v),w=0;for(c=0;c<n;c+=1)for(u=0;u<t.length;u+=1)c<i[u].length&&(d[w]=i[u][c],w+=1);for(c=0;c<o;c+=1)for(u=0;u<t.length;u+=1)c<a[u].length&&(d[w]=a[u][c],w+=1);return d}(o,n)};s.addData=function(r,t){var e=null;switch(t=t||"Byte"){case"Numeric":e=b(r);break;case"Alphanumeric":e=m(r);break;case"Byte":e=L(r);break;case"Kanji":e=D(r);break;default:throw"mode:"+t}f.push(e),n=null},s.isDark=function(r,t){if(r<0||h<=r||t<0||h<=t)throw r+","+t;return c[r][t]},s.getModuleCount=function(){return h},s.make=function(){if(u<1){for(var r=1;r<40;r++){for(var t=k.getRSBlocks(r,a),e=M(),n=0;n<f.length;n++){var o=f[n];e.put(o.getMode(),4),e.put(o.getLength(),p.getLengthInBits(o.getMode(),r)),o.write(e)}var i=0;for(n=0;n<t.length;n++)i+=t[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=r}g(!1,function(){for(var r=0,t=0,e=0;e<8;e+=1){g(!0,e);var n=p.getLostPoint(s);(0==e||n<r)&&(r=n,t=e)}return t}())},s.createTableTag=function(r,t){r=r||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(t=void 0===t?4*r:t)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+r+"px;",e+=" height: "+r+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(r,t){var e={};"object"==typeof r&&(r=(e=r).cellSize,t=e.margin),r=r||2,t=void 0===t?4*r:t;var n,o,i,a,u=s.getModuleCount()*r+2*t,f="";for(a="l"+r+",0 0,"+r+" -"+r+",0 0,-"+r+"z ",f+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',f+=e.scalable?"":' width="'+u+'px" height="'+u+'px"',f+=' viewBox="0 0 '+u+" "+u+'" ',f+=' preserveAspectRatio="xMinYMin meet">',f+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',f+='<path d="',o=0;o<s.getModuleCount();o+=1)for(i=o*r+t,n=0;n<s.getModuleCount();n+=1)s.isDark(o,n)&&(f+="M"+(n*r+t)+","+i+a);return f+='" stroke="transparent" fill="black"/>',f+="</svg>"},s.createDataURL=function(o,r){o=o||2,r=void 0===r?4*o:r;var t=s.getModuleCount()*o+2*r,i=r,a=t-r;return I(t,t,function(r,t){if(i<=r&&r<a&&i<=t&&t<a){var e=Math.floor((r-i)/o),n=Math.floor((t-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(r,t,e){r=r||2,t=void 0===t?4*r:t;var n=s.getModuleCount()*r+2*t,o="";return o+="<img",o+=' src="',o+=s.createDataURL(r,t),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=e,o+='"'),o+="/>"};return s.createASCII=function(r,t){if((r=r||1)<2)return function(r){r=void 0===r?2:r;var t,e,n,o,i,a=1*s.getModuleCount()+2*r,u=r,f=a-r,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},c={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(t=0;t<a;t+=2){for(n=Math.floor((t-u)/1),o=Math.floor((t+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=t&&t<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=t+1&&t+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=r<1&&f<=t+1?c[i]:g[i];h+="\n"}return a%2&&0<r?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(t);r-=1,t=void 0===t?2*r:t;var e,n,o,i,a=s.getModuleCount()*r+2*t,u=t,f=a-t,g=Array(r+1).join("██"),c=Array(r+1).join("  "),h="",l="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/r),l="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/r))&&(i=0),l+=i?g:c;for(o=0;o<r;o+=1)h+=l+"\n"}return h.substring(0,h.length-1)},s.renderTo2dContext=function(r,t){t=t||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)r.fillStyle=s.isDark(n,o)?"black":"white",r.fillRect(n*t,o*t,t,t)},s};i.stringToBytes=(i.stringToBytesFuncs={default:function(r){for(var t=[],e=0;e<r.length;e+=1){var n=r.charCodeAt(e);t.push(255&n)}return t}}).default,i.createStringToBytes=function(u,f){var i=function(){for(var t=x(u),r=function(){var r=t.read();if(-1==r)throw"eof";return r},e=0,n={};;){var o=t.read();if(-1==o)break;var i=r(),a=r()<<8|r();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(r){for(var t=[],e=0;e<r.length;e+=1){var n=r.charCodeAt(e);if(n<128)t.push(n);else{var o=i[r.charAt(e)];"number"==typeof o?(255&o)==o?t.push(o):(t.push(o>>>8),t.push(255&o)):t.push(a)}}return t}};var t,r,e,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},n=0,g=1,c=2,h=3,l=4,s=5,v=6,d=7,p=(t=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=function(r){for(var t=0;0!=r;)t+=1,r>>>=1;return t},(r={}).getBCHTypeInfo=function(r){for(var t=r<<10;0<=e(t)-e(1335);)t^=1335<<e(t)-e(1335);return 21522^(r<<10|t)},r.getBCHTypeNumber=function(r){for(var t=r<<12;0<=e(t)-e(7973);)t^=7973<<e(t)-e(7973);return r<<12|t},r.getPatternPosition=function(r){return t[r-1]},r.getMaskFunction=function(r){switch(r){case n:return function(r,t){return(r+t)%2==0};case g:return function(r,t){return r%2==0};case c:return function(r,t){return t%3==0};case h:return function(r,t){return(r+t)%3==0};case l:return function(r,t){return(Math.floor(r/2)+Math.floor(t/3))%2==0};case s:return function(r,t){return r*t%2+r*t%3==0};case v:return function(r,t){return(r*t%2+r*t%3)%2==0};case d:return function(r,t){return(r*t%3+(r+t)%2)%2==0};default:throw"bad maskPattern:"+r}},r.getErrorCorrectPolynomial=function(r){for(var t=B([1],0),e=0;e<r;e+=1)t=t.multiply(B([1,w.gexp(e)],0));return t},r.getLengthInBits=function(r,t){if(1<=t&&t<10)switch(r){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+r}else if(t<27)switch(r){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+r}else{if(!(t<41))throw"type:"+t;switch(r){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+r}}},r.getLostPoint=function(r){for(var t=r.getModuleCount(),e=0,n=0;n<t;n+=1)for(var o=0;o<t;o+=1){for(var i=0,a=r.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||t<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||t<=o+f||0==u&&0==f||a==r.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<t-1;n+=1)for(o=0;o<t-1;o+=1){var g=0;r.isDark(n,o)&&(g+=1),r.isDark(n+1,o)&&(g+=1),r.isDark(n,o+1)&&(g+=1),r.isDark(n+1,o+1)&&(g+=1),0!=g&&4!=g||(e+=3)}for(n=0;n<t;n+=1)for(o=0;o<t-6;o+=1)r.isDark(n,o)&&!r.isDark(n,o+1)&&r.isDark(n,o+2)&&r.isDark(n,o+3)&&r.isDark(n,o+4)&&!r.isDark(n,o+5)&&r.isDark(n,o+6)&&(e+=40);for(o=0;o<t;o+=1)for(n=0;n<t-6;n+=1)r.isDark(n,o)&&!r.isDark(n+1,o)&&r.isDark(n+2,o)&&r.isDark(n+3,o)&&r.isDark(n+4,o)&&!r.isDark(n+5,o)&&r.isDark(n+6,o)&&(e+=40);var c=0;for(o=0;o<t;o+=1)for(n=0;n<t;n+=1)r.isDark(n,o)&&(c+=1);return e+=Math.abs(100*c/t/t-50)/5*10},r),w=function(){for(var t=new Array(256),e=new Array(256),r=0;r<8;r+=1)t[r]=1<<r;for(r=8;r<256;r+=1)t[r]=t[r-4]^t[r-5]^t[r-6]^t[r-8];for(r=0;r<255;r+=1)e[t[r]]=r;var n={glog:function(r){if(r<1)throw"glog("+r+")";return e[r]},gexp:function(r){for(;r<0;)r+=255;for(;256<=r;)r-=255;return t[r]}};return n}();function B(n,o){if(void 0===n.length)throw n.length+"/"+o;var t=function(){for(var r=0;r<n.length&&0==n[r];)r+=1;for(var t=new Array(n.length-r+o),e=0;e<n.length-r;e+=1)t[e]=n[e+r];return t}(),i={getAt:function(r){return t[r]},getLength:function(){return t.length},multiply:function(r){for(var t=new Array(i.getLength()+r.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<r.getLength();n+=1)t[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(r.getAt(n)));return B(t,0)},mod:function(r){if(i.getLength()-r.getLength()<0)return i;for(var t=w.glog(i.getAt(0))-w.glog(r.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<r.getLength();n+=1)e[n]^=w.gexp(w.glog(r.getAt(n))+t);return B(e,0).mod(r)}};return i}var C,A,k=(C=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(r,t){var e=function(r,t){switch(t){case y.L:return C[4*(r-1)+0];case y.M:return C[4*(r-1)+1];case y.Q:return C[4*(r-1)+2];case y.H:return C[4*(r-1)+3];default:return}}(r,t);if(void 0===e)throw"bad rs block @ typeNumber:"+r+"/errorCorrectionLevel:"+t;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],g=e[3*u+1],c=e[3*u+2],h=0;h<f;h+=1)a.push((n=c,o=void 0,(o={}).totalCount=g,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(r){var t=Math.floor(r/8);return 1==(e[t]>>>7-r%8&1)},put:function(r,t){for(var e=0;e<t;e+=1)o.putBit(1==(r>>>t-e-1&1))},getLengthInBits:function(){return n},putBit:function(r){var t=Math.floor(n/8);e.length<=t&&e.push(0),r&&(e[t]|=128>>>n%8),n+=1}};return o},b=function(r){var t=a,n=r,e={getMode:function(){return t},getLength:function(r){return n.length},write:function(r){for(var t=n,e=0;e+2<t.length;)r.put(o(t.substring(e,e+3)),10),e+=3;e<t.length&&(t.length-e==1?r.put(o(t.substring(e,e+1)),4):t.length-e==2&&r.put(o(t.substring(e,e+2)),7))}},o=function(r){for(var t=0,e=0;e<r.length;e+=1)t=10*t+i(r.charAt(e));return t},i=function(r){if("0"<=r&&r<="9")return r.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+r};return e},m=function(r){var t=u,n=r,e={getMode:function(){return t},getLength:function(r){return n.length},write:function(r){for(var t=n,e=0;e+1<t.length;)r.put(45*o(t.charAt(e))+o(t.charAt(e+1)),11),e+=2;e<t.length&&r.put(o(t.charAt(e)),6)}},o=function(r){if("0"<=r&&r<="9")return r.charCodeAt(0)-"0".charCodeAt(0);if("A"<=r&&r<="Z")return r.charCodeAt(0)-"A".charCodeAt(0)+10;switch(r){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+r}};return e},L=function(r){var t=o,e=i.stringToBytes(r),n={getMode:function(){return t},getLength:function(r){return e.length},write:function(r){for(var t=0;t<e.length;t+=1)r.put(e[t],8)}};return n},D=function(r){var t=f,n=i.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(r,t){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),e={getMode:function(){return t},getLength:function(r){return~~(o.length/2)},write:function(r){for(var t=o,e=0;e+1<t.length;){var n=(255&t[e])<<8|255&t[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),r.put(n,13),e+=2}if(e<t.length)throw"illegal char at "+(e+1)}};return e},S=function(){var e=[],o={writeByte:function(r){e.push(255&r)},writeShort:function(r){o.writeByte(r),o.writeByte(r>>>8)},writeBytes:function(r,t,e){t=t||0,e=e||r.length;for(var n=0;n<e;n+=1)o.writeByte(r[n+t])},writeString:function(r){for(var t=0;t<r.length;t+=1)o.writeByte(r.charCodeAt(t))},toByteArray:function(){return e},toString:function(){var r="";r+="[";for(var t=0;t<e.length;t+=1)0<t&&(r+=","),r+=e[t];return r+="]"}};return o},x=function(r){var e=r,n=0,o=0,i=0,t={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var r=e.charAt(n);if(n+=1,"="==r)return i=0,-1;r.match(/^\s$/)||(o=o<<6|a(r.charCodeAt(0)),i+=6)}var t=o>>>i-8&255;return i-=8,t}},a=function(r){if(65<=r&&r<=90)return r-65;if(97<=r&&r<=122)return r-97+26;if(48<=r&&r<=57)return r-48+52;if(43==r)return 62;if(47==r)return 63;throw"c:"+r};return t},I=function(r,t,e){for(var n,o,i,a,v,u,f,d,g=(i=n=r,a=o=t,v=new Array(n*o),u={setPixel:function(r,t,e){v[t*i+r]=e},write:function(r){r.writeString("GIF87a"),r.writeShort(i),r.writeShort(a),r.writeByte(128),r.writeByte(0),r.writeByte(0),r.writeByte(0),r.writeByte(0),r.writeByte(0),r.writeByte(255),r.writeByte(255),r.writeByte(255),r.writeString(","),r.writeShort(0),r.writeShort(0),r.writeShort(i),r.writeShort(a),r.writeByte(0);var t=f(2);r.writeByte(2);for(var e=0;255<t.length-e;)r.writeByte(255),r.writeBytes(t,e,255),e+=255;r.writeByte(t.length-e),r.writeBytes(t,e,t.length-e),r.writeByte(0),r.writeString(";")}},f=function(r){for(var t=1<<r,e=1+(1<<r),n=r+1,o=d(),i=0;i<t;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(t)),o.add(String.fromCharCode(e));var a,u,f,g=S(),c=(a=g,f=u=0,{write:function(r,t){if(r>>>t!=0)throw"length over";for(;8<=u+t;)a.writeByte(255&(r<<u|f)),t-=8-u,r>>>=8-u,u=f=0;f|=r<<u,u+=t},flush:function(){0<u&&a.writeByte(f)}});c.write(t,n);var h=0,l=String.fromCharCode(v[h]);for(h+=1;h<v.length;){var s=String.fromCharCode(v[h]);h+=1,o.contains(l+s)?l+=s:(c.write(o.indexOf(l),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(l+s)),l=s)}return c.write(o.indexOf(l),n),c.write(e,n),c.flush(),g.toByteArray()},d=function(){var t={},e=0,n={add:function(r){if(n.contains(r))throw"dup key:"+r;t[r]=e,e+=1},size:function(){return e},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return n},u),c=0;c<t;c+=1)for(var h=0;h<r;h+=1)g.setPixel(h,c,e(h,c));var l=S();g.write(l);for(var s,w,y,p,B,C,A,k=(y=w=s=0,p="",C=function(r){p+=String.fromCharCode(A(63&r))},A=function(r){if(r<0);else{if(r<26)return 65+r;if(r<52)return r-26+97;if(r<62)return r-52+48;if(62==r)return 43;if(63==r)return 47}throw"n:"+r},(B={}).writeByte=function(r){for(s=s<<8|255&r,w+=8,y+=1;6<=w;)C(s>>>w-6),w-=6},B.flush=function(){if(0<w&&(C(s<<6-w),w=s=0),y%3!=0)for(var r=3-y%3,t=0;t<r;t+=1)p+="="},B.toString=function(){return p},B),M=l.toByteArray(),b=0;b<M.length;b+=1)k.writeByte(M[b]);return k.flush(),"data:image/gif;base64,"+k};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(r){return function(r){for(var t=[],e=0;e<r.length;e++){var n=r.charCodeAt(e);n<128?t.push(n):n<2048?t.push(192|n>>6,128|63&n):n<55296||57344<=n?t.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&r.charCodeAt(e)),t.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return t}(r)},function(r){"function"==typeof define&&define.amd?define([],r):"object"==typeof exports&&(module.exports=r())}(function(){return qrcode});
 
@@ -317,8 +320,16 @@ const MENUS=[
 {id:"image",name:"이미지 제작",icon:"image",role:"이미지 디자이너",ex:"전통시장의 겨울맞이 할인 행사 포스터",
  tasks:["포스터","전단지","카드뉴스","썸네일","인물 사진","제품 사진","일러스트"],
  formats:["이미지 생성 프롬프트","구성 요소별 정리"],
- conds:[["실제 사진처럼","실제 사진과 같은 사실적인 표현으로 만들어 줘."],["밝고 선명하게","밝고 선명한 색감으로 표현해 줘."],["여백 충분히","글자를 넣을 수 있게 여백을 충분히 둬.",["포스터","전단지","카드뉴스","썸네일"]],["손가락·얼굴 오류 방지","손가락 개수와 얼굴 형태가 자연스럽게 나오게 해 줘.",["인물 사진","일러스트"]],["참조 이미지 활용","첨부한 참조 이미지의 인물과 분위기를 유지해 줘.",["인물 사진","제품 사진","일러스트"]]],
- fields:[{id:"ratio",label:"이미지 비율",type:"select",opts:["1:1 (정사각형)","4:5 (인스타 세로)","9:16 (스토리·릴스)","16:9 (유튜브 가로)","A4 세로형"],tpl:"이미지 비율은 {v}{으로} 해 줘."},
+ conds:[["내 사진 참고하기","첨부한 내 사진을 참고해 만들어 줘.",["인물 사진","제품 사진","일러스트","포스터","전단지","카드뉴스","썸네일"]],
+ ["얼굴·헤어스타일 유지","첨부한 사진 속 인물의 얼굴과 헤어스타일을 그대로 유지해 줘.",["인물 사진","일러스트"]],
+ ["실제 연령대 유지","첨부한 사진 속 인물의 실제 연령대를 그대로 유지해 줘. 더 젊게 만들지 마.",["인물 사진","일러스트"]],
+ ["의상만 바꾸기","첨부한 사진에서 의상만 바꾸고 나머지는 그대로 유지해 줘.",["인물 사진","일러스트"]],
+ ["배경만 바꾸기","첨부한 사진에서 배경만 바꾸고 인물은 그대로 유지해 줘.",["인물 사진","제품 사진","일러스트"]],
+ ["포즈만 바꾸기","첨부한 사진에서 포즈만 바꾸고 얼굴과 의상은 그대로 유지해 줘.",["인물 사진","일러스트"]],
+ ["실제 사진처럼","실제 사진과 같은 사실적인 표현으로 만들어 줘."],["밝고 선명하게","밝고 선명한 색감으로 표현해 줘."],["여백 충분히","글자를 넣을 수 있게 여백을 충분히 둬.",["포스터","전단지","카드뉴스","썸네일"]],["손가락·얼굴 오류 방지","손가락 개수와 얼굴 형태가 자연스럽게 나오게 해 줘.",["인물 사진","일러스트"]]],
+ fields:[{id:"refChange",label:"📷 사진에서 바꿀 부분 (사진 첨부할 때)",type:"text",ph:"예: 산타 옷을 입히고 크리스마스 배경으로 바꿔 줘",tpl:"첨부한 사진에서 바꿀 부분: {v}"},
+         {id:"refKeep",label:"📷 사진에서 유지할 부분",type:"text",ph:"예: 얼굴, 헤어스타일, 안경",tpl:"첨부한 사진에서 유지할 부분: {v}"},
+         {id:"ratio",label:"이미지 비율",type:"select",opts:["1:1 (정사각형)","4:5 (인스타 세로)","9:16 (스토리·릴스)","16:9 (유튜브 가로)","A4 세로형"],tpl:"이미지 비율은 {v}{으로} 해 줘."},
          {id:"style",label:"이미지 스타일",type:"select",opts:["실사 사진","3D 동화풍","수채화","플랫 일러스트","미니멀 디자인","빈티지 필름"],tpl:"스타일은 {v}{으로} 해 줘."},
          {id:"subject",label:"주요 피사체",type:"text",ph:"예: 웃고 있는 60대 여성 상인",tpl:"주요 피사체는 \"{v}\"{이야}."},
          {id:"bg",label:"배경",type:"text",ph:"예: 눈 내리는 전통시장 골목",tpl:"배경은 \"{v}\"{으로} 해 줘."},
@@ -331,8 +342,16 @@ const MENUS=[
 {id:"video",name:"영상 제작",icon:"video",role:"영상 제작 전문가",ex:"스마트폰 AI 활용법을 소개하는 30초 쇼츠",
  tasks:["영상 기획","유튜브 대본","쇼츠","릴스","영상 생성 프롬프트","스토리보드"],
  formats:["단계별 설명","표","스토리보드","목록","일반 문장"],
- conds:[["첫 3초 시선 집중","첫 3초에 시선을 붙잡는 장면이나 문구로 시작해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트"]],["자막 포함","장면마다 자막 문구를 포함해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스","스토리보드"]],["내레이션 포함","내레이션 대사를 포함해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["배경음악 설명","어울리는 배경음악 분위기를 설명해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["마무리 문구","마지막에 기억에 남는 마무리 문구를 넣어 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["장면별 프롬프트","장면별로 나눠 영상 생성 프롬프트를 작성해 줘.",["쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],["카메라 움직임","장면마다 카메라 움직임을 적어 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]]],
- fields:[{id:"vlen",label:"영상 길이",type:"select",opts:["15초","30초","1분","3분","10분"],tpl:"영상 길이는 {v}{으로} 해 줘."},
+ conds:[["내 사진 참고하기","첨부한 내 사진을 참고해 만들어 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
+ ["얼굴·헤어스타일 유지","첨부한 사진 속 인물의 얼굴과 헤어스타일을 영상 내내 그대로 유지해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
+ ["실제 연령대 유지","첨부한 사진 속 인물의 실제 연령대를 그대로 유지해 줘. 더 젊게 만들지 마.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
+ ["의상만 바꾸기","첨부한 사진에서 의상만 바꾸고 나머지는 그대로 유지해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
+ ["배경만 바꾸기","첨부한 사진에서 배경만 바꾸고 인물은 그대로 유지해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
+ ["포즈·움직임만 바꾸기","첨부한 사진 속 인물은 그대로 두고 포즈와 움직임만 바꿔 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],
+ ["첫 3초 시선 집중","첫 3초에 시선을 붙잡는 장면이나 문구로 시작해 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트"]],["자막 포함","장면마다 자막 문구를 포함해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스","스토리보드"]],["내레이션 포함","내레이션 대사를 포함해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["배경음악 설명","어울리는 배경음악 분위기를 설명해 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["마무리 문구","마지막에 기억에 남는 마무리 문구를 넣어 줘.",["영상 기획","유튜브 대본","쇼츠","릴스"]],["장면별 프롬프트","장면별로 나눠 영상 생성 프롬프트를 작성해 줘.",["쇼츠","릴스","영상 생성 프롬프트","스토리보드"]],["카메라 움직임","장면마다 카메라 움직임을 적어 줘.",["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]]],
+ fields:[{id:"refChange",label:"📷 사진에서 바꿀 부분 (사진 첨부할 때)",type:"text",ph:"예: 산타 옷을 입고 선물 상자를 드는 모습으로",tpl:"첨부한 사진에서 바꿀 부분: {v}",taskIn:["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]},
+         {id:"refKeep",label:"📷 사진에서 유지할 부분",type:"text",ph:"예: 얼굴, 헤어스타일, 안경",tpl:"첨부한 사진에서 유지할 부분: {v}",taskIn:["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]},
+         {id:"vlen",label:"영상 길이",type:"select",opts:["15초","30초","1분","3분","10분"],tpl:"영상 길이는 {v}{으로} 해 줘."},
          {id:"vratio",label:"화면 비율",type:"select",opts:["9:16 (세로)","16:9 (가로)","1:1 (정사각형)"],tpl:"화면 비율은 {v}{으로} 해 줘."},
          {id:"vstyle",label:"영상 스타일",type:"select",opts:["실사","3D 동화풍","애니메이션","브이로그","정보 전달형"],tpl:"영상 스타일은 {v}{으로} 해 줘."},
          {id:"scenes",label:"장면 수",type:"number",max:50,ph:"예: 5",tpl:"장면은 {v}개로 나눠 줘.",taskIn:["영상 기획","쇼츠","릴스","영상 생성 프롬프트","스토리보드"]},
@@ -366,11 +385,11 @@ const MENUS=[
          {id:"appDesign",label:"디자인 (앱 제작)",type:"text",ph:"예: 밝은 파란색, 큰 글씨",tpl:"디자인은 {v}{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
          {id:"appSave",label:"데이터 저장 (앱 제작)",type:"select",opts:["저장 안 함","브라우저에 저장","서버에 저장"],tpl:"데이터 저장은 \"{v}\" 방식으로 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
          {id:"appMobile",label:"모바일 대응 (앱 제작)",type:"select",opts:["스마트폰 우선","PC 우선","둘 다 반응형"],tpl:"화면 대응은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
-         {id:"appEnv",label:"실행 환경 (앱 제작)",type:"select",opts:["브라우저에서 바로 실행","스마트폰에 앱처럼 설치","PC 프로그램","아직 모르겠음"],tpl:"실행 환경은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
-         {id:"appDeploy",label:"배포 방식 (앱 제작)",type:"select",opts:["링크 하나로 공유","파일로 전달","앱스토어 등록","아직 모르겠음"],tpl:"배포 방식은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
+         {id:"appEnv",label:"실행 환경 (앱 제작)",type:"select",opts:["브라우저에서 바로 실행","스마트폰에 앱처럼 설치","PC 프로그램","알아서 정해 줘"],tpl:"실행 환경은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
+         {id:"appDeploy",label:"배포 방식 (앱 제작)",type:"select",opts:["링크 하나로 공유","파일로 전달","앱스토어 등록","알아서 정해 줘"],tpl:"배포 방식은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
          {id:"appSecurity",label:"보안·개인정보 (앱 제작)",type:"select",opts:["개인정보를 저장하지 않음","로그인이 필요함","관리자만 수정 가능","비밀번호로 보호"],tpl:"보안과 개인정보는 \"{v}\" 기준으로 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
          {id:"appTest",label:"테스트·확인 방법 (앱 제작)",type:"select",opts:["직접 눌러 확인하는 방법 포함","오류 안내 문구 포함","둘 다 포함"],tpl:"테스트와 확인은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]},
-         {id:"appKeep",label:"기존 파일 유지 (앱 제작)",type:"select",opts:["기존 파일과 디자인 유지","새로 만들어도 됨","해당 없음"],tpl:"기존 파일은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]}],
+         {id:"appKeep",label:"기존 파일 유지 (앱 제작)",type:"select",opts:["기존 파일과 디자인 유지","새로 만들어도 됨","알아서 정해 줘"],tpl:"기존 파일은 \"{v}\"{으로} 해 줘.",taskIn:["바이브코딩","웹앱 제작"]}],
  follow:["더 저렴한 방법으로 다시 제안해 줘.","준비물 목록을 만들어 줘."]}
 ];
 /* ---------- 한국어 조사 ---------- */
@@ -400,7 +419,7 @@ function iyaYa(w){return josa(w,"이야","야");}
 /* ---------- 상태 ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:"beginner",menu:null,task:"",target:"",targetCustom:"",format:"",formatCustom:"",
- role:"",roleCustom:"",purpose:"",purposeCustom:"",tone:"",toneCustom:"",conds:new Set(),fields:{},edited:false,showMoreCond:false,showFormat:false,classTopicEx:""};
+ role:"",roleCustom:"",purpose:"",purposeCustom:"",tone:"",toneCustom:"",conds:new Set(),fields:{},edited:false,showMoreCond:false,showFormat:false,classTopicEx:"",modeNotice:"",copiedText:"",loadedSaved:false,teacherTouched:false};
 let generated="";
 function menu(){return MENUS.find(m=>m.id===S.menu)||null;}
 function condsFor(m,task){return m?m.conds.filter(c=>!c[2]||c[2].includes(task||S.task)):[];}
@@ -421,22 +440,22 @@ function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function chipRow(el,items,current,onPick,extra){
   el.innerHTML="";
   items.forEach(it=>{
-    const b=document.createElement("button");b.type="button";b.className="chip"+(current===it?" on":"");b.textContent=it;
+    const b=document.createElement("button");b.type="button";b.className="chip"+(current===it?" on":"");b.textContent=it;b.setAttribute("aria-pressed",current===it?"true":"false");
     b.onclick=()=>onPick(current===it?"":it);el.appendChild(b);
   });
-  if(extra){const b=document.createElement("button");b.type="button";b.className="chip"+(current==="__custom"?" on":"");b.textContent="직접 입력";
+  if(extra){const b=document.createElement("button");b.type="button";b.className="chip"+(current==="__custom"?" on":"");b.textContent="직접 입력";b.setAttribute("aria-pressed",current==="__custom"?"true":"false");
     b.onclick=()=>onPick(current==="__custom"?"":"__custom");el.appendChild(b);
-    const b2=document.createElement("button");b2.type="button";b2.className="chip"+(current==="__none"?" on":"");b2.textContent="지정 안 함";
+    const b2=document.createElement("button");b2.type="button";b2.className="chip"+(current==="__none"?" on":"");b2.textContent="지정 안 함";b2.setAttribute("aria-pressed",current==="__none"?"true":"false");
     b2.onclick=()=>onPick(current==="__none"?"":"__none");el.appendChild(b2);}
 }
 const ICONS={
-doc:'<svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6M9 16h6"/></svg>',
-promo:'<svg viewBox="0 0 24 24"><path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v5a2 2 0 0 0 4 0v-4"/></svg>',
-image:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l5-5 4 4 3-3 6 6"/></svg>',
-video:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>',
-excel:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
-edu:'<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 2 12 2 12 0v-5M22 9v6"/></svg>',
-life:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>'};
+doc:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6M9 16h6"/></svg>',
+promo:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v5a2 2 0 0 0 4 0v-4"/></svg>',
+image:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l5-5 4 4 3-3 6 6"/></svg>',
+video:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>',
+excel:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+edu:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 2 12 2 12 0v-5M22 9v6"/></svg>',
+life:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>'};
 const VERBS={"유튜브 제목":"추천해 줘","썸네일 문구":"추천해 줘","광고 문구":"추천해 줘","아이디어 발굴":"추천해 줘",
 "포스터":"제작해 줘","전단지":"제작해 줘","카드뉴스":"제작해 줘","썸네일":"제작해 줘","인물 사진":"제작해 줘","제품 사진":"제작해 줘","일러스트":"제작해 줘",
 "영상 생성 프롬프트":"생성해 줘","영상 기획":"기획해 줘","쇼츠":"기획해 줘","릴스":"기획해 줘","스토리보드":"구성해 줘",
@@ -456,7 +475,7 @@ function renderMenus(){
   const box=$("menus");box.innerHTML="";
   MENUS.forEach(m=>{
     const b=document.createElement("button");b.type="button";
-    b.className="menu-btn"+(m.wide?" menu-wide":"")+(S.menu===m.id?" on":"");
+    b.className="menu-btn"+(m.wide?" menu-wide":"")+(S.menu===m.id?" on":"");b.setAttribute("aria-pressed",S.menu===m.id?"true":"false");
     b.innerHTML='<span class="check">✓</span><span class="ic">'+(ICONS[m.icon]||"")+"</span><span>"+esc(m.name)+"</span>";
     b.onclick=()=>selectMenu(m.id,true);
     box.appendChild(b);
@@ -477,8 +496,11 @@ function selectMenu(id,scroll){
   if(scroll)$("taskArea").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function changeTask(v){
+  if(v===""&&S.task&&(S.conds.size||Object.values(S.fields).some(x=>String(x).trim())||S.format)){
+    if(!confirm("같은 작업을 다시 눌렀어요. 작업을 해제하면 고른 조건·세부 입력·출력 형식이 지워져요. 해제할까요?")){renderAll();return;}
+  }
   if(v!==S.task){S.task=v;S.conds=new Set();S.fields={};S.format="";S.formatCustom="";$("formatCustom").value="";
-    S.showMoreCond=false;S.showFormat=false;}
+    S.showMoreCond=(S.menu==="image"||S.menu==="video");S.showFormat=false;}
   renderAll();
 }
 function renderTasks(){
@@ -500,7 +522,7 @@ function renderConds(){
   const availConds=condsFor(m);const visibleConds=(beginner&&!S.showMoreCond)?availConds.slice(0,3):availConds;
   visibleConds.forEach(([label])=>{
     const b=document.createElement("button");b.type="button";
-    b.className="chip"+(S.conds.has(label)?" on":"");b.textContent=label;
+    b.className="chip"+(S.conds.has(label)?" on":"");b.textContent=label;b.setAttribute("aria-pressed",S.conds.has(label)?"true":"false");
     b.onclick=()=>{S.conds.has(label)?S.conds.delete(label):S.conds.add(label);renderConds();update();};
     box.appendChild(b);
   });
@@ -519,13 +541,13 @@ function renderConds(){
   note.textContent=hiddenApplied?("접힌 조건 "+hiddenApplied+"개가 적용 중이에요. '조건 더 보기'를 눌러 확인해 주세요."):"";
   (beginner&&!S.showMoreCond?[]:allFields).forEach(f=>{
     const wrap=document.createElement("div");
-    const lab=document.createElement("label");lab.className="f";lab.textContent=f.label;wrap.appendChild(lab);
+    const lab=document.createElement("label");lab.className="f";lab.textContent=f.label;lab.htmlFor="field-"+f.id;wrap.appendChild(lab);
     let inp;
     if(f.type==="select"){inp=document.createElement("select");
       inp.innerHTML='<option value="">선택 안 함</option>'+f.opts.map(o=>'<option>'+esc(o)+"</option>").join("");
     }else{inp=document.createElement("input");inp.type=f.type;inp.placeholder=f.ph||"";
       if(f.type==="number"){inp.min="1";inp.max=String(f.max||100);inp.step="1";inp.inputMode="numeric";}}
-    inp.value=S.fields[f.id]||"";
+    inp.id="field-"+f.id;if(f.type==="text")inp.maxLength=200;inp.value=S.fields[f.id]||"";
     inp.oninput=()=>{let v=inp.value.trim();
       if(f.type==="number"&&v!==""&&isFinite(Number(v))&&Number(v)>(f.max||100)){v=String(f.max||100);inp.value=v;}
       S.fields[f.id]=v;update();};
@@ -565,6 +587,13 @@ function renderTargets(){
 function renderAI(){
   const list=AI_SERVICES.concat(AI_EXTRA[S.menu]||[]);
   $("aiRow").innerHTML=list.map(a=>'<a class="ai-btn" href="'+a.u+'" target="_blank" rel="noopener">'+esc(a.n)+"<small>"+esc(a.s)+"</small></a>").join("");
+  $("aiRow").querySelectorAll(".ai-btn").forEach(a=>{a.onclick=e=>{
+    const t=currentText();
+    if(!t){e.preventDefault();toast("먼저 프롬프트를 만들어 주세요");return;}
+    if(S.copiedText!==t&&!confirm("아직 복사하지 않았어요. 먼저 '복사하기'를 눌러야 붙여 넣을 수 있어요. 그래도 AI 서비스를 열까요?")){e.preventDefault();return;}
+    const photoOn=[...S.conds].some(c=>c.includes("사진"))||(S.fields.refChange||"").trim();
+    if(photoOn)toast("AI 서비스에서 내 사진을 먼저 첨부한 뒤 붙여 넣어 주세요");
+  };});
 }
 function renderFollow(){
   const m=menu();
@@ -592,7 +621,7 @@ function buildPrompt(){
   if(target)main+=target+eulReul(target)+" 대상으로 ";
   const verb=verbFor();
   if(obj==="자유 질문"){
-    main+=topic?("다음 질문에 답해 줘: \""+topic+"\""):"다음 질문에 답해 줘. (주제 칸에 질문을 적어 주세요)";
+    main+=topic?("다음 질문에 답해 줘: \""+topic.replace(/[.?!]+$/,"")+"\""):"다음 질문에 답해 줘. (주제 칸에 질문을 적어 주세요)";
     if(!/[.?!]$/.test(main))main+=".";
   }else{
     if(topic)main+=topic+eulReul(topic)+" 주제로 ";
@@ -605,19 +634,47 @@ function buildPrompt(){
   }
   lines.push(main);
   const purpose=pickVal(S.purpose,S.purposeCustom);
-  if(purpose)lines.push("목적은 "+purpose+iyaYa(purpose)+".");
+  if(purpose){const pMap={"신청 늘리기":"목적은 신청을 늘리는 것이야.","고객 유입":"목적은 고객을 모으는 것이야.","구매 유도":"목적은 구매를 유도하는 것이야.","이해도 향상":"목적은 이해도를 높이는 것이야.","문제 해결":"목적은 문제를 해결하는 것이야.","아이디어 발굴":"목적은 새로운 아이디어를 찾는 것이야.","홍보 및 마케팅":"목적은 홍보와 마케팅이야.","교육 및 학습":"목적은 교육과 학습이야.","업무효율화":"목적은 업무를 효율적으로 만드는 것이야.","정보 전달":"목적은 정보를 전달하는 것이야."};
+    lines.push(pMap[purpose]||("목적은 "+purpose+iyaYa(purpose)+"."));}
   if(S.mode==="expert"){
     const sub=$("subTarget").value.trim();
     if(sub)lines.push("특히 "+sub+eulReul(sub)+" 고려해 줘.");
     const bg=$("background").value.trim();if(bg)lines.push("배경 정보: "+bg);
     const ref=$("reference").value.trim();if(ref)lines.push("참고 자료: "+ref);
   }
+  /* 사진 참고 블록 */
+  const PHOTO_LABELS=["내 사진 참고하기","얼굴·헤어스타일 유지","실제 연령대 유지","의상만 바꾸기","배경만 바꾸기","포즈만 바꾸기","포즈·움직임만 바꾸기"];
+  const photoSel=PHOTO_LABELS.filter(l=>S.conds.has(l));
+  const refChange=(S.fields.refChange||"").trim(),refKeep=(S.fields.refKeep||"").trim();
+  if(photoSel.length||refChange||refKeep){
+    const keep=[],change=[];
+    if(S.conds.has("얼굴·헤어스타일 유지"))keep.push("얼굴과 헤어스타일");
+    if(S.conds.has("실제 연령대 유지"))keep.push("실제 연령대(더 젊게 만들지 마)");
+    if(refKeep)keep.push(refKeep);
+    if(S.conds.has("의상만 바꾸기"))change.push("의상만 바꾸고 나머지는 그대로 유지");
+    if(S.conds.has("배경만 바꾸기"))change.push("배경만 바꾸고 인물은 그대로 유지");
+    if(S.conds.has("포즈만 바꾸기"))change.push("포즈만 바꾸고 얼굴과 의상은 그대로 유지");
+    if(S.conds.has("포즈·움직임만 바꾸기"))change.push("포즈와 움직임만 바꾸고 인물은 그대로 유지");
+    if(refChange)change.push(refChange);
+    if(!change.length&&topic)change.push("\""+topic+"\" 모습으로 바꿔 줘");
+    const pl=["[첨부한 사진 참고]","첨부한 사진을 기준으로 만들어 줘. 사진 속 인물은 다른 사람으로 바꾸지 마."];
+    if(keep.length)pl.push("- 유지할 부분: "+keep.join(", "));
+    if(change.length)pl.push("- 바꿀 부분: "+change.join(" / "));
+    pl.push("- 지정하지 않은 부분은 원본 사진과 같게 유지해 줘.");
+    lines.push(pl.join("\n"));
+  }
   /* 조건 */
   const conds=[];
-  condsFor(m).forEach(([label,sent])=>{if(S.conds.has(label))conds.push(sent);});
+  condsFor(m).forEach(([label,sent])=>{if(S.conds.has(label)&&!PHOTO_LABELS.includes(label))conds.push(sent);});
   fieldsFor(m).forEach(f=>{
+    if(f.id==="refChange"||f.id==="refKeep")return;
     let v=(S.fields[f.id]||"").trim();if(!v)return;
     if(f.type==="number"){v=clampNum(v,f.max);if(!v)return;}
+    if(f.id==="angle"){const aMap={"정면":"카메라는 정면을 바라보는 구도로 해 줘.","약간 위에서":"카메라는 약간 위에서 내려다보는 구도로 해 줘.","클로즈업":"얼굴이 크게 보이는 클로즈업 구도로 해 줘.","전신":"전신이 다 보이는 구도로 해 줘.","삼분할 구도":"삼분할 구도로 배치해 줘.","중앙 구도":"피사체를 화면 중앙에 배치해 줘."};
+      conds.push(aMap[v]||fillTpl(f.tpl,v));return;}
+    if(f.id==="chart"){conds.push(v==="표만"?"결과는 표로 정리해 줘.":("결과를 "+v+euroRo(v)+" 보여 주는 방법도 알려 줘."));return;}
+    if(f.id==="textIn"){const tMap={"글자 없이":"이미지 안에 글자를 넣지 마.","제목 글자 포함":"이미지 안에 제목 글자를 넣어 줘.","글자 넣을 빈자리만":"글자를 넣을 빈자리만 남겨 줘."};
+      conds.push(tMap[v]||fillTpl(f.tpl,v));return;}
     conds.push(fillTpl(f.tpl,v));
   });
   const tone=pickVal(S.tone,S.toneCustom);
@@ -643,12 +700,13 @@ function buildPrompt(){
       "슬라이드별 구성":"슬라이드별로 나눠 구성해 줘.",
       "스토리보드":"스토리보드 형식으로 정리해 줘.",
       "Q&A":"Q&A 형식으로 정리해 줘."};
-    lines.push(fmtMap[fmt]||(fmt+euroRo(fmt)+" 정리해 줘."));
+    lines.push(fmtMap[fmt]||(/(없이|않고|말고)$/.test(fmt)?(fmt+" 정리해 줘."):(fmt+euroRo(fmt)+" 정리해 줘.")));
   }
   return lines.join("\n\n").replace(/\n\n- /g,"\n- ");
 }
 function checkNotice(){
   const n=$("notice");const msgs=[];
+  if(S.modeNotice)msgs.push(S.modeNotice);
   if(S.edited&&generated&&$("result").value!==generated)
     msgs.push("✏ 직접 수정 중이라 선택을 바꿔도 결과에 반영되지 않아요. 새 프롬프트를 보려면 '원본으로 되돌리기'를 눌러 주세요.");
   const must=$("must").value.trim(),ex=$("exclude").value.trim();
@@ -666,6 +724,12 @@ function checkNotice(){
   const tone=pickVal(S.tone,S.toneCustom);
   if(S.conds.has("공식적인 문체")&&/(친근|재미|감성)/.test(tone))
     msgs.push("⚠ '공식적인 문체' 조건과 말투 '"+tone+"'이 서로 어긋날 수 있어요.");
+  const photoOn=[...S.conds].some(c=>c.includes("사진")||c.includes("유지")||c.includes("바꾸기"))||(S.fields.refChange||"").trim()||(S.fields.refKeep||"").trim();
+  if(photoOn)msgs.push("📷 사진 참고 조건이 들어갔어요. 복사한 뒤 AI 서비스에서 내 사진을 먼저 첨부하고 이 프롬프트를 붙여 넣어 주세요.");
+  const onlyCount=["의상만 바꾸기","배경만 바꾸기","포즈만 바꾸기","포즈·움직임만 바꾸기"].filter(c=>S.conds.has(c)).length;
+  if(onlyCount>1)msgs.push("⚠ '의상만·배경만·포즈만'처럼 '만 바꾸기'를 여러 개 골랐어요. 바꿀 부분을 하나로 정하거나 '사진에서 바꿀 부분' 칸에 적어 주세요.");
+  if(S.fields.textIn==="글자 없이"&&S.conds.has("여백 충분히"))
+    msgs.push("⚠ '글자 없이'와 '여백 충분히'를 함께 골랐어요. 글자를 넣을 여백이 필요한지 확인해 주세요.");
   if(menu()&&S.task&&!$("topic").value.trim())
     msgs.push(S.task==="자유 질문"?"주제 칸에 궁금한 질문을 적어 주세요.":"주제를 적으면 프롬프트가 더 정확해져요.");
   const msg=msgs.join("\n");
@@ -678,7 +742,16 @@ function update(){
   $("restoreBtn").classList.toggle("hidden",!S.edited);
   checkNotice();
 }
-function renderAll(){renderMenus();renderTasks();renderTargets();renderConds();renderFormats();renderExpert();renderAI();renderFollow();update();renumber();}
+function syncTeacher(){
+  if(S.teacherTouched)return;
+  if(S.menu)$("tMenu").value=S.menu;
+  const m=MENUS.find(x=>x.id===$("tMenu").value);
+  $("tTask").innerHTML=(m?m.tasks:[]).map(t=>"<option>"+esc(t)+"</option>").join("");
+  if(S.task&&m&&m.tasks.includes(S.task))$("tTask").value=S.task;
+  const tgt=pickVal(S.target,S.targetCustom);
+  if(tgt&&!$("tTarget").value.trim())$("tTarget").value=tgt;
+}
+function renderAll(){renderMenus();renderTasks();renderTargets();renderConds();renderFormats();renderExpert();renderAI();renderFollow();syncTeacher();update();renumber();}
 /* ---------- 복사·저장 ---------- */
 async function copyText(text,msg){
   if(!text){toast("먼저 메뉴와 작업을 골라 주세요");return false;}
@@ -696,12 +769,13 @@ async function copyText(text,msg){
 function currentText(){return $("result").value.trim();}
 async function copyResult(){
   const t=currentText();
-  if(await copyText(t,"프롬프트가 복사되었습니다"))addRecent(t);
+  if(!t){toast(S.task?"결과 칸이 비어 있어요. 프롬프트를 다시 만들거나 적어 주세요":"먼저 메뉴와 작업을 골라 주세요");return;}
+  if(await copyText(t,"프롬프트가 복사되었습니다")){S.copiedText=t;addRecent(t);}
 }
 $("copyBtn").onclick=copyResult;$("copyBtn2").onclick=copyResult;
 $("seeResult").onclick=()=>$("resultCard").scrollIntoView({behavior:"smooth"});
 $("result").addEventListener("input",()=>{S.edited=$("result").value!==generated;update();});
-$("restoreBtn").onclick=()=>{S.edited=false;$("result").value=generated;update();toast("원본으로 되돌렸어요");};
+$("restoreBtn").onclick=()=>{if($("result").value!==generated&&!confirm("직접 수정했거나 불러온 내용이 사라지고 새로 만든 프롬프트로 바뀌어요. 계속할까요?"))return;S.edited=false;S.loadedSaved=false;$("result").value=generated;update();toast("원본으로 되돌렸어요");};
 $("saveTxt").onclick=()=>{
   const t=currentText();if(!t){toast("저장할 프롬프트가 없어요");return;}
   const blob=new Blob([t],{type:"text/plain;charset=utf-8"});
@@ -718,23 +792,32 @@ function hasInput(){
 }
 function resetAll(keepMenu){
   const menuId=keepMenu?S.menu:null;
-  const keepTask=keepMenu?S.task:"";
-  S.task=keepTask;S.target="";S.format="";S.conds=new Set();S.fields={};S.edited=false;S.showMoreCond=false;S.showFormat=false;
-  S.purpose="";S.tone="";
-  if(!keepMenu){S.role="";$("roleCustom").value="";S.classTopicEx="";}
+  S.task="";S.target="";S.format="";S.conds=new Set();S.fields={};S.edited=false;S.loadedSaved=false;S.copiedText="";S.showMoreCond=false;S.showFormat=false;
+  S.purpose="";S.tone="";S.modeNotice="";
+  if(!keepMenu){S.role="";$("roleCustom").value="";S.classTopicEx="";S.teacherTouched=false;
+    ["tClass","tTarget","tTopic","tNote","shareLink"].forEach(id=>$(id).value="");
+    $("linkArea").classList.add("hidden");setMode("beginner");}
   ["topic","targetCustom","formatCustom","purposeCustom","toneCustom","subTarget","background","reference","must","exclude","procedure","example","extra"].forEach(id=>$(id).value="");
   $("length").value="";S.menu=menuId;
   renderAll();window.scrollTo({top:0,behavior:"smooth"});
 }
 $("resetBtn").onclick=()=>{
-  if(hasInput()&&!confirm("입력한 내용을 지울까요? 선택한 작업과 모드는 그대로 유지돼요."))return;
+  if(hasInput()&&!confirm("입력한 내용을 지울까요? 메뉴와 모드만 남고 작업·주제·조건은 지워져요."))return;
   resetAll(true);toast("입력 내용을 지웠어요");};
 $("newBtn").onclick=()=>{
   if(hasInput()&&!confirm("새 작업을 시작하면 지금 입력한 내용이 사라져요. 계속할까요?"))return;
   resetAll(false);toast("새 작업을 시작해요");};
 /* 모드 */
 function setMode(mode){
+  if(mode==="beginner"&&S.mode==="expert"){
+    const hasExpert=$("roleCustom").value.trim()||$("length").value||
+      ["subTarget","background","reference","must","exclude","procedure","example","extra"].some(id=>$(id).value.trim());
+    S.modeNotice=hasExpert?"초보자 모드에서는 전문가 설정(역할·배경 정보·꼭 포함할 사항 등)이 프롬프트에 들어가지 않아요. 전문가 모드로 돌아오면 다시 살아나요.":"";
+  }
+  if(mode==="expert")S.modeNotice="";
   S.mode=mode;
+  $("modeBeginner").setAttribute("aria-pressed",mode==="beginner"?"true":"false");
+  $("modeExpert").setAttribute("aria-pressed",mode==="expert"?"true":"false");
   if(mode==="beginner"){const m=menu();
     if(m&&S.task&&(condsFor(m).slice(3).some(([l])=>S.conds.has(l))||
       fieldsFor(m).some(f=>String(S.fields[f.id]||"").trim())))S.showMoreCond=true;}
@@ -751,8 +834,8 @@ $("modeExpert").onclick=()=>setMode("expert");
 $("length").addEventListener("change",update);
 /* ---------- 즐겨찾기·최근 ---------- */
 const LS_FAV="promptBuilder.favorites",LS_REC="promptBuilder.recent",LS_NOSAVE="promptBuilder.noSave";
-function loadJSON(k){try{return JSON.parse(localStorage.getItem(k))||[];}catch(e){return[];}}
-function saveJSON(k,v,force){if($("noSave").checked&&!force)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function loadJSON(k){try{const v=JSON.parse(localStorage.getItem(k));if(!Array.isArray(v))return[];return v.filter(x=>x&&typeof x.text==="string"&&x.text.trim()).map(x=>({name:typeof x.name==="string"?x.name:"",text:x.text.slice(0,5000),at:x.at||0}));}catch(e){return[];}}
+function saveJSON(k,v,force){if($("noSave").checked&&!force)return false;try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 function addRecent(text){
   if($("noSave").checked)return;
   let r=loadJSON(LS_REC).filter(x=>x.text!==text);
@@ -769,7 +852,7 @@ function savedItem(item,actions){
 function loadSavedText(text){
   const cur=currentText();
   if(cur&&cur!==text&&!confirm("지금 완성 프롬프트를 저장된 내용으로 바꿀까요? 직접 수정한 내용은 사라져요."))return;
-  S.edited=true;$("result").value=text;update();$("resultCard").scrollIntoView({behavior:"smooth"});
+  S.edited=true;S.loadedSaved=true;$("result").value=text;update();$("resultCard").scrollIntoView({behavior:"smooth"});
 }
 function renderSaved(){
   const favs=loadJSON(LS_FAV),rec=loadJSON(LS_REC);
@@ -791,7 +874,8 @@ $("favBtn").onclick=()=>{
   const favs=loadJSON(LS_FAV);
   if(favs.some(f=>f.text===t)){toast("이미 즐겨찾기에 있는 프롬프트예요");return;}
   favs.unshift({name:name.trim()||"프롬프트",text:t,at:Date.now()});
-  saveJSON(LS_FAV,favs);addRecent(t);renderSaved();toast("즐겨찾기에 저장했어요");
+  if(!saveJSON(LS_FAV,favs)){toast("저장 공간이 부족해 즐겨찾기를 저장하지 못했어요");return;}
+  addRecent(t);renderSaved();toast("즐겨찾기에 저장했어요");
 };
 $("noSave").checked=localStorage.getItem(LS_NOSAVE)==="1";
 $("noSave").onchange=()=>{try{localStorage.setItem(LS_NOSAVE,$("noSave").checked?"1":"0");}catch(e){}};
@@ -804,7 +888,9 @@ function fillTeacher(){
   $("tMenu").innerHTML=MENUS.map(m=>'<option value="'+m.id+'">'+esc(m.name)+"</option>").join("");
   const fillTasks=()=>{const m=MENUS.find(x=>x.id===$("tMenu").value);
     $("tTask").innerHTML=(m?m.tasks:[]).map(t=>"<option>"+esc(t)+"</option>").join("");};
-  $("tMenu").onchange=fillTasks;fillTasks();
+  $("tMenu").onchange=()=>{S.teacherTouched=true;fillTasks();};
+  $("tTask").onchange=()=>{S.teacherTouched=true;};
+  fillTasks();
 }
 function qrDataUrl(link){
   try{
@@ -867,7 +953,7 @@ $("qrDownload").onclick=()=>{
 function applyClassParams(){
   const p=new URLSearchParams(location.search);
   if(!p.get("menu")&&!p.get("class"))return;
-  const cls=p.get("class"),note=p.get("note"),topicEx=p.get("topic");
+  const cls=(p.get("class")||"").slice(0,80),note=(p.get("note")||"").slice(0,200),topicEx=(p.get("topic")||"").slice(0,150);
   const banner=$("classBanner");banner.style.display="block";
   banner.innerHTML="<b>👩‍🏫 "+esc(cls||"실습")+"</b>"+(note?"<div>"+esc(note)+"</div>":"")+
     (topicEx?"<div>예시 주제: "+esc(topicEx)+"</div>":"")+
@@ -879,23 +965,26 @@ function applyClassParams(){
     const conds=(p.get("conds")||"").split(",").filter(Boolean);
     conds.forEach(c=>{if(condsFor(m).some(([l])=>l===c))S.conds.add(c);});
     try{const fv=JSON.parse(p.get("fields")||"{}");
-      fieldsFor(m).forEach(f=>{if(fv[f.id]!=null&&String(fv[f.id]).trim())
-        S.fields[f.id]=f.type==="number"?clampNum(fv[f.id],f.max):String(fv[f.id]).trim();});
+      if(fv&&typeof fv==="object"&&!Array.isArray(fv))
+      fieldsFor(m).forEach(f=>{const raw=fv[f.id];if(raw==null||typeof raw==="object")return;
+        const v=String(raw).trim().slice(0,200);if(!v)return;
+        if(f.type==="select"&&!f.opts.includes(v))return;
+        S.fields[f.id]=f.type==="number"?clampNum(v,f.max):v;});
     }catch(e){}
-    const fmt=p.get("format");
+    const fmt=(p.get("format")||"").slice(0,100);
     if(fmt){if(formatsFor(m).includes(fmt))S.format=fmt;
       else{S.format="__custom";$("formatCustom").value=fmt;S.formatCustom=fmt;}
       S.showFormat=true;}
     if(condsFor(m).slice(3).some(([l])=>S.conds.has(l))||
        fieldsFor(m).some(f=>String(S.fields[f.id]||"").trim()))S.showMoreCond=true;
   }
-  const tgt=p.get("target");
+  const tgt=(p.get("target")||"").slice(0,100);
   if(tgt){if(TARGETS.includes(tgt))S.target=tgt;
     else{S.target="__custom";$("targetCustom").value=tgt;S.targetCustom=tgt;}}
-  const purpose=p.get("purpose");
+  const purpose=(p.get("purpose")||"").slice(0,100);
   if(purpose){if(PURPOSES.includes(purpose))S.purpose=purpose;
     else{S.purpose="__custom";$("purposeCustom").value=purpose;S.purposeCustom=purpose;}}
-  const tone=p.get("tone");
+  const tone=(p.get("tone")||"").slice(0,100);
   if(tone){if(TONES.includes(tone))S.tone=tone;
     else{S.tone="__custom";$("toneCustom").value=tone;S.toneCustom=tone;}}
   if(topicEx){S.classTopicEx=topicEx;$("topic").placeholder="예: "+topicEx;}
@@ -909,6 +998,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 }
 /* 시작 */
 fillTeacher();
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.navigator.standalone)$("iosInstall").classList.remove("hidden");
 applyClassParams();
 renderAll();
 renderSaved();
