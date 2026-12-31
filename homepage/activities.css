@@ -16,3 +16,38 @@
 @media(min-width:761px){.activity-card:only-child{grid-column:1/-1;display:grid;grid-template-columns:40% 1fr}.activity-card:only-child img{height:100%}.activity-card:only-child .ac-copy{padding:30px}}
 @media(max-width:760px){.activity-grid{grid-template-columns:1fr}.activity-tabs{gap:5px}.activity-tabs button{font-size:14px;padding:8px}.ac-copy{padding:19px}
 #press .activity-grid:has(>:nth-child(2)){display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}#press .activity-card{flex:0 0 88%;scroll-snap-align:start}}
+
+/* Compact editorial news cards on the homepage; the archive stays separate. */
+#press .activity-card{border-radius:5px;min-width:0}
+#press .activity-card:only-child{grid-column:auto;display:block}
+#press .activity-card:only-child img{height:auto}
+#press .activity-card .ac-copy{padding:16px 17px}
+#press .activity-card .ac-tag{font-size:12px;display:inline-block;padding:3px 7px;line-height:1.4}
+#press .activity-card h3{font-size:clamp(17px,1.5vw,21px);line-height:1.38;margin:10px 0 7px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+#press .activity-card .ac-copy small{font-size:13px;line-height:1.4;display:block}
+#press .activity-card .ac-read{font-size:13px;line-height:1.4;margin-top:10px}
+.activity-card:focus-visible{outline:2px solid #b39354;outline-offset:-2px}
+.activity-pagination{align-items:center}
+.activity-pagination .activity-ellipsis{align-self:center;padding:0 4px;color:#536273}
+@media(max-width:760px){
+ #press,#activity-archive{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ #press .activity-grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;align-items:stretch}
+ #press .activity-grid .activity-card{flex:0 0 min(77%,300px);max-width:300px;scroll-snap-align:start}
+ #press .activity-card img{width:100%;aspect-ratio:16/9;object-fit:cover;height:auto}
+ #press .activity-card .ac-copy{padding:12px 13px 14px}
+ #press .activity-card h3{font-size:clamp(15px,4.1vw,17px);line-height:1.4;margin:8px 0 7px}
+ #press .activity-card .ac-copy small{font-size:12px}
+ #press .activity-card .ac-read{margin-top:8px;font-size:13px}
+ /* Archive: a small thumbnail and complete readable headline, nine per page. */
+ #activity-archive .activity-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ #activity-archive .activity-card{display:grid;grid-template-columns:clamp(88px,30%,114px) minmax(0,1fr);align-items:center;gap:12px;border-radius:7px;padding:10px}
+ #activity-archive .activity-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+ #activity-archive .activity-card .ac-copy{min-width:0;padding:0}
+ #activity-archive .ac-tag{font-size:11px;display:inline-block;padding:2px 6px}
+ #activity-archive .ac-copy h3{font-size:15px;line-height:1.42;margin:5px 0;word-break:keep-all;overflow-wrap:anywhere}
+ #activity-archive .ac-copy small{font-size:12px;display:block;line-height:1.4}
+ #activity-archive .ac-read{font-size:12px;margin-top:5px}
+ #activity-archive .activity-tabs{margin:18px 0;gap:6px}
+ #activity-archive .activity-tabs button{font-size:13px;min-height:40px;padding:6px 9px}
+ #activity-archive .activity-pagination button{min-width:36px}
+}
