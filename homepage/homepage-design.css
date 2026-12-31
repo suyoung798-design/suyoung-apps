@@ -405,3 +405,24 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   }
   .connector .mobile-profile-caption{color:#eccf8d;font-weight:700;padding-top:16px}
 }
+
+/* Mobile only: match the reference portrait panel exactly.
+   Deep navy edges (#01102f in the reference), a soft glow only behind
+   the person, and two thin gold curves with sparkles at the left-upper
+   and right-middle ends, passing behind the shoulders.
+   PC (>900px) is untouched: every rule below is inside max-width:900px. */
+@media(max-width:900px){
+  .hero.connector{background:#01102f}
+  .connector .hero-grid:before{
+    background:radial-gradient(ellipse 58% 62% at 50% 52%,#2b3852 0%,#1a2745 38%,#0a1836 68%,#01102f 100%);
+  }
+  /* Hide the PC bridge curves on mobile; draw the reference curves instead. */
+  .connector .bridge{display:none}
+  .connector .hero-visual::before{
+    content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;
+    pointer-events:none;z-index:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1400' preserveAspectRatio='none' fill='none'%3E%3Cdefs%3E%3CradialGradient id='s'%3E%3Cstop stop-color='%23ffdf9c' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23ffc868' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg stroke='%23d8bd85' stroke-width='1.6'%3E%3Cpath opacity='.6' d='M80 300 C120 520 300 680 520 720 C720 755 900 700 1010 640'/%3E%3Cpath opacity='.42' d='M40 500 C180 660 360 760 560 790 C760 815 920 780 1010 730'/%3E%3C/g%3E%3Cg fill='%23ffe9b0'%3E%3Ccircle cx='80' cy='300' r='26' fill='url(%23s)'/%3E%3Cpath d='M80 282 L84 296 L98 300 L84 304 L80 318 L76 304 L62 300 L76 296 Z'/%3E%3Ccircle cx='960' cy='660' r='26' fill='url(%23s)'/%3E%3Cpath d='M960 642 L964 656 L978 660 L964 664 L960 678 L956 664 L942 660 L956 656 Z'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+  }
+  .connector .hero-portrait-wrap{position:relative;z-index:1}
+  .connector .mobile-profile-caption{position:relative;z-index:2}
+}
