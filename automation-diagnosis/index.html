@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI 업무자동화 진단 | AI 커넥터 김수영 강사</title>
+<title>AI 업무자동화 진단 | AI커넥터 김수영 강사</title>
 <meta name="description" content="반복업무를 최대 3개까지 비교하고, 무엇부터 시작할지 확인하세요. 무료 · 회원가입 없음 · 응답은 이 탭에만 임시 저장합니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI 업무자동화 진단 | 내 업무, 어디까지 AI에게 맡길 수 있을까?">
@@ -152,7 +152,7 @@ input[type="range"]{width:100%;min-height:48px;accent-color:var(--blue)}
 .badge.maint{background:#FDE3E3;color:var(--bad-text)}
 .section-title{font-size:23px;font-weight:800;margin:36px 0 16px}
 .readiness{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
-.ring{position:relative;width:132px;height:132px;flex:none}
+.ring{position:relative;width:148px;height:148px;flex:none}
 .ring svg{transform:rotate(-90deg)}
 .ring .ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring .ring-num b{font-size:34px;line-height:1}
@@ -313,7 +313,7 @@ legend{letter-spacing:-.015em}
 .role-grid,.opt-grid{gap:14px}
 .scale-btn .score{font-size:20px}
 .score-big{letter-spacing:-.02em}
-.ring .ring-num b{font-size:38px;letter-spacing:-.02em}
+.ring .ring-num b{font-size:32px;letter-spacing:-.02em}
 .group-title{font-size:22px;letter-spacing:-.015em}
 .result-task h4{font-size:21px;letter-spacing:-.015em}
 .plan .period{font-size:15px;letter-spacing:.04em}
@@ -352,7 +352,7 @@ legend{letter-spacing:-.015em}
 </head>
 <body>
 <header class="topbar"><div class="wrap">
-  <div class="brand">AI 커넥터 김수영 강사 <span>· AI 업무자동화 진단</span></div>
+  <div class="brand">AI커넥터 김수영 강사 <span>· AI 업무자동화 진단</span></div>
   <div class="steps" id="step-label" aria-hidden="true"></div>
 </div></header>
 <main><div class="wrap" id="app"></div></main>
@@ -1039,7 +1039,7 @@ function render(focusTop){
 /* ---------- 소개 ---------- */
 function viewIntro(){
   return '<section class="hero"><div>'+
-    '<p class="kicker">AI 커넥터 김수영 강사 · AI 업무자동화 진단</p>'+
+    '<p class="kicker">AI커넥터 김수영 강사 · AI 업무자동화 진단</p>'+
     '<h1 data-focus tabindex="-1">내 업무, 어디까지 AI에게 맡길 수 있을까?</h1>'+
     '<p class="desc">반복업무를 최대 3개까지 비교하고, 무엇부터 시작할지 확인하세요. 간편 진단과 정밀 진단 중 선택할 수 있어요.</p>'+
     '<div class="cta"><button type="button" class="btn primary" onclick="startDiagnosis()">무료 진단 시작하기</button>'+
@@ -1092,7 +1092,6 @@ function startMineFromDemo(){
 function viewRole(){
   const cards=ROLES.map(r=>{
     let rep=r.id==="04"?"공공 안내 / 행정·주간보고":r.rep.split(" / ").slice(0,2).join(" / ");
-    if(state.role==="04") rep=rep.replace(/매출·주간보고/g,"주간보고");
     return '<button type="button" class="role-btn" aria-pressed="'+(state.role===r.id)+
       '" onclick="pickRole(\''+r.id+'\')">'+roleIcon(r.id)+
       '<span><span class="rname">'+r.id+" "+esc(r.name)+'</span>'+
@@ -1503,7 +1502,7 @@ function validateTasks(){
     else if(t.unit==="month"&&(f<1||f>2000)) errors.push({uid:t.uid,field:"freq",msg:n+": 월 횟수는 1~2,000회 사이로 입력해 주세요."});
     const m=Number(t.minutes);
     if(t.minutes===""||!isFinite(m)||!Number.isInteger(m)||m<1||m>480) errors.push({uid:t.uid,field:"min",msg:n+": 1회 처리시간은 1~480분 사이로 입력해 주세요."});
-    for(const f2 of RSVB) if(t[f2.key]===null) errors.push({uid:t.uid,field:null,msg:n+": ‘"+f2.label.split(" —")[0]+"’을 선택해 주세요."});
+    for(const f2 of RSVB) if(t[f2.key]===null) errors.push({uid:t.uid,field:null,msg:n+": ‘"+f2.label.split(" —")[0]+"’"+josa(f2.label.split(" —")[0],["을","를"])+" 선택해 주세요."});
     if(!t.risks.length) errors.push({uid:t.uid,field:null,msg:n+": 위험 확인에서 하나 이상 선택해 주세요."});
     if(hasDup(t)&&!t.dupConfirm) errors.push({uid:t.uid,field:"alias",msg:n+": 같은 유형·별칭의 업무가 있어요. 별개의 업무인지 확인해 주세요."});
   });
@@ -1564,7 +1563,7 @@ function readinessHtml(st,res){
       "<p>점수 보류와 업무별 실행 가능 여부는 따로 판정합니다.</p>"+
       '<p style="margin-top:12px"><button type="button" class="btn ghost" onclick="continuePrecise()">미확인 문항 확인하기</button></p></div>';
   }
-  const circ=2*Math.PI*56;
+  const circ=2*Math.PI*62;
   const bars=rd.areas.map(a=>
     '<div class="area-row"><span>'+a.id+"영역 · "+a.name+'</span>'+
     '<div class="bar" role="img" aria-label="'+a.name+" 영역 "+a.score+'점"><div style="width:'+a.score+'%"></div></div>'+
@@ -1579,8 +1578,8 @@ function readinessHtml(st,res){
       "<li>"+w.code+" ("+w.areaName+" 영역, "+w.score+"점) — "+w.prefix+": "+esc(w.action)+"</li>").join("")+"</ul>";
   return '<h3 class="section-title">업무 환경 준비도</h3><div class="card"><div class="readiness">'+
     '<div class="ring" role="img" aria-label="준비도 '+rd.score+'점, '+rd.grade+'">'+
-    '<svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="#E3E9F6" stroke-width="11"/>'+
-    '<circle cx="66" cy="66" r="56" fill="none" stroke="#345BFF" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+
+    '<svg width="148" height="148" viewBox="0 0 148 148"><circle cx="74" cy="74" r="62" fill="none" stroke="#E3E9F6" stroke-width="11"/>'+
+    '<circle cx="74" cy="74" r="62" fill="none" stroke="#345BFF" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+
     (circ*rd.score/100).toFixed(1)+" "+circ.toFixed(1)+'"/></svg>'+
     '<div class="ring-num"><b class="num">'+rd.score+'/100</b><span>점 · '+rd.grade+"</span></div></div>"+
     '<div><div class="area-bars">'+bars+"</div>"+
@@ -1705,7 +1704,7 @@ function setSim(uid,key,val,min,max){
   else if(v!==null) v=null;
   state.sim[uid][key]=v;state.dirty=true;
   const numEl=document.getElementById("sim-"+key+"-"+uid);
-  if(numEl&&document.activeElement!==numEl) numEl.value=(v===null?"":v);
+  if(numEl&&(document.activeElement!==numEl||(v!==null&&Number(val)!==v))) numEl.value=(v===null?"":v);
   const wrap=numEl?numEl.closest(".sim-field"):null;
   const rangeEl=wrap?wrap.querySelector('input[type="range"]'):null;
   if(rangeEl&&document.activeElement!==rangeEl) rangeEl.value=(v===null?min:v);
@@ -1718,7 +1717,8 @@ function setSim(uid,key,val,min,max){
   if(sum){
     const tmp=document.createElement("div");
     tmp.innerHTML=simSummaryHtml(state,res);
-    sum.replaceWith(tmp.firstChild);
+    const newCard=tmp.querySelector("#sim-summary");
+    if(newCard) sum.replaceWith(newCard);
   }
   renderPrint();
 }
@@ -1741,7 +1741,7 @@ function planHtml(st,res){
 }
 function educationHtml(st,res){
   const edu=educationFor(st,res);
-  const sel='<details><summary>관심 교육 선택</summary>'+
+  const sel='<details id="edu-details"'+(state.eduOpen?" open":"")+' ontoggle="state.eduOpen=this.open"><summary>관심 교육 선택</summary>'+
     '<div class="field" style="margin-top:10px"><label for="edu-sel">관심 분야 (선택사항, 점수와 실행 가능 여부에 영향 없음)</label>'+
     '<select id="edu-sel" onchange="setEdu(this.value)">'+
     [["auto","자동 추천"],["search","검색 노출 개선"],["tool","입력·계산 도구 제작"],["hide","추천 숨기기"]]
@@ -1759,6 +1759,8 @@ function educationHtml(st,res){
 }
 function setEdu(v){
   state.edu=v;
+  const d=document.getElementById("edu-details");
+  state.eduOpen=d?d.open:true;
   const y=window.scrollY;render(false);window.scrollTo(0,y);
 }
 function viewResult(){
@@ -1806,7 +1808,7 @@ function viewResult(){
     "</div>"+
     '<textarea class="copy-fallback" id="copy-result-fb" hidden readonly aria-label="복사용 결과"></textarea>'+
     '<p class="small" style="margin-top:16px">인쇄 창에서 ‘PDF로 저장’을 고르면 파일로 남길 수 있습니다. 인쇄가 안 되면 Chrome 또는 Safari로 열어 주세요. 탭을 닫으면 응답이 사라지니 먼저 결과를 복사해 두세요.</p>'+
-    '<footer class="footer"><p><b>AI 커넥터 김수영 강사 | AI&amp;디지털 커넥트 연구소</b></p>'+
+    '<footer class="footer"><p><b>AI커넥터 김수영 강사 | AI&amp;디지털커넥트연구소</b></p>'+
     "<p>맞춤형 기업교육 · 업무자동화 컨설팅</p>"+
     '<p style="margin-top:12px"><a class="btn primary" href="'+HOMEPAGE+'" target="_blank" rel="noopener">교육·컨설팅 문의하기</a></p>'+
     '<p class="small" style="margin-top:8px">'+HOMEPAGE+"</p></footer></div>";
@@ -1903,7 +1905,7 @@ function resultCopyText(st,res){
   });
   const edu=educationFor(st,res);
   if(edu){L.push("");L.push("맞춤 교육 추천"+(edu.prefix?" ("+edu.prefix+")":"")+": "+edu.name+" — "+edu.text);}
-  L.push("");L.push("AI 커넥터 김수영 강사 | AI&디지털 커넥트 연구소");
+  L.push("");L.push("AI커넥터 김수영 강사 | AI&디지털커넥트연구소");
   L.push("맞춤형 기업교육 · 업무자동화 컨설팅");
   L.push(HOMEPAGE);
   return L.join("\n");
@@ -1986,7 +1988,7 @@ function renderPrint(){
     "</div>"+promptBlock+
     (edu?'<div class="p-block"><h2>맞춤 교육 추천</h2><p>'+(edu.prefix?"("+esc(edu.prefix)+") ":"")+
       "<b>"+esc(edu.name)+"</b> — "+esc(edu.text)+"</p></div>":"")+
-    '<div class="p-foot"><p>AI 커넥터 김수영 강사 | AI&amp;디지털 커넥트 연구소 · 맞춤형 기업교육 · 업무자동화 컨설팅</p>'+
+    '<div class="p-foot"><p>AI커넥터 김수영 강사 | AI&amp;디지털커넥트연구소 · 맞춤형 기업교육 · 업무자동화 컨설팅</p>'+
     "<p>"+HOMEPAGE+" · 버전 "+APP_VERSION+" · 진단일 "+seoulDate()+"</p></div></div>";
 }
 
