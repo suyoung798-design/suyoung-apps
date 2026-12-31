@@ -274,15 +274,17 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .hero.connector{background:#051532}
   .connector .hero-grid{
     --hero-panel-height:calc(100vh - var(--header-h,74px) + 2px);
-    --hero-visual-fallback:max(300px,calc(var(--hero-panel-height) - 116px));
+    --hero-portrait-height:clamp(260px,90vw,460px);
+    --hero-visual-fallback:max(calc(var(--hero-portrait-height) + 82px),calc(var(--hero-panel-height) - 116px));
     width:92%;max-width:600px;
   }
-  @supports(height:100dvh){
-    .connector .hero-grid{--hero-panel-height:calc(100dvh - var(--header-h,74px) + 2px)}
+  @supports(height:100svh){
+    .connector .hero-grid{--hero-panel-height:calc(100svh - var(--header-h,74px) + 2px)}
   }
   .connector .hero-copy{
-    min-height:max(0px,var(--hero-screen-height,var(--hero-panel-height)));
+    min-height:max(var(--hero-screen-height,var(--hero-panel-height)),calc(var(--hero-portrait-height) + 82px + var(--hero-proof-height,106px)));
     padding:clamp(27px,5vh,44px) 0;
+    padding:clamp(27px,5svh,44px) 0;
     justify-content:center;
     background:#051532;
     width:100%;
@@ -290,7 +292,7 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector .hero-copy>*{flex-shrink:0;min-width:0;max-width:100%}
   .connector .role{font-size:clamp(13px,3.55vw,16px);line-height:1.5;margin:0 0 16px}
   .connector h1{
-    font-size:clamp(43px,13.5vw,60px);line-height:1.08;
+    font-size:clamp(45.15px,14.175vw,63px);line-height:1.08;
     gap:clamp(8px,2.6vw,13px);margin:0 0 25px;white-space:nowrap;
   }
   .connector h1 span{
@@ -301,7 +303,7 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
     margin:0;padding:1px 0 1px 10px;
   }
   .connector .promise{
-    font-size:clamp(27px,8.5vw,40px);line-height:1.24;
+    font-size:clamp(28.35px,8.925vw,42px);line-height:1.24;
     margin:0 0 19px;word-break:keep-all;overflow-wrap:normal;
   }
   .connector .hero-lead{
@@ -342,27 +344,27 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
     mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 88%,transparent);
   }
   .connector .hero-visual{
-    width:100%;max-width:none;min-height:300px;height:var(--hero-visual-height,var(--hero-visual-fallback));
+    width:100%;max-width:none;min-height:var(--hero-visual-height,var(--hero-visual-fallback));height:auto;
     padding:19px 0 18px;position:relative;z-index:1;background:transparent;
     border:0;border-radius:0;box-shadow:none;
   }
-  .connector .hero-portrait-wrap{flex:1;min-height:0;height:auto;width:100%;background:none;overflow:hidden}
-  .connector .hero-portrait{height:100%;width:100%;max-height:460px;object-fit:contain;object-position:bottom center}
+  .connector .hero-portrait-wrap{flex:1;min-height:var(--hero-portrait-height);height:auto;width:100%;background:none;overflow:hidden}
+  .connector .hero-portrait{flex:none;height:var(--hero-portrait-height);width:100%;max-height:none;object-fit:contain;object-position:bottom center}
   .connector .mobile-profile-caption{
     flex:none;font-size:clamp(12px,3.35vw,15px);line-height:1.5;
     padding:13px 0 0;text-align:center;word-break:keep-all;
   }
 }
 @media(max-width:360px){
-  .connector h1{font-size:clamp(41px,13.4vw,48px)}
+  .connector h1{font-size:clamp(43.05px,14.07vw,50.4px)}
   .connector h1 span{font-size:12px;padding-left:8px}
   .connector .hero-award span{flex-basis:120px}
   .connector .hero-actions .btn,.connector .hero-actions .btn:first-child{font-size:13px}
 }
-@media(max-width:900px) and (max-height:640px){
-  .connector .hero-copy{padding:24px 0}
-  .connector .role{margin-bottom:12px}
-  .connector h1{margin-bottom:19px}
-  .connector .promise,.connector .hero-lead{margin-bottom:14px}
-  .connector .hero-award{margin-bottom:14px}
+@media(max-width:900px){
+  .connector .hero-grid.hero-short .hero-copy{padding:24px 0}
+  .connector .hero-grid.hero-short .role{margin-bottom:12px}
+  .connector .hero-grid.hero-short h1{margin-bottom:19px}
+  .connector .hero-grid.hero-short .promise,.connector .hero-grid.hero-short .hero-lead{margin-bottom:14px}
+  .connector .hero-grid.hero-short .hero-award{margin-bottom:14px}
 }
