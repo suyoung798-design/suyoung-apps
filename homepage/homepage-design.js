@@ -418,7 +418,7 @@
   }
   var bookToggle=document.getElementById('book-toggle'),extraBooks=Array.from(document.querySelectorAll('#book-list .book')).slice(4);
   if(bookToggle && extraBooks.length){
-    function showBooks(open){extraBooks.forEach(function(book){book.hidden=!open});bookToggle.setAttribute('aria-expanded',String(open));bookToggle.textContent=open?'저서 접기':'저서 '+extraBooks.length+'권 더보기';}
+    function showBooks(open){extraBooks.forEach(function(book){book.hidden=!open});bookToggle.setAttribute('aria-expanded',String(open));bookToggle.textContent=open?'접기':'저서 더보기';}
     showBooks(false);bookToggle.addEventListener('click',function(){showBooks(bookToggle.getAttribute('aria-expanded')!=='true')});
   }
 })();
