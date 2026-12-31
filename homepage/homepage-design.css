@@ -135,3 +135,46 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector .hero-actions{grid-row:6}
 }
 #reviews .review-marquee{--marquee-dir:1}
+
+
+/* Readable section headings and clearly separated course options. */
+.section .section-head{display:block;text-align:left}
+.section .section-head>div{width:100%;text-align:left}
+.section .section-head .section-title,.section .section-head .section-sub{margin-inline:0;text-align:left}
+.section .section-head .section-sub{margin-top:10px;max-width:760px;padding-bottom:0}
+.section .section-title{text-align:left;text-wrap:initial}
+#programs .programs-grid{row-gap:12px}
+#programs .compact{border:1px solid #d9d5ca;background:#fff;border-radius:5px;padding:22px 20px}
+#programs .compact.vibe{background:#f0e6d0;border:1px solid #d9c6a1;border-left:4px solid #b28a43;padding-inline:17px}
+#programs .compact:not(.vibe):hover{background:#faf8f2}
+/* A quiet editorial award strip, not a third action button. */
+.connector .hero-award{width:100%;max-width:490px;box-sizing:border-box;background:linear-gradient(90deg,rgba(234,203,137,.24),rgba(234,203,137,.09));border:0;border-left:3px solid #eacb89;border-radius:0;padding:11px 13px;gap:10px;box-shadow:none}
+.connector .hero-award strong{color:#f5d68e}
+.connector .hero-award span{color:#fff}
+/* Keep the portrait at the previous standalone size; no frame or white panel. */
+@media(max-width:900px){
+  .connector .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto auto;column-gap:0;padding:30px 0 30px;align-items:start}
+  .connector .hero-grid:before{inset:0 -5% auto;height:clamp(390px,100vw,515px);background:radial-gradient(ellipse 54% 65% at 52% 62%,#485c7b 0%,#263a59 48%,transparent 100%);opacity:.85}
+  .connector .bridge{inset:0 -4% auto;width:108%;height:clamp(390px,100vw,515px);opacity:.75}
+  .connector .role{grid-column:1;grid-row:1;margin:0 0 6px}
+  .connector h1{grid-column:1;grid-row:2;margin:0;font-size:clamp(40px,10vw,56px)}
+  .connector h1 span{display:inline-block;padding:0 0 0 10px;border-left:1px solid #c2a66b;font-size:clamp(12px,3.1vw,15px);vertical-align:middle;white-space:nowrap;margin-left:6px}
+  .connector .hero-visual{grid-column:1;grid-row:3;position:relative;width:100%;height:auto;min-height:0;max-width:none;margin:9px 0 0;align-self:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+  .connector .hero-portrait-wrap{position:relative;inset:auto;align-items:flex-end;overflow:visible;background:none;border-radius:0}
+  .connector .hero-portrait{width:100%;height:clamp(260px,76vw,390px);max-height:none;object-fit:contain;object-position:center bottom}
+  .connector .promise{grid-column:1;grid-row:4;border-top:1px solid #ffffff24;padding-top:21px;margin:0 0 14px;font-size:clamp(27px,7.6vw,38px);line-height:1.25}
+  .connector .hero-lead{grid-column:1;grid-row:5;margin:0 0 16px;padding-top:0;border:0;max-width:100%}
+  .connector .hero-award{grid-column:1;grid-row:6;margin:0 0 18px;max-width:none}
+  .connector .hero-actions{grid-column:1;grid-row:7;margin:0;max-width:none}
+  .section .section-head{margin-bottom:22px}
+  .section .section-head .section-sub{max-width:100%;margin-top:9px}
+}
+@media(max-width:600px){
+  #programs .programs-grid{row-gap:10px}
+  #programs .feature{margin-bottom:0}
+  #programs .compact{padding:19px 17px}
+}
+@media(prefers-reduced-motion:reduce){
+  #reviews .marquee-clone{display:flex}
+  #reviews .marquee-viewport{scroll-snap-type:none}
+}
