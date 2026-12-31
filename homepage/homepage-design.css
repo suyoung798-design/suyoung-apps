@@ -206,3 +206,60 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector h1 span{margin-left:3px;padding-left:8px}
   .connector .hero-actions .btn{font-size:14px}
 }
+
+
+/* Compact hero and course cards, while keeping the original type, palette and content. */
+@media(min-width:901px){
+  .connector .hero-copy{padding:36px 28px 34px 0}
+  .connector .role{margin-bottom:9px}
+  .connector .promise{margin:18px 0 13px}
+  .connector .hero-lead{margin-bottom:12px}
+  .connector .hero-award{margin-bottom:14px}
+  .connector .hero-portrait{height:min(94%,510px)}
+}
+#programs .programs-grid{gap:12px 20px}
+#programs .program-card{gap:7px}
+#programs .feature{min-height:0;padding:22px 24px 20px;margin-bottom:0}
+#programs .feature h3{margin:6px 0;line-height:1.32}
+#programs .compact{padding:17px 20px}
+#programs .compact h3{margin:5px 0}
+#programs .compact.vibe{padding:17px 17px}
+#programs .program-card strong{padding-top:5px}
+@media(max-width:900px){
+  /* The second panel includes the portrait, its caption and the adjacent white proof strip.
+     JS uses the actual rendered text and proof heights to balance the two panels. */
+  .connector .hero-grid{--hero-panel-height:clamp(460px,130vw,540px);--hero-visual-fallback:calc(var(--hero-panel-height) - 116px)}
+  .connector .hero-copy{min-height:var(--hero-panel-height);padding:25px 0 24px;justify-content:center}
+  .connector .role{margin:0 0 9px}
+  .connector h1{display:flex;align-items:center;gap:10px;font-size:clamp(45px,13vw,62px);line-height:1.08;margin:0 0 17px}
+  .connector h1 span{display:block;max-width:126px;white-space:normal;word-spacing:2em;letter-spacing:.12em;font-size:clamp(12px,3.25vw,16px);line-height:1.45;margin:0;padding:1px 0 1px 10px;border-left:1px solid #c2a66b}
+  .connector .promise{font-size:clamp(30px,8.2vw,42px);line-height:1.23;margin:0 0 12px}
+  .connector .hero-lead{font-size:clamp(15px,4vw,17px);line-height:1.62;margin:0 0 12px}
+  .connector .hero-award{margin-bottom:14px;padding:9px 11px}
+  .connector .hero-actions{margin:0}
+  .connector .hero-visual{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;height:var(--hero-visual-height,var(--hero-visual-fallback));box-sizing:border-box;margin:0;padding:14px 0 15px;border-top:0}
+  .connector .hero-portrait-wrap{flex:1;min-height:0;width:100%;height:calc(100% - 34px);align-items:flex-end;justify-content:center}
+  .connector .hero-portrait{height:100%;width:100%;max-height:460px;max-width:100%;object-fit:contain;object-position:bottom center}
+  .connector .mobile-profile-caption{flex:none;padding:10px 0 0;line-height:1.5}
+  /* Generate the missing mobile glow behind the existing gold connection paths. */
+  .connector .hero-grid:before{content:"";position:absolute;pointer-events:none;inset:auto -5% 0;height:var(--hero-visual-height,var(--hero-visual-fallback));background:radial-gradient(ellipse 57% 79% at 51% 48%,#647189 0%,#324461 45%,transparent 100%);opacity:1}
+  .connector .bridge{inset:auto -4% 0;width:108%;height:var(--hero-visual-height,var(--hero-visual-fallback));opacity:.95}
+  .connector .bridge g[stroke]{stroke-width:1.25}
+  .connector .bridge #thread stop:nth-child(1){stop-opacity:.28}
+  .connector .bridge #thread stop:nth-child(2){stop-opacity:.88}
+  .connector .bridge #thread stop:nth-child(3){stop-opacity:.14}
+  .hero-proof .proof-strip{padding:17px 0}
+  .hero-proof .proof-strip strong{font-size:clamp(31px,8vw,46px)}
+  .hero-proof .proof-strip p{margin-top:6px}
+  #programs .programs-grid{gap:10px 12px}
+  #programs .feature{padding:17px 19px 16px}
+  #programs .compact{padding:15px 16px}
+  #programs .compact.vibe{padding:15px 15px}
+}
+@media(max-width:360px){
+  .connector h1{font-size:43px;gap:8px}
+  .connector h1 span{max-width:110px;font-size:12px;padding-left:8px}
+  .connector .hero-copy{padding:22px 0}
+  .connector .hero-award{gap:8px}
+  .connector .hero-actions .btn{font-size:14px}
+}
