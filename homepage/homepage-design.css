@@ -540,3 +540,16 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .hero-proof+.partners b{margin-bottom:10px;padding-bottom:9px}
   .hero-proof+.partners span{padding:8px 0}
 }
+
+/* PC only: smaller person so the caption below the arch is fully
+   visible, and copy moved about 20% further right. Mobile untouched. */
+@media(min-width:901px){
+  .connector .hero-copy{padding-left:clamp(110px,7.2vw,158px)}
+  .connector .hero-visual{padding:18px 28px 18px;overflow:hidden}
+  .connector .hero-portrait-wrap{flex:1 1 auto;min-height:0;width:min(76%,520px)}
+  .connector .hero-portrait{width:86%;max-height:100%}
+  .connector .mobile-profile-caption{flex:none;padding-top:14px}
+}
+
+#books .book-buy{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 14px;border:1px solid #d8d2c4;border-radius:8px;background:#fff;color:#142b42;font-size:14px;font-weight:700;text-decoration:none}
+#books .book-buy:hover{border-color:#142b42}
