@@ -574,3 +574,9 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
 @media(min-width:901px){
   .connector .hero-copy{padding-left:clamp(143px,9.4vw,205px)}
 }
+
+/* PC only: role line and hero description slightly larger. Mobile untouched. */
+@media(min-width:901px){
+  .connector .role{font-size:17px}
+  .connector .hero-lead{font-size:19px}
+}
