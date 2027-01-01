@@ -442,3 +442,36 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
       radial-gradient(ellipse 88% 54% at 50% 54%,#3a4a66 0%,#2c3a56 30%,#1b2947 56%,#0d1c38 80%,#011130 100%);
   }
 }
+
+/* Mobile only: cream arch portrait panel matching the supplied reference.
+   Navy suit portrait, taupe arch, cream surround, navy caption.
+   PC (>900px) is untouched: every rule below is inside max-width:900px,
+   and the navy portrait is loaded only via a max-width:900px source. */
+@media(max-width:900px){
+  .connector .hero-connector-title{display:none}
+  .connector .hero-grid:before{display:none}
+  .connector .hero-visual{
+    width:100vw;max-width:none;min-height:0;height:auto;
+    margin-left:calc(50% - 50vw);margin-right:0;
+    padding:5vw 0 4.6vw;box-sizing:border-box;
+    background:#f7f0e6;border:0;border-radius:0;box-shadow:none;
+    display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+  }
+  .connector .hero-visual::before{display:none;content:none;background:none}
+  .connector .hero-portrait-wrap{
+    flex:none;width:min(82.8vw,620px);height:auto;min-height:0;
+    aspect-ratio:744/995;margin:0 auto;padding:0;
+    background:#dedad1;border-radius:999px 999px 0 0;
+    overflow:hidden;display:flex;align-items:flex-end;justify-content:center;
+  }
+  .connector .hero-portrait-wrap picture{display:flex;align-items:flex-end;justify-content:center;width:100%}
+  .connector .hero-portrait{
+    flex:none;width:96.5%;height:auto;max-width:none;max-height:none;
+    object-fit:contain;object-position:center bottom;display:block;
+  }
+  .connector .mobile-profile-caption{
+    flex:none;margin:0;padding:3.6vw 4vw 0;text-align:center;
+    color:#10243e;font-size:clamp(15px,3.56vw,24px);font-weight:800;line-height:1.45;
+    word-break:keep-all;
+  }
+}
