@@ -553,3 +553,11 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
 
 #books .book-buy{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:0;border:none;border-radius:0;background:transparent;color:#142b42;font-size:14px;font-weight:700;text-decoration:none}
 #books .book-buy:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Unify every navy box to the top hero navy (#011130). Colour only. */
+:root{--navy:#011130;--navy-2:#011130;--navy-3:#011130;--navy-deep:#011130}
+.logo-mark,.nav-cta,.btn-primary,#programs .geo,.preview-photo,#about .award-card,#studio-footer,.site-footer,#contact .contact-box,.dock,.review-pages button[aria-current],.skip-link{background:#011130!important;background-color:#011130!important}
+#contact .contact-box::before{background:none!important}
+.connector .hero-copy{background:#011130}
+@media(min-width:901px){.hero.connector{background:linear-gradient(90deg,#011130 0 57%,#f7f0e6 57% 100%)}}
+@media(max-width:900px){.hero.connector{background:#011130}.connector .hero-copy{background:#011130}}
