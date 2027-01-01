@@ -1,6 +1,21 @@
 (() => {
   try {
+    const params = new URLSearchParams(location.search);
+    const mark = params.get('exclude-my-visit');
+    if (mark === '1' || mark === '0') {
+      if (mark === '1') localStorage.setItem('ksy.homepage.exclude', '1');
+      else localStorage.removeItem('ksy.homepage.exclude');
+      params.delete('exclude-my-visit');
+      const query = params.toString();
+      history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+      if (mark === '1') return;
+    }
     if (localStorage.getItem('ksy.homepage.exclude') === '1') return;
+    // 방문 통계 보고서가 연결된 기기는 주인 기기로 보고 자동으로 제외한다.
+    if (localStorage.getItem('ksy.homepage.privateReport')) {
+      localStorage.setItem('ksy.homepage.exclude', '1');
+      return;
+    }
   } catch { return; }
   window.dataLayer = window.dataLayer || [];
   function gtag(){window.dataLayer.push(arguments);}

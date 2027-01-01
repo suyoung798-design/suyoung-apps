@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>방문 통계 설정</title><style>body{font:17px/1.65 system-ui;background:#f3f6fa;color:#10243e;word-break:keep-all}main{max-width:440px;margin:8vh auto;background:white;padding:26px;border-radius:18px}button{font:inherit;color:white;background:#10243e;border:0;padding:12px;border-radius:9px;width:100%}h1{font-size:25px}strong{color:#805f1b}</style><main>AI&amp;디지털커넥트연구소<h1>이 브라우저의 방문 통계</h1><strong role="status" id="status"></strong><p>방문 제외를 선택하면 이 브라우저에서 새로 여는 홈페이지의 방문과 클릭을 집계하지 않습니다. 다른 브라우저나 기기에서는 각각 설정해 주세요. 사이트 데이터를 지우면 설정이 초기화됩니다.</p><button id="toggle" disabled>방문 제외하기</button><hr><h2>방문 통계 버튼 설정</h2><p>내 계정만 열람할 수 있도록 공유 범위를 제한한 Google 데이터 스튜디오 보고서를 사용하세요. 이 브라우저에만 주소를 저장합니다.</p>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>방문 통계 설정</title><style>body{font:17px/1.65 system-ui;background:#f3f6fa;color:#10243e;word-break:keep-all}main{max-width:440px;margin:8vh auto;background:white;padding:26px;border-radius:18px}button{font:inherit;color:white;background:#10243e;border:0;padding:12px;border-radius:9px;width:100%}h1{font-size:25px}strong{color:#805f1b}</style><main>AI&amp;디지털커넥트연구소<h1>이 브라우저의 방문 통계</h1><strong role="status" id="status"></strong><p>이 페이지를 열면 이 브라우저의 방문 제외가 자동으로 켜집니다. 이후 이 브라우저에서 여는 홈페이지의 방문과 클릭을 집계하지 않습니다. 다른 브라우저나 기기에서는 각각 설정해 주세요. 사이트 데이터를 지우면 설정이 초기화됩니다.</p><button id="toggle" disabled>방문 제외하기</button><hr><h2>방문 통계 버튼 설정</h2><p>내 계정만 열람할 수 있도록 공유 범위를 제한한 Google 데이터 스튜디오 보고서를 사용하세요. 이 브라우저에만 주소를 저장합니다.</p>
 <label>보고서 삽입 URL<input type="url" id="report-url" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font:inherit"></label>
 <button id="save-url">통계 버튼 연결</button><button id="clear-url" style="margin-top:8px;background:#53647a">이 브라우저에서 연결 해제</button><p id="notice" role="status"></p>
 <script>
@@ -33,6 +33,7 @@ function show(change){
   try{
     const key='ksy.homepage.exclude';
     if(change) localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');
+    else if(localStorage.getItem(key)===null) localStorage.setItem(key,'1');
     const off=localStorage.getItem(key)==='1';
     msg.textContent=off?'이 브라우저의 방문 제외 설정이 켜졌습니다.':'방문 제외 설정이 꺼져 있습니다.';
     btn.textContent=off?'방문 제외 해제하기':'내 방문 제외하기';
