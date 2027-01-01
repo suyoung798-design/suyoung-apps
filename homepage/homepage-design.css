@@ -563,7 +563,14 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
 @media(max-width:900px){.hero.connector{background:#011130}.connector .hero-copy{background:#011130}}
 
 /* Remaining navy boxes unified to the top hero navy (#011130), solid:
-   5-step method box, partners strip, award card (glow/shimmer removed),
+   5-step method box, award card (glow/shimmer removed),
    contact box, activity tab, stats dialog header, dock. Colour only. */
-.partners,.method,#programs .method,.award-card,#about .award-card,.contact-box,#contact .contact-box,.activity-tabs button:is([aria-pressed=true],[aria-current]),#ksy-report>div:first-child,.dock{background:#011130!important;background-color:#011130!important;background-image:none!important}
+.method,#programs .method,.award-card,#about .award-card,.contact-box,#contact .contact-box,.activity-tabs button:is([aria-pressed=true],[aria-current]),#ksy-report>div:first-child,.dock{background:#011130!important;background-color:#011130!important;background-image:none!important}
 .award-card::before,#about .award-card::before,.contact-box::before,#contact .contact-box::before{background:none!important;background-image:none!important}
+
+/* Partners strip restored to its original colour (excluded from navy unify),
+   and PC hero copy moved about 30% further right. Mobile untouched. */
+.hero-proof+.partners{background:#f7f5ef!important;background-color:#f7f5ef!important;color:#10243e}
+@media(min-width:901px){
+  .connector .hero-copy{padding-left:clamp(143px,9.4vw,205px)}
+}
