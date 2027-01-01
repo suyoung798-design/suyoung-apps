@@ -475,3 +475,11 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
     word-break:keep-all;
   }
 }
+
+/* PC only: the mobile <picture> wrapper must not change the original
+   desktop portrait sizing. display:contents makes the <img> resolve its
+   percentage height against .hero-portrait-wrap exactly as before the
+   mobile navy portrait was added. Mobile (max-width:900px) is untouched. */
+@media(min-width:901px){
+  .connector .hero-portrait-wrap picture{display:contents}
+}
