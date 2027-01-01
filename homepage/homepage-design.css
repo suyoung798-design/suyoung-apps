@@ -526,3 +526,17 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector h1{font-size:clamp(61px,6.6vw,94px)}
   .connector h1 span{font-size:.253em}
 }
+
+/* PC only: copy a bit further right and a slightly shorter hero so the
+   proof strip and partner institutions fit on the first screen.
+   Mobile rules are untouched; every rule is inside min-width:901px. */
+@media(min-width:901px){
+  .connector .hero-grid{height:clamp(540px,44vw,740px)}
+  .connector .hero-copy{padding-left:clamp(92px,6vw,132px);padding-top:48px;padding-bottom:44px}
+  .connector .promise{margin:26px 0 18px}
+  .connector .hero-lead{margin-bottom:24px}
+  .hero-proof .proof-strip{padding:16px 0}
+  .hero-proof+.partners .wrap{padding:18px 0 20px}
+  .hero-proof+.partners b{margin-bottom:10px;padding-bottom:9px}
+  .hero-proof+.partners span{padding:8px 0}
+}
