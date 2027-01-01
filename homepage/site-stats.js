@@ -24,7 +24,19 @@
   gtag('set', {allow_google_signals:false, allow_ad_personalization_signals:false,
     page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0]});
   const measurementId = 'G-YP9XG6F0CK';
-  gtag('config', measurementId);
+  // 2027-01-02 01:24 KST 방문자 수 초기화: 이 시점부터 새 방문자 식별자로 다시 센다.
+  const statsEpoch = '20270102-0124';
+  let clientId = '';
+  try {
+    const clientKey = 'ksy.homepage.clientId.' + statsEpoch;
+    clientId = localStorage.getItem(clientKey) || '';
+    if (!clientId) {
+      clientId = Math.floor(Math.random() * 1e10) + '.' + Math.floor(Date.now() / 1000);
+      localStorage.setItem(clientKey, clientId);
+    }
+  } catch {}
+  gtag('set', 'user_properties', {stats_epoch: statsEpoch});
+  gtag('config', measurementId, {stats_epoch: statsEpoch, ...(clientId ? {client_id: clientId} : {})});
   const script = document.createElement('script');
   script.async = true;
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
