@@ -511,3 +511,18 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector .hero-visual{padding-top:12px}
   .connector .hero-portrait{width:100%}
 }
+
+/* PC only: copy a bit further right, more breathing room above/below
+   and between text lines. Mobile untouched. */
+@media(min-width:901px){
+  .connector .hero-copy{padding-left:clamp(80px,5.4vw,116px);padding-top:72px;padding-bottom:68px}
+  .connector .role{margin-bottom:18px}
+  .connector .promise{margin:34px 0 22px}
+  .connector .hero-lead{margin-bottom:30px;line-height:1.8}
+}
+
+/* PC only: name slightly larger. Mobile untouched. */
+@media(min-width:901px){
+  .connector h1{font-size:clamp(61px,6.6vw,94px)}
+  .connector h1 span{font-size:.253em}
+}
