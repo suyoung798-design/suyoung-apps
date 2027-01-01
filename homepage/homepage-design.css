@@ -551,5 +551,5 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector .mobile-profile-caption{flex:none;padding-top:14px}
 }
 
-#books .book-buy{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 14px;border:1px solid #d8d2c4;border-radius:8px;background:#fff;color:#142b42;font-size:14px;font-weight:700;text-decoration:none}
-#books .book-buy:hover{border-color:#142b42}
+#books .book-buy{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:0;border:none;border-radius:0;background:transparent;color:#142b42;font-size:14px;font-weight:700;text-decoration:none}
+#books .book-buy:hover{text-decoration:underline;text-underline-offset:3px}
