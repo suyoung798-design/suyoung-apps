@@ -499,3 +499,15 @@ body{font-size:16px;letter-spacing:-.025em;color:#18283a;background:#fff}
   .connector .hero-portrait{flex:none;width:96.5%;height:auto;max-width:none;max-height:100%;object-fit:contain;object-position:center bottom;display:block}
   .connector .mobile-profile-caption{display:block;flex:none;margin:0;padding:18px 8px 0;text-align:center;color:#10243e;font-size:clamp(15px,1.25vw,22px);font-weight:800;line-height:1.45;word-break:keep-all}
 }
+
+/* PC only small tweak: slightly larger copy, a bit more left margin,
+   less empty space above the head inside the arch. Mobile untouched. */
+@media(min-width:901px){
+  .connector .hero-copy{padding-left:clamp(56px,4vw,84px)}
+  .connector .role{font-size:16px}
+  .connector h1{font-size:clamp(57px,6.2vw,88px)}
+  .connector .promise{font-size:clamp(34px,3.75vw,53px)}
+  .connector .hero-lead{font-size:18px}
+  .connector .hero-visual{padding-top:12px}
+  .connector .hero-portrait{width:100%}
+}
