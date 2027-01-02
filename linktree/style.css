@@ -366,6 +366,15 @@ body {
 .is-desktop .link--contact .link-copy-hint { display: inline-flex; }
 .is-desktop .link--contact .link-arrow--chevron { display: none; }
 
+/* PC 이메일 행 — “Gmail” 새 메일 열기 안내 */
+.link--email .link-copy-hint--gmail {
+  gap: 3px;
+  padding: 5px 9px 5px 8px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+.link--email .link-copy-hint--gmail svg { stroke-width: 2.1; }
+
 /* Primary CTA — 공식 홈페이지 */
 .link--primary {
   min-height: 74px;

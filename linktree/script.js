@@ -57,13 +57,38 @@
     });
   }
 
-  /* 연락처 행: 모바일에서는 mailto:/tel: 그대로 열고, PC에서는 클릭 시 주소·번호를 복사 */
-  var isMobileDevice = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
-    (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches);
+  /* 연락처 행
+     - 모바일(모바일 UA + pointer: coarse): 이메일은 mailto:, 전화는 tel: 그대로 열기
+     - PC(마우스·트랙패드가 있는 터치 노트북 포함): 이메일은 Gmail 새 메일 창을 새 탭으로 열고,
+       전화는 클릭 시 번호를 복사 */
+  function mediaMatches(query) {
+    return !!(window.matchMedia && window.matchMedia(query).matches);
+  }
+  var isMobileDevice = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) &&
+    mediaMatches('(pointer: coarse)');
 
   if (!isMobileDevice) {
     document.documentElement.classList.add('is-desktop');
 
+    /* PC 이메일: mailto: 대신 Gmail 웹 새 메일 창을 새 탭으로 연다 (팝업 차단에 걸리지 않도록 href 직접 설정) */
+    var gmailLinks = document.querySelectorAll('[data-gmail-compose]');
+    Array.prototype.forEach.call(gmailLinks, function (link) {
+      var composeUrl = link.getAttribute('data-gmail-compose');
+      if (!composeUrl) return;
+      link.setAttribute('href', composeUrl);
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener noreferrer');
+      link.setAttribute('title', '클릭하면 Gmail 새 메일 창이 열립니다');
+      link.setAttribute('aria-label', '강의 문의 · 이메일 suyoung798@gmail.com — 클릭하면 Gmail 새 메일 창이 열립니다');
+
+      var hint = link.querySelector('.link-copy-hint');
+      if (hint) {
+        hint.classList.add('link-copy-hint--gmail');
+        hint.innerHTML = '<svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg><span>Gmail</span>';
+      }
+    });
+
+    /* PC 전화: 클릭 시 번호 복사 + 토스트 */
     var contactLinks = document.querySelectorAll('[data-copy-text]');
     Array.prototype.forEach.call(contactLinks, function (link) {
       var title = link.getAttribute('data-copy-title');
