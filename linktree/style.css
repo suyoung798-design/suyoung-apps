@@ -328,6 +328,44 @@ body {
 }
 .link-arrow--chevron { stroke: #b3b8c0; }
 
+/* Secondary CTA — 강의·컨설팅 문의 (교육 요청서) */
+.link--inquiry .link-icon {
+  background: var(--navy-800);
+  color: var(--gold-300);
+  box-shadow: inset 0 0 0 1px rgba(234, 203, 137, 0.22);
+}
+.link--inquiry .link-icon svg { stroke-width: 1.7; }
+
+/* Contact rows — desktop shows a subtle “복사” cue instead of the chevron */
+.link-copy-hint {
+  flex: 0 0 auto;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px 5px 7px;
+  border: 1px solid #e2d7bd;
+  border-radius: 999px;
+  background: #faf6ec;
+  color: var(--gold-700);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.link-copy-hint svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.is-desktop .link--contact .link-copy-hint { display: inline-flex; }
+.is-desktop .link--contact .link-arrow--chevron { display: none; }
+
 /* Primary CTA — 공식 홈페이지 */
 .link--primary {
   min-height: 74px;
@@ -369,6 +407,11 @@ body {
   .link:hover .link-icon { background: var(--navy-800); color: var(--gold-300); }
   .link:hover .link-arrow { stroke: var(--gold-700); transform: translate(2px, -2px); }
   .link:hover .link-arrow--chevron { transform: translateX(2px); }
+  .is-desktop .link--contact:hover .link-copy-hint {
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+    color: var(--gold-300);
+  }
   .link--primary:hover {
     border-color: #dfb95c;
     box-shadow: 0 16px 34px -8px rgba(176, 131, 44, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
@@ -504,4 +547,5 @@ body {
   .link-title { font-size: 15px; }
   .link-desc { font-size: 12px; }
   .link--primary .link-icon { width: 42px; height: 42px; }
+  .link-copy-hint { padding: 4px 7px 4px 6px; font-size: 11px; gap: 3px; }
 }

@@ -57,6 +57,29 @@
     });
   }
 
+  /* 연락처 행: 모바일에서는 mailto:/tel: 그대로 열고, PC에서는 클릭 시 주소·번호를 복사 */
+  var isMobileDevice = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches);
+
+  if (!isMobileDevice) {
+    document.documentElement.classList.add('is-desktop');
+
+    var contactLinks = document.querySelectorAll('[data-copy-text]');
+    Array.prototype.forEach.call(contactLinks, function (link) {
+      var title = link.getAttribute('data-copy-title');
+      if (title) link.setAttribute('title', title);
+
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var value = link.getAttribute('data-copy-text') || '';
+        var message = link.getAttribute('data-copy-toast') || '복사했습니다';
+        copyText(value).then(function (ok) {
+          showToast(ok ? message : '복사하지 못했습니다. ' + value);
+        });
+      });
+    });
+  }
+
   var copyButtons = document.querySelectorAll('[data-copy-link]');
   Array.prototype.forEach.call(copyButtons, function (button) {
     button.addEventListener('click', function () {
