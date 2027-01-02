@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="홍보 이미지, 카드뉴스, 배너 디자인의 단가와 수량으로 예상 견적을 계산합니다." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="프리랜서 디자인 견적 계산기" />
+    <meta property="og:description" content="홍보 이미지, 카드뉴스, 배너 디자인의 단가와 수량으로 예상 견적을 바로 계산합니다." />
+    <meta property="og:url" content="https://suyoung798-design.github.io/suyoung-apps/design-estimate-calculator/" />
+    <meta property="og:image" content="https://drive.google.com/thumbnail?id=19yhtX01bjpZkvqsgV3ULYR3oMACN8MY5&sz=w1200" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="프리랜서 디자인 견적 계산기" />
+    <meta name="twitter:description" content="홍보 이미지, 카드뉴스, 배너 디자인의 단가와 수량으로 예상 견적을 바로 계산합니다." />
+    <meta name="twitter:image" content="https://drive.google.com/thumbnail?id=19yhtX01bjpZkvqsgV3ULYR3oMACN8MY5&sz=w1200" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <title>프리랜서 디자인 견적 계산기</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef2f5;
+        --bg-dot: rgba(1, 17, 48, 0.07);
+        --surface: #ffffff;
+        --surface-soft: #f6f8fa;
+        --ink: #101c2e;
+        --ink-soft: #526173;
+        --ink-faint: #7c8a9c;
+        --line: #dbe3ea;
+        --line-strong: #b9c7d4;
+        --navy: #011130;
+        --navy-2: #0a2452;
+        --teal: #07856f;
+        --teal-strong: #056a58;
+        --teal-tint: #e6f5f1;
+        --error: #c22f2f;
+        --error-tint: #fdf0f0;
+        --focus: #0b7ea4;
+        --shadow: 0 18px 44px rgba(1, 17, 48, 0.1), 0 2px 8px rgba(1, 17, 48, 0.05);
+        --radius: 20px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a111e;
+          --bg-dot: rgba(255, 255, 255, 0.06);
+          --surface: #131e30;
+          --surface-soft: #18263c;
+          --ink: #eef3f9;
+          --ink-soft: #b3c0d1;
+          --ink-faint: #8a99ae;
+          --line: #27374f;
+          --line-strong: #3a4f6d;
+          --teal: #2fc4a6;
+          --teal-strong: #5ad8bf;
+          --teal-tint: rgba(47, 196, 166, 0.13);
+          --error: #ff8a8a;
+          --error-tint: rgba(255, 110, 110, 0.12);
+          --focus: #4cc3e6;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+
+      html { -webkit-text-size-adjust: 100%; }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        padding: clamp(20px, 4vw, 48px) 16px calc(32px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background:
+          radial-gradient(circle at 88% -6%, var(--teal-tint) 0, transparent 340px),
+          radial-gradient(var(--bg-dot) 1px, transparent 1.4px) 0 0 / 22px 22px,
+          var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", "Malgun Gothic", sans-serif;
+        line-height: 1.55;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+
+      .wrap { max-width: 1060px; margin: 0 auto; }
+
+      /* ---------- Intro ---------- */
+      .intro { max-width: 640px; margin-bottom: clamp(22px, 4vw, 36px); }
+
+      .intro-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-soft);
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .intro-badge::before {
+        content: "";
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--teal);
+      }
+
+      h1 {
+        margin: 16px 0 10px;
+        font-size: clamp(30px, 5.4vw, 46px);
+        line-height: 1.16;
+        letter-spacing: -0.032em;
+        font-weight: 800;
+        text-wrap: balance;
+      }
+      h1 .accent { color: var(--teal-strong); }
+
+      .intro p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: clamp(15px, 2.4vw, 17px);
+      }
+
+      /* ---------- Layout ---------- */
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: clamp(20px, 3.4vw, 32px);
+      }
+
+      fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .step-num {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 26px; height: 26px;
+        border-radius: 50%;
+        background: var(--navy);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 750;
+      }
+      @media (prefers-color-scheme: dark) {
+        .step-num { background: var(--teal); color: #04231c; }
+      }
+      legend.step-head, .step-title {
+        float: left; /* legend needs float to sit in flow with following content */
+        width: 100%;
+        padding: 0;
+        font-size: 17px;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+      }
+      .step-head + * { clear: both; }
+      .required {
+        color: var(--error);
+        font-size: 13px;
+        font-weight: 700;
+        margin-left: 2px;
+      }
+
+      /* ---------- Item choices ---------- */
+      .items { display: grid; gap: 10px; }
+
+      .item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 72px;
+        padding: 14px 16px;
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+        cursor: pointer;
+        transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .item:hover { border-color: var(--line-strong); }
+      .item:active { transform: scale(0.995); }
+      .item:has(input:checked) {
+        border-color: var(--teal);
+        background: var(--teal-tint);
+        box-shadow: inset 0 0 0 1px var(--teal);
+      }
+      .item input[type="radio"] {
+        order: 4;
+        appearance: none;
+        -webkit-appearance: none;
+        flex: none;
+        display: grid;
+        place-content: center;
+        width: 26px; height: 26px;
+        margin: 0;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 50%;
+        background: var(--surface);
+        cursor: pointer;
+        transition: background-color 160ms ease, border-color 160ms ease;
+      }
+      .item input[type="radio"]::before {
+        content: "";
+        width: 14px; height: 14px;
+        background: #fff;
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        transform: scale(0);
+        transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .item input[type="radio"]:checked {
+        background: var(--teal);
+        border-color: var(--teal);
+      }
+      .item input[type="radio"]:checked::before { transform: scale(1); }
+      .item input[type="radio"]:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .item-icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 46px; height: 46px;
+        border-radius: 13px;
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        color: var(--navy-2);
+        transition: background-color 160ms ease, color 160ms ease;
+      }
+      @media (prefers-color-scheme: dark) {
+        .item-icon { color: var(--ink); }
+      }
+      .item:has(input:checked) .item-icon {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #fff;
+      }
+      .item-icon svg { width: 24px; height: 24px; }
+
+      .item-text { flex: 1; min-width: 0; }
+      .item-name { display: block; font-size: 16.5px; font-weight: 750; letter-spacing: -0.01em; }
+      .item-desc { display: block; margin-top: 1px; color: var(--ink-soft); font-size: 13.5px; }
+
+      .item-price {
+        flex: none;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .item-price strong { display: block; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
+      .item-price span { display: block; color: var(--ink-faint); font-size: 12.5px; }
+
+      /* ---------- Quantity ---------- */
+      .qty-block { margin-top: 30px; }
+      .qty-hint { margin: -6px 0 12px 36px; color: var(--ink-soft); font-size: 13.5px; }
+
+      .qty-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+        margin-left: 36px;
+      }
+      .stepper {
+        display: flex;
+        align-items: stretch;
+        flex: 1;
+        max-width: 320px;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--surface);
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+      .stepper:focus-within {
+        border-color: var(--focus);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent);
+      }
+      .stepper.is-invalid { border-color: var(--error); }
+      .stepper.is-invalid:focus-within {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 22%, transparent);
+      }
+
+      .step-btn {
+        flex: none;
+        width: 52px;
+        min-height: 54px;
+        border: 0;
+        background: var(--surface-soft);
+        color: var(--ink);
+        font-size: 22px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 140ms ease, opacity 140ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .step-btn:hover:not(:disabled) { background: var(--teal-tint); }
+      .step-btn:active:not(:disabled) { background: var(--teal-tint); }
+      .step-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+      .step-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+      .qty-input-wrap { position: relative; flex: 1; min-width: 0; }
+      #quantity {
+        width: 100%;
+        height: 100%;
+        min-height: 54px;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 20px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        padding: 8px 34px 8px 10px;
+        outline: none;
+      }
+      #quantity::placeholder { color: var(--ink-faint); font-weight: 500; font-size: 16px; }
+      .qty-unit {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-faint);
+        font-size: 15px;
+        font-weight: 650;
+        pointer-events: none;
+      }
+
+      .quick-qty { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 36px; }
+      .quick-qty button {
+        min-height: 40px;
+        padding: 8px 15px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-soft);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .quick-qty button:hover { border-color: var(--teal); color: var(--teal-strong); }
+      .quick-qty button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+      /* ---------- Errors ---------- */
+      .field-error {
+        display: none;
+        align-items: flex-start;
+        gap: 7px;
+        margin: 12px 0 0;
+        padding: 11px 13px;
+        border-radius: 12px;
+        background: var(--error-tint);
+        color: var(--error);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .field-error.show { display: flex; }
+      .field-error svg { flex: none; width: 17px; height: 17px; margin-top: 2px; }
+      .qty-block .field-error { margin-left: 36px; }
+
+      /* ---------- Actions ---------- */
+      .actions { display: flex; gap: 10px; margin-top: 32px; }
+      .btn-primary {
+        flex: 1;
+        min-height: 56px;
+        border: 0;
+        border-radius: 15px;
+        background: var(--navy);
+        color: #fff;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 120ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn-primary:hover { background: var(--navy-2); }
+      .btn-primary:active { transform: scale(0.985); }
+      .btn-primary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      @media (prefers-color-scheme: dark) {
+        .btn-primary { background: var(--teal); color: #04231c; }
+        .btn-primary:hover { background: var(--teal-strong); }
+      }
+
+      .btn-ghost {
+        flex: none;
+        min-height: 56px;
+        padding: 0 20px;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 15px;
+        background: transparent;
+        color: var(--ink-soft);
+        font: inherit;
+        font-size: 15.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 140ms ease, color 140ms ease, transform 120ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn-ghost:hover { border-color: var(--ink-faint); color: var(--ink); }
+      .btn-ghost:active { transform: scale(0.985); }
+      .btn-ghost:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+      /* ---------- Result receipt ---------- */
+      .result {
+        position: sticky;
+        top: 20px;
+        scroll-margin-top: 16px;
+        overflow: hidden;
+        border-radius: var(--radius);
+        background:
+          radial-gradient(circle at 110% -10%, rgba(47, 196, 166, 0.32) 0, transparent 260px),
+          linear-gradient(160deg, var(--navy-2), var(--navy) 62%);
+        color: #eef3f9;
+        box-shadow: var(--shadow);
+        padding: clamp(22px, 3.4vw, 30px);
+      }
+      .result-label {
+        margin: 0;
+        color: #7fe3cb;
+        font-size: 13.5px;
+        font-weight: 750;
+        letter-spacing: 0.04em;
+      }
+
+      .result-empty { padding: 26px 0 8px; }
+      .result-empty .big {
+        margin: 0;
+        font-size: clamp(24px, 4vw, 30px);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.3;
+        color: rgba(238, 243, 249, 0.92);
+      }
+      .result-empty p { margin: 10px 0 0; color: rgba(210, 222, 238, 0.78); font-size: 14.5px; }
+
+      .result-filled { display: none; }
+      .result.has-result .result-empty { display: none; }
+      .result.has-result .result-filled {
+        display: block;
+        animation: result-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes result-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .breakdown { margin: 18px 0 0; }
+      .breakdown .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+        padding: 10px 0;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
+        font-size: 15px;
+      }
+      .breakdown dt { color: rgba(210, 222, 238, 0.8); }
+      .breakdown dd {
+        margin: 0;
+        font-weight: 700;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .total { padding-top: 20px; }
+      .total-label { margin: 0; color: rgba(210, 222, 238, 0.85); font-size: 14.5px; font-weight: 650; }
+      .total-amount {
+        margin: 2px 0 0;
+        font-size: clamp(38px, 7vw, 50px);
+        line-height: 1.12;
+        font-weight: 850;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .total-amount .won { font-size: 0.52em; font-weight: 750; margin-left: 3px; }
+
+      .btn-copy {
+        width: 100%;
+        min-height: 50px;
+        margin-top: 20px;
+        border: 1.5px solid rgba(255, 255, 255, 0.42);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 750;
+        cursor: pointer;
+        transition: background-color 150ms ease, transform 120ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn-copy:hover { background: rgba(255, 255, 255, 0.16); }
+      .btn-copy:active { transform: scale(0.985); }
+      .btn-copy:focus-visible { outline: 3px solid #7fe3cb; outline-offset: 2px; }
+
+      .result-notice {
+        margin-top: 22px;
+        padding: 13px 15px;
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.09);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: rgba(226, 236, 248, 0.92);
+      }
+      .result-notice strong { color: #fff; }
+      .result-notice p { margin: 0; }
+      .result-notice p + p { margin-top: 4px; color: rgba(210, 222, 238, 0.75); }
+
+      .sr-only {
+        position: absolute;
+        width: 1px; height: 1px;
+        padding: 0; margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* ---------- Small screens ---------- */
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: minmax(0, 1fr); }
+        .result { position: static; }
+      }
+      @media (max-width: 520px) {
+        body { padding-left: 12px; padding-right: 12px; }
+        .qty-hint, .qty-row, .quick-qty, .qty-block .field-error { margin-left: 0; }
+        .stepper { max-width: none; }
+        .item { gap: 11px; padding: 13px 13px; }
+        .item-icon { width: 42px; height: 42px; }
+        .item-desc { font-size: 13px; }
+        .item-price strong { font-size: 15.5px; }
+        .actions { flex-direction: column; }
+        .btn-ghost { width: 100%; min-height: 50px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="intro">
+        <span class="intro-badge">단가 × 수량으로 바로 계산</span>
+        <h1>디자인 견적,<br /><span class="accent">바로 계산</span>해 보세요</h1>
+        <p>제작 품목과 수량을 고르면 예상 견적 금액을 알려드려요.</p>
+      </header>
+
+      <form id="estimate-form" novalidate>
+        <div class="layout">
+          <section class="card" aria-label="견적 입력">
+            <fieldset>
+              <legend class="step-head">
+                <span class="step-num" aria-hidden="true">1</span>
+                <span>제작 품목 선택<span class="required" aria-hidden="true">*</span></span>
+              </legend>
+
+              <div class="items" id="items">
+                <label class="item">
+                  <input type="radio" name="item" value="promo-image"
+                         data-name="홍보 이미지" data-price="30000" required />
+                  <span class="item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                      <circle cx="9" cy="10" r="1.8" />
+                      <path d="m5 19 5-5 3 3 3.5-3.5L21 18" />
+                    </svg>
+                  </span>
+                  <span class="item-text">
+                    <span class="item-name">홍보 이미지</span>
+                    <span class="item-desc">SNS·홍보용 이미지 1장</span>
+                  </span>
+                  <span class="item-price">
+                    <strong>30,000원</strong>
+                    <span>1개 기준</span>
+                  </span>
+                </label>
+
+                <label class="item">
+                  <input type="radio" name="item" value="card-news"
+                         data-name="카드뉴스" data-price="20000" required />
+                  <span class="item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="7" y="3" width="13" height="16" rx="2.5" />
+                      <path d="M4 7v11a2.5 2.5 0 0 0 2.5 2.5H17" />
+                      <path d="M10.5 8h6M10.5 12h6" />
+                    </svg>
+                  </span>
+                  <span class="item-text">
+                    <span class="item-name">카드뉴스</span>
+                    <span class="item-desc">카드뉴스 1장</span>
+                  </span>
+                  <span class="item-price">
+                    <strong>20,000원</strong>
+                    <span>1개 기준</span>
+                  </span>
+                </label>
+
+                <label class="item">
+                  <input type="radio" name="item" value="banner"
+                         data-name="배너 디자인" data-price="50000" required />
+                  <span class="item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2.5" y="7" width="19" height="10" rx="2.5" />
+                      <path d="M6.5 11h7M6.5 14.2h4.5" />
+                      <circle cx="17.8" cy="12" r="1.6" />
+                    </svg>
+                  </span>
+                  <span class="item-text">
+                    <span class="item-name">배너 디자인</span>
+                    <span class="item-desc">웹·행사 배너 1개</span>
+                  </span>
+                  <span class="item-price">
+                    <strong>50,000원</strong>
+                    <span>1개 기준</span>
+                  </span>
+                </label>
+              </div>
+
+              <p class="field-error" id="item-error" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" />
+                </svg>
+                <span id="item-error-text"></span>
+              </p>
+            </fieldset>
+
+            <div class="qty-block">
+              <div class="step-head" style="margin-bottom: 8px;">
+                <span class="step-num" aria-hidden="true">2</span>
+                <label class="step-title" for="quantity" style="float: none; width: auto;">
+                  수량<span class="required" aria-hidden="true">*</span>
+                </label>
+              </div>
+              <p class="qty-hint" id="quantity-hint">1~100 사이의 정수만 입력할 수 있어요.</p>
+
+              <div class="qty-row">
+                <div class="stepper" id="stepper">
+                  <button type="button" class="step-btn" id="qty-minus" aria-label="수량 1개 줄이기">−</button>
+                  <span class="qty-input-wrap">
+                    <input
+                      id="quantity"
+                      name="quantity"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      placeholder="예: 5"
+                      aria-describedby="quantity-hint quantity-error"
+                      required
+                    />
+                    <span class="qty-unit" aria-hidden="true">개</span>
+                  </span>
+                  <button type="button" class="step-btn" id="qty-plus" aria-label="수량 1개 늘리기">+</button>
+                </div>
+              </div>
+
+              <div class="quick-qty" aria-label="수량 빠른 선택">
+                <button type="button" data-qty="5">5개</button>
+                <button type="button" data-qty="10">10개</button>
+                <button type="button" data-qty="20">20개</button>
+                <button type="button" data-qty="30">30개</button>
+              </div>
+
+              <p class="field-error" id="quantity-error" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" />
+                </svg>
+                <span id="quantity-error-text"></span>
+              </p>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn-primary">예상 견적 계산하기</button>
+              <button type="button" class="btn-ghost" id="reset-btn">초기화</button>
+            </div>
+          </section>
+
+          <aside class="result" id="result" aria-label="예상 견적 결과">
+            <p class="result-label">예상 견적</p>
+
+            <div class="result-empty">
+              <p class="big" id="result-empty-title">아직 계산 전이에요</p>
+              <p id="result-empty-text">품목과 수량을 입력한 뒤 ‘예상 견적 계산하기’를 눌러 주세요.</p>
+            </div>
+
+            <div class="result-filled" aria-live="polite">
+              <dl class="breakdown">
+                <div class="row">
+                  <dt>품목</dt>
+                  <dd id="result-item">-</dd>
+                </div>
+                <div class="row">
+                  <dt>단가</dt>
+                  <dd id="result-unit">-</dd>
+                </div>
+                <div class="row">
+                  <dt>수량</dt>
+                  <dd id="result-qty">-</dd>
+                </div>
+                <div class="row">
+                  <dt>계산식</dt>
+                  <dd id="result-formula">-</dd>
+                </div>
+              </dl>
+
+              <div class="total">
+                <p class="total-label">예상 견적 금액</p>
+                <p class="total-amount"><span id="result-total">0</span><span class="won">원</span></p>
+              </div>
+
+              <button type="button" class="btn-copy" id="copy-btn">견적 내용 복사하기</button>
+              <span class="sr-only" id="copy-status" role="status"></span>
+            </div>
+
+            <div class="result-notice">
+              <p><strong>부가세와 추가 작업비는 포함하지 않습니다.</strong></p>
+              <p>최종 금액은 작업 범위와 일정에 따라 달라질 수 있어요.</p>
+            </div>
+          </aside>
+        </div>
+      </form>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var MIN_QTY = 1;
+        var MAX_QTY = 100;
+        var ALLOWED_ITEMS = { "promo-image": true, "card-news": true, "banner": true };
+
+        var form = document.getElementById("estimate-form");
+        var radios = Array.prototype.slice.call(
+          form.querySelectorAll('input[name="item"]')
+        );
+        var quantityInput = document.getElementById("quantity");
+        var stepper = document.getElementById("stepper");
+        var minusBtn = document.getElementById("qty-minus");
+        var plusBtn = document.getElementById("qty-plus");
+        var resetBtn = document.getElementById("reset-btn");
+
+        var itemError = document.getElementById("item-error");
+        var itemErrorText = document.getElementById("item-error-text");
+        var quantityError = document.getElementById("quantity-error");
+        var quantityErrorText = document.getElementById("quantity-error-text");
+
+        var result = document.getElementById("result");
+        var emptyTitle = document.getElementById("result-empty-title");
+        var emptyText = document.getElementById("result-empty-text");
+        var resultItem = document.getElementById("result-item");
+        var resultUnit = document.getElementById("result-unit");
+        var resultQty = document.getElementById("result-qty");
+        var resultFormula = document.getElementById("result-formula");
+        var resultTotal = document.getElementById("result-total");
+        var copyBtn = document.getElementById("copy-btn");
+        var copyStatus = document.getElementById("copy-status");
+
+        var won = new Intl.NumberFormat("ko-KR");
+        var hasResult = false;
+        var copyText = "";
+        var copyTimer = null;
+
+        function formatWon(amount) {
+          return won.format(amount) + "원";
+        }
+
+        /* 이전 계산 금액을 지우고 안내 문구로 되돌린다. */
+        function clearResult(title, text) {
+          hasResult = false;
+          copyText = "";
+          result.classList.remove("has-result");
+          resultItem.textContent = "-";
+          resultUnit.textContent = "-";
+          resultQty.textContent = "-";
+          resultFormula.textContent = "-";
+          resultTotal.textContent = "0";
+          emptyTitle.textContent = title || "아직 계산 전이에요";
+          emptyText.textContent =
+            text || "품목과 수량을 입력한 뒤 ‘예상 견적 계산하기’를 눌러 주세요.";
+          resetCopyButton();
+        }
+
+        function showError(box, textEl, message) {
+          textEl.textContent = message;
+          box.classList.add("show");
+        }
+
+        function hideError(box, textEl) {
+          textEl.textContent = "";
+          box.classList.remove("show");
+        }
+
+        function clearItemError() {
+          hideError(itemError, itemErrorText);
+          radios.forEach(function (radio) {
+            radio.removeAttribute("aria-invalid");
+          });
+        }
+
+        function clearQuantityError() {
+          hideError(quantityError, quantityErrorText);
+          quantityInput.removeAttribute("aria-invalid");
+          stepper.classList.remove("is-invalid");
+        }
+
+        function selectedItem() {
+          for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) return radios[i];
+          }
+          return null;
+        }
+
+        /* 수량 문자열을 검사해 { value } 또는 { error } 를 돌려준다. */
+        function parseQuantity(raw) {
+          var value = String(raw).trim();
+          if (value === "") {
+            return { error: "수량을 입력해 주세요. 1~100 사이의 정수만 입력할 수 있어요." };
+          }
+          if (/^-?\d*\.\d+$/.test(value) || /^-?\d+\.$/.test(value)) {
+            return { error: "수량은 소수점 없는 정수로 입력해 주세요. (예: 5)" };
+          }
+          if (!/^-?\d+$/.test(value)) {
+            return { error: "수량은 숫자로만 입력해 주세요. 1~100 사이의 정수만 입력할 수 있어요." };
+          }
+          var number = Number(value);
+          if (number < MIN_QTY || number > MAX_QTY) {
+            return { error: "수량은 1부터 100 사이로 입력해 주세요. 지금 입력한 값은 " + value + "개예요." };
+          }
+          return { value: number };
+        }
+
+        function refreshStepperButtons() {
+          var parsed = parseQuantity(quantityInput.value);
+          if (parsed.value !== undefined) {
+            minusBtn.disabled = parsed.value <= MIN_QTY;
+            plusBtn.disabled = parsed.value >= MAX_QTY;
+          } else {
+            minusBtn.disabled = false;
+            plusBtn.disabled = false;
+          }
+        }
+
+        /* 입력이 바뀌면 이전 금액은 더 이상 유효하지 않으므로 지운다. */
+        function onInputChanged() {
+          if (hasResult) {
+            clearResult(
+              "입력값이 바뀌었어요",
+              "바뀐 내용으로 다시 계산하려면 ‘예상 견적 계산하기’를 눌러 주세요."
+            );
+          }
+          refreshStepperButtons();
+        }
+
+        radios.forEach(function (radio) {
+          radio.addEventListener("change", function () {
+            clearItemError();
+            onInputChanged();
+          });
+        });
+
+        quantityInput.addEventListener("input", function () {
+          clearQuantityError();
+          onInputChanged();
+        });
+
+        function setQuantity(next) {
+          var clamped = Math.min(MAX_QTY, Math.max(MIN_QTY, next));
+          quantityInput.value = String(clamped);
+          clearQuantityError();
+          onInputChanged();
+        }
+
+        function stepQuantity(delta) {
+          var parsed = parseQuantity(quantityInput.value);
+          if (parsed.value !== undefined) {
+            setQuantity(parsed.value + delta);
+            return;
+          }
+          var raw = quantityInput.value.trim();
+          if (/^-?\d+$/.test(raw)) {
+            /* 범위를 벗어난 정수면 경계값으로 끌어온다. */
+            setQuantity(Number(raw) + delta);
+          } else {
+            setQuantity(MIN_QTY);
+          }
+        }
+
+        minusBtn.addEventListener("click", function () { stepQuantity(-1); });
+        plusBtn.addEventListener("click", function () { stepQuantity(1); });
+
+        Array.prototype.forEach.call(
+          form.querySelectorAll(".quick-qty button"),
+          function (button) {
+            button.addEventListener("click", function () {
+              setQuantity(Number(button.getAttribute("data-qty")));
+              quantityInput.focus();
+            });
+          }
+        );
+
+        function resetCopyButton() {
+          if (copyTimer) {
+            clearTimeout(copyTimer);
+            copyTimer = null;
+          }
+          copyBtn.textContent = "견적 내용 복사하기";
+          copyStatus.textContent = "";
+        }
+
+        copyBtn.addEventListener("click", function () {
+          if (!hasResult || !copyText) return;
+
+          function done(ok) {
+            copyBtn.textContent = ok ? "복사했어요 ✓" : "복사에 실패했어요";
+            copyStatus.textContent = ok
+              ? "견적 내용이 복사됐어요."
+              : "복사에 실패했어요. 금액을 직접 확인해 주세요.";
+            if (copyTimer) clearTimeout(copyTimer);
+            copyTimer = setTimeout(resetCopyButton, 2200);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(copyText).then(
+              function () { done(true); },
+              function () { fallbackCopy(); }
+            );
+          } else {
+            fallbackCopy();
+          }
+
+          function fallbackCopy() {
+            var area = document.createElement("textarea");
+            area.value = copyText;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            document.body.removeChild(area);
+            done(ok);
+          }
+        });
+
+        resetBtn.addEventListener("click", function () {
+          form.reset();
+          clearItemError();
+          clearQuantityError();
+          clearResult();
+          refreshStepperButtons();
+          if (radios.length) radios[0].focus();
+        });
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          var item = selectedItem();
+          var parsed = parseQuantity(quantityInput.value);
+          var firstInvalid = null;
+
+          /* 품목 검사 */
+          if (!item || !ALLOWED_ITEMS[item.value]) {
+            showError(itemError, itemErrorText, "제작 품목을 선택해 주세요.");
+            radios.forEach(function (radio) {
+              radio.setAttribute("aria-invalid", "true");
+            });
+            firstInvalid = radios[0];
+          } else {
+            clearItemError();
+          }
+
+          /* 수량 검사 */
+          if (parsed.error) {
+            showError(quantityError, quantityErrorText, parsed.error);
+            quantityInput.setAttribute("aria-invalid", "true");
+            stepper.classList.add("is-invalid");
+            if (!firstInvalid) firstInvalid = quantityInput;
+          } else {
+            clearQuantityError();
+          }
+
+          /* 오류가 있으면 계산하지 않고 이전 금액도 지운다. */
+          if (firstInvalid) {
+            clearResult(
+              "입력 내용을 확인해 주세요",
+              "표시된 이유를 고친 뒤 다시 계산해 주세요."
+            );
+            refreshStepperButtons();
+            firstInvalid.focus();
+            return;
+          }
+
+          var unitPrice = Number(item.getAttribute("data-price"));
+          var itemName = item.getAttribute("data-name");
+          if (!Number.isInteger(unitPrice) || unitPrice <= 0 || !itemName) {
+            clearResult(
+              "계산할 수 없어요",
+              "품목을 다시 선택한 뒤 계산해 주세요."
+            );
+            return;
+          }
+
+          var quantity = parsed.value;
+          var total = unitPrice * quantity;
+
+          resultItem.textContent = itemName;
+          resultUnit.textContent = formatWon(unitPrice);
+          resultQty.textContent = won.format(quantity) + "개";
+          resultFormula.textContent =
+            formatWon(unitPrice) + " × " + won.format(quantity) + "개";
+          resultTotal.textContent = won.format(total);
+
+          copyText =
+            "[예상 견적]\n" +
+            "품목: " + itemName + "\n" +
+            "단가: " + formatWon(unitPrice) + "\n" +
+            "수량: " + won.format(quantity) + "개\n" +
+            "예상 견적 금액: " + formatWon(total) + "\n" +
+            "※ 부가세와 추가 작업비는 포함하지 않습니다.";
+
+          hasResult = true;
+          resetCopyButton();
+          result.classList.remove("has-result");
+          /* 애니메이션을 다시 재생하기 위한 리플로우 */
+          void result.offsetWidth;
+          result.classList.add("has-result");
+
+          if (window.innerWidth <= 860) {
+            var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            result.scrollIntoView({
+              behavior: reduceMotion ? "auto" : "smooth",
+              block: "start"
+            });
+          }
+        });
+
+        refreshStepperButtons();
+      })();
+    </script>
+  </body>
+</html>

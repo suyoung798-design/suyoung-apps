@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#011130"/>
+<rect x="70" y="64" width="300" height="52" rx="26" fill="#07856f"/>
+<text x="98" y="100" font-family="sans-serif" font-size="30" font-weight="700" fill="#fff">디자인 견적</text>
+<text x="70" y="238" font-family="sans-serif" font-size="92" font-weight="800" fill="#fff">프리랜서</text>
+<text x="70" y="332" font-family="sans-serif" font-size="76" font-weight="800" fill="#ffd166">디자인 견적 계산기</text>
+<text x="72" y="402" font-family="sans-serif" font-size="38" fill="#d6e4f2">홍보 이미지 · 카드뉴스 · 배너</text>
+<text x="72" y="456" font-family="sans-serif" font-size="38" fill="#d6e4f2">단가 × 수량으로 바로 계산</text>
+<text x="72" y="556" font-family="sans-serif" font-size="34" font-weight="700" fill="#fff">AI커넥터 김수영</text>
+<rect x="760" y="120" width="360" height="390" rx="28" fill="#fff"/>
+<path d="M760 148a28 28 0 0 1 28-28h304a28 28 0 0 1 28 28v46H760z" fill="#07856f"/>
+<text x="788" y="172" font-family="sans-serif" font-size="34" font-weight="700" fill="#fff">예상 견적</text>
+<text x="788" y="256" font-family="sans-serif" font-size="32" fill="#526173">홍보 이미지</text>
+<text x="788" y="306" font-family="sans-serif" font-size="38" font-weight="700" fill="#101c2e">30,000원 × 2개</text>
+<text x="788" y="430" font-family="sans-serif" font-size="58" font-weight="800" fill="#011130">60,000원</text>
+</svg>
